@@ -7,7 +7,12 @@ authors = [
     { name = "VanDinh-github", email = "vandinhnguyen1902@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "fastapi>=0.165.0",
+    "langchain>=1.5.2",
+    "langchain-core>=1.8.5",
+    "langgraph>=1.2.24",
+]
 
 [project.scripts]
 mocktrics = "mocktrics:main"
