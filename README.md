@@ -2,7 +2,11 @@
 
 A self-hosted technical interview agent in development for SE373 (enterprise track, UC-01 through UC-08). The Vietnamese knowledge base covers Backend and Frontend at Intern and Junior levels. Runtime safeguards and a 9Router client accompany local PostgreSQL retrieval.
 
-## Quick start
+## Staff workspace
+
+Open [Mocktrics](http://localhost:3000) after following the [workspace setup](docs/workspace.md). Admins manage recruiter access. Both roles can browse the dashboard, filter questions, view follow-ups and run local semantic search. The interview workflows remain on the [roadmap](docs/roadmap.md).
+
+## CLI quick start
 
 Run from the repository root with Python 3.12+ and uv. No model credentials are needed.
 

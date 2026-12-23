@@ -17,6 +17,10 @@ The enterprise track covers UC-01 through UC-08. Phases 1 through 3 are implemen
 | 11 | UC-08 recruitment | Reports and audited decisions made exclusively by a recruiter |
 | 12 | Integration and delivery | End-to-end checks, baseline and regression evaluations, deployment guide |
 
+## Staff workspace
+
+The [staff interface and API](workspace.md) support authentication, account administration, a public knowledge dashboard and interview question search. These features precede UC-01. The dashboard reports bank coverage only. Candidate intake, interviews, grading and hiring decisions remain in their planned phases.
+
 ## Phase 1 scope
 
 | Role | Intern questions | Junior questions | Coding tasks |

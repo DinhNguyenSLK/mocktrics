@@ -16,6 +16,8 @@ See the [roadmap](docs/roadmap.md) for the enterprise interview scope (UC-01 thr
 - Read [architecture](docs/architecture.md) when choosing file locations or changing boundaries. Distinguish proposed components from implemented behavior.
 - See [Codex workflows](docs/codex.md) for task-specific skills. Load only the workflow relevant to the request.
 
+For the [staff workspace](docs/workspace.md), keep HTTP handlers under `src/mocktrics/api/`, account logic under `src/mocktrics/accounts/` and Next.js code under `web/`. Run `npm --prefix web run typecheck` and `npm --prefix web run build` for frontend changes. Use the isolated schema tests for account changes. Never log or commit bootstrap credentials.
+
 ## Engineering rules
 
 - Follow KISS and Single Responsibility. Use descriptive names, small focused functions, explicit inputs and early returns. Explain non-obvious reasons in comments.

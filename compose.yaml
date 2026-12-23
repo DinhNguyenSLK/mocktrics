@@ -14,5 +14,21 @@ services:
       interval: 3s
       timeout: 3s
       retries: 15
+  accounts:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: mocktrics_app
+      POSTGRES_USER: app_owner
+      POSTGRES_PASSWORD: ${APP_OWNER_PASSWORD:?Set APP_OWNER_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${APP_PORT:-55434}:5432"
+    volumes:
+      - app_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_owner -d mocktrics_app"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
 volumes:
+  app_data:
   rag_data:

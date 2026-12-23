@@ -23,6 +23,7 @@ class Database(BaseSettings):
         env_ignore_empty=True,
         hide_input_in_errors=True,
     )
+    host: str = "127.0.0.1"
     port: int = Field(55433, ge=1, le=65535)
     owner_password: SecretStr | None = None
     public_password: SecretStr | None = None
@@ -41,7 +42,7 @@ class Database(BaseSettings):
     def connect(self, scope: Scope | None):
         user = "mocktrics_owner" if scope is None else f"mocktrics_{scope}"
         return psycopg.connect(
-            host="127.0.0.1",
+            host=self.host,
             port=self.port,
             dbname="mocktrics",
             user=user,

@@ -29,7 +29,11 @@ Under `MOCKTRICS_RUNTIME_DIR` (default `.runtime/`), [JSONL traces](../src/mockt
 
 [Chunking](../src/mocktrics/retrieval/chunks.py) consumes validated Phase 1 records. [Ingestion](../src/mocktrics/retrieval/ingest.py) refreshes PostgreSQL in one transaction. [Search](../src/mocktrics/retrieval/search.py) uses pgvector and keyword ranking for public content. The grader obtains the exact key and rubric through an audited Phase 2 tool.
 
-See the [retrieval guide](retrieval.md) for local setup, isolation and evaluation. The [roadmap](roadmap.md) covers future HTTP endpoints, orchestration and sandbox execution.
+See the [retrieval guide](retrieval.md) for local setup, isolation and evaluation. The [roadmap](roadmap.md) covers future interview workflows, orchestration and sandbox execution.
+
+## Staff web application
+
+The [Next.js app](../web/app/) proxies same-origin requests to [FastAPI](../src/mocktrics/api/app.py). HTTP handlers delegate to [staff services](../src/mocktrics/accounts/) or the existing public knowledge and retrieval modules. The account database has its own volume, migration role and runtime login. The API deployment receives the public RAG credential only. See [workspace setup](workspace.md) for the session lifecycle, trust boundaries and commands.
 
 ## Placement guide for future work
 
