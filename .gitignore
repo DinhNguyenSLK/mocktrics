@@ -40,3 +40,6 @@ Thumbs.db
 !/data/knowledge/private/
 /data/knowledge/private/generation_audits/
 /data/knowledge/private/sample_answers/
+
+# Local traces and audit database
+/.runtime/

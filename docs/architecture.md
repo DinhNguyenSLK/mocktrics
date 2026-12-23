@@ -2,7 +2,7 @@
 
 ## Current state
 
-The [CLI](../src/mocktrics/__init__.py) keeps the default greeting and adds `mocktrics validate-knowledge [root]`. The root defaults to `data/knowledge` relative to the working directory. Validation runs offline and reports counts or exits with a nonzero status. It does not execute candidate code.
+The [CLI](../src/mocktrics/cli.py) keeps the default greeting and adds `mocktrics validate-knowledge [root]`. The root defaults to `data/knowledge` relative to the working directory. Validation runs offline and reports counts or exits with a nonzero status. It does not execute candidate code.
 
 The [knowledge module](../src/mocktrics/knowledge/) has two entry points.
 
@@ -11,8 +11,21 @@ The [knowledge module](../src/mocktrics/knowledge/) has two entry points.
 
 The [curated corpus](../data/knowledge/SOURCES.md) includes private grading data in Git. Directory layout alone cannot enforce access control. Keep the repository restricted and mount only the public subtree for future interviewer processes. Never serve the repository as a static site.
 
-See the [roadmap](roadmap.md) for scope and gaps. HTTP endpoints, model calls, graph orchestration, sandbox execution and persistence are future work.
+## Phase 2 runtime
 
+- [Settings](../src/mocktrics/config.py) read the environment and local `.env` only when the online command runs. Environment values take precedence. Set the API base including the version path, key and model using [.env.example](../.env.example). Use HTTPS outside loopback.
+- [9Router](../src/mocktrics/integrations/router.py) accepts a trusted Pydantic response type, masks input text, requests JSON via Chat Completions and validates the reply locally. The CLI uses a synthetic status check with a 45-second default timeout and no client retries. Provider errors expose only their category or HTTP status.
+- [Privacy](../src/mocktrics/core/privacy.py) removes protected keys from nested JSON and masks common contact details, labeled attributes and Vietnamese names in text. Apply `redact_fields` before serializing structured profiles. Rules can miss unlabeled identifiers or mask legitimate words. NER and full CV processing belong to UC-01. Use synthetic inputs.
+- [ToolRunner](../src/mocktrics/core/tools.py) binds the application-assigned role and handlers. It denies unknown, unbound and unauthorized tools. Only the grader and coding assessment may access rubric and hidden-test handlers. The runner never exposes recruitment decisions. Future handlers must validate their own inputs.
+- [Offline evaluation](../evals/run.py) uses the public catalog, synthetic text and a temporary runtime directory. Run `uv run python -m evals.run` from the root for a JSON summary and nonzero status on failure. This checks the foundation independently of model quality.
+
+### Storage boundaries
+
+Under `MOCKTRICS_RUNTIME_DIR` (default `.runtime/`), [JSONL traces](../src/mocktrics/core/trace.py) record session and run IDs, action, role, result status, timing and redaction categories. Token counts depend on provider usage. Estimated USD cost stays null unless both prices and usage are available. Trace files omit prompts, outputs, arguments and exception text.
+
+[SQLite audit](../src/mocktrics/core/audit.py) records allowed and denied confidential access checks in `audit.sqlite3` before execution. Audit write failures block access. SQLite triggers reject updates and deletes through ordinary SQL. Protect local files with OS access controls because a database owner can remove triggers. The current CLI has no candidate sessions. Consent, decision events and retention enforcement belong to the relevant later workflows.
+
+See the [roadmap](roadmap.md) for remaining work, including PostgreSQL retrieval, HTTP endpoints, orchestration and sandbox execution.
 
 ## Placement guide for future work
 

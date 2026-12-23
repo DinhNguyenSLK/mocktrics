@@ -1,11 +1,11 @@
 # Mocktrics roadmap
 
-The enterprise track covers UC-01 through UC-08. Only Phase 1 is implemented. Each later phase starts with a review of the relevant legacy behavior and its tests. Record expected results before refactoring, verify failures as well as successful cases, then document any changes.
+The enterprise track covers UC-01 through UC-08. Phases 1 and 2 are implemented. Each later phase starts with a review of the relevant legacy behavior and its tests. Record expected results before refactoring, verify failures as well as successful cases, then document any changes.
 
 | Phase | Scope | Acceptance evidence |
 | --- | --- | --- |
 | 01 | Knowledge base | Filtered catalog, validated links, public access tests and offline CLI |
-| 02 | Application foundation | Settings, tool permissions, redaction and trace tests with synthetic inputs |
+| 02 | Application foundation | 9Router structured output, redaction, tool permissions, JSONL traces, SQLite audit and offline evaluation |
 | 03 | Retrieval | Ranked results by competency and level with isolated public and grading indexes |
 | 04 | UC-01 profiling | Redacted JD and CV profile grounded in evidence |
 | 05 | UC-02 planning | Time-bounded plan referencing approved questions |
