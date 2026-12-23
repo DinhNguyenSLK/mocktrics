@@ -1,0 +1,50 @@
+# Phase 3 local retrieval
+
+Use the repository root for all commands. The offline unit tests need neither Docker nor model weights. Local retrieval uses PostgreSQL 17, pgvector and Jina on CPU. It does not call 9Router.
+
+## Setup
+
+1. Install the optional dependencies with `uv sync --locked --extra rag`.
+2. Copy the RAG settings from [the example](../.env.example) into the local `.env`. Set three distinct random passwords before the first run. The database binds to loopback and uses a persistent volume. Changing the file alone does not rotate existing database passwords.
+3. The [encoder](../src/mocktrics/retrieval/encoder.py) loads a pinned Hugging Face snapshot from local cache and runs its model code. Review the revision before installing it on another host. If missing, provision the snapshot once on an approved network.
+
+```sh
+uv run --extra rag hf download jinaai/jina-embeddings-v5-text-nano --revision 8a7f00aac812071b69403df470f1038ec85f8925
+```
+
+4. Start PostgreSQL, index the complete approved corpus and search it.
+
+```sh
+docker compose up -d --wait rag
+uv run --extra rag mocktrics index-knowledge
+uv run --extra rag mocktrics search "Docker" --role backend --level junior --limit 5
+uv run --extra rag mocktrics search "CSS" --role frontend --level intern --kind competency
+```
+
+Use `docker compose stop rag` to stop the service while preserving data.
+
+## Data and access
+
+| Schema | Read-only login | Indexed records |
+| --- | --- | --- |
+| interview | mocktrics_interview | 203 questions with follow-ups and 38 competency-level descriptions |
+| grading | mocktrics_grading | 203 scoring keys and 19 rubrics shared across levels |
+
+The owner serializes refreshes with an advisory lock. The input corpus is authoritative. Refreshing removes stale rows and reuses unchanged vectors. A failed refresh rolls back both schemas.
+
+Give the interviewer only `RAG_PUBLIC_PASSWORD` and the port. Never mount the development `.env`, grading files or owner credentials in that process. A grader uses the audited `get_rubric` tool through `retrieval_tools`. An exact question ID links the key and versioned rubric in one SQL statement. Hidden tests, solutions, coding tasks and candidate documents stay outside both indexes.
+
+## Ranking and verification
+
+Role and level are mandatory and exact. Question filters include `--competency`, `--type` and `--difficulty`. The corpus is Vietnamese only. An empty filter match returns an empty list. Search orders eligible records by exact cosine distance, then combines semantic and token-overlap ranks using reciprocal rank fusion. The default limit is five.
+
+```powershell
+uv run --extra rag python -m evals.retrieval
+$env:MOCKTRICS_TEST_POSTGRES = "1"
+uv run --extra rag pytest tests/retrieval
+Remove-Item Env:MOCKTRICS_TEST_POSTGRES
+```
+
+The [four local probes](../evals/retrieval.py) measure hit rate and mean reciprocal rank at five. They cover one target per role and level. These smoke checks do not establish quality across the whole bank.
+
+Search ranks eligible records even when none fully answers a query. For example, Backend Intern lacks a dedicated question about optimizing SQL GROUP BY. A general SQL question can rank first. Check topic coverage before using results in interviews.

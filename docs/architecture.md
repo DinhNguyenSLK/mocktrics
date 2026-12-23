@@ -25,7 +25,11 @@ Under `MOCKTRICS_RUNTIME_DIR` (default `.runtime/`), [JSONL traces](../src/mockt
 
 [SQLite audit](../src/mocktrics/core/audit.py) records allowed and denied confidential access checks in `audit.sqlite3` before execution. Audit write failures block access. SQLite triggers reject updates and deletes through ordinary SQL. Protect local files with OS access controls because a database owner can remove triggers. The current CLI has no candidate sessions. Consent, decision events and retention enforcement belong to the relevant later workflows.
 
-See the [roadmap](roadmap.md) for remaining work, including PostgreSQL retrieval, HTTP endpoints, orchestration and sandbox execution.
+## Phase 3 retrieval
+
+[Chunking](../src/mocktrics/retrieval/chunks.py) consumes validated Phase 1 records. [Ingestion](../src/mocktrics/retrieval/ingest.py) refreshes PostgreSQL in one transaction. [Search](../src/mocktrics/retrieval/search.py) uses pgvector and keyword ranking for public content. The grader obtains the exact key and rubric through an audited Phase 2 tool.
+
+See the [retrieval guide](retrieval.md) for local setup, isolation and evaluation. The [roadmap](roadmap.md) covers future HTTP endpoints, orchestration and sandbox execution.
 
 ## Placement guide for future work
 

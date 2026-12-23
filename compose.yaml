@@ -1,0 +1,18 @@
+services:
+  rag:
+    image: pgvector/pgvector:0.8.7-pg17-bookworm
+    environment:
+      POSTGRES_DB: mocktrics
+      POSTGRES_USER: mocktrics_owner
+      POSTGRES_PASSWORD: ${RAG_OWNER_PASSWORD:?Set RAG_OWNER_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${RAG_PORT:-55433}:5432"
+    volumes:
+      - rag_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mocktrics_owner -d mocktrics"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  rag_data:

@@ -12,6 +12,7 @@ from .config import ModelSettings
 from .core.trace import Run
 from .integrations.router import ModelError, Router
 from .knowledge import validate_knowledge
+from .retrieval import cli as retrieval
 
 
 class HealthReply(BaseModel, extra="forbid"):
@@ -57,7 +58,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     validate.add_argument("root", type=Path, nargs="?", default=Path("data/knowledge"))
     commands.add_parser("check-model", help="Send one synthetic request to 9Router.")
+    retrieval.add_commands(commands)
     args = parser.parse_args(argv)
+    if hasattr(args, "handler"):
+        return retrieval.execute(args)
     if args.command == "validate-knowledge":
         return _validate(args.root)
     if args.command == "check-model":

@@ -9,7 +9,7 @@
 
 ## Where to work
 
-See the [roadmap](docs/roadmap.md) for the enterprise interview scope (UC-01 through UC-08). Phase 2 adds the runtime foundation. Run `uv run python -m evals.run` for offline checks. The optional `check-model` command sends a billable request and requires explicit user approval.
+See the [roadmap](docs/roadmap.md) for the enterprise interview scope (UC-01 through UC-08). Phase 3 adds [local retrieval](docs/retrieval.md). Use `uv run --extra rag` for Jina commands and keep confidential records behind the grading reader. Run `uv run python -m evals.run` for offline checks. The optional `check-model` command sends a billable request and requires explicit user approval.
 
 - Python 3.12+ with uv. See [pyproject.toml](pyproject.toml) for dependencies, package entry points and pytest discovery. Use uv to manage [uv.lock](uv.lock).
 - Application code belongs in [src/mocktrics](src/mocktrics/). The CLI resolves to `mocktrics:main`. Tests belong in [tests](tests/).

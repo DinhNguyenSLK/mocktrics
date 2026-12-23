@@ -1,6 +1,6 @@
 # Mocktrics
 
-A self-hosted technical interview agent in development for SE373 (enterprise track, UC-01 through UC-08). The Vietnamese knowledge base covers Backend and Frontend at Intern and Junior levels. Phase 2 adds runtime safeguards and a 9Router client.
+A self-hosted technical interview agent in development for SE373 (enterprise track, UC-01 through UC-08). The Vietnamese knowledge base covers Backend and Frontend at Intern and Junior levels. Runtime safeguards and a 9Router client accompany local PostgreSQL retrieval.
 
 ## Quick start
 
@@ -15,6 +15,12 @@ uv run pytest
 ```
 
 For an optional online check, configure 9Router in a local `.env` using [.env.example](.env.example). Run `uv run mocktrics check-model` to send one synthetic request. Provider charges may apply.
+
+For [Phase 3 retrieval](docs/retrieval.md), use the local Jina snapshot and Docker Compose setup described in the guide. Run this example after indexing.
+
+```sh
+uv run --extra rag mocktrics search "SQL GROUP BY" --role backend --level intern
+```
 
 Keep repository access restricted. The curated grading material in `data/knowledge/private/` is confidential to candidates.
 

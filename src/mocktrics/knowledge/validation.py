@@ -79,14 +79,22 @@ def _validate_tasks(directory: Path, public: PublicKnowledge) -> None:
             )
 
 
-def validate_knowledge(root: Path) -> dict[str, int]:
-    """Check all knowledge files and report aggregate record counts."""
-    public = load_public(root)
+def load_grading(
+    root: Path, public: PublicKnowledge
+) -> tuple[dict[str, Rubric], dict[str, QuestionKey]]:
+    """Read linked grading records without opening hidden tests."""
     private = section(root, "private")
     require_entries(private, {"rubrics", "question_keys", "coding_tasks"})
     rubrics = _load_rubrics(private / "rubrics", public)
     keys = _load_keys(private / "question_keys", public, rubrics)
-    _validate_tasks(private / "coding_tasks", public)
+    return rubrics, keys
+
+
+def validate_knowledge(root: Path) -> dict[str, int]:
+    """Check all knowledge files and report aggregate record counts."""
+    public = load_public(root)
+    rubrics, keys = load_grading(root, public)
+    _validate_tasks(root / "private" / "coding_tasks", public)
     return {
         "competencies": len(public.competencies),
         "questions": len(public.questions),
