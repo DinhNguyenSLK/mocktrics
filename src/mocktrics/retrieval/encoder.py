@@ -4,6 +4,8 @@ import math
 from functools import cached_property
 from typing import Literal
 
+from mocktrics.integrations.local_models import model_loading
+
 MODEL = "jinaai/jina-embeddings-v5-text-nano"
 REVISION = "8a7f00aac812071b69403df470f1038ec85f8925"
 DIMENSION = 768
@@ -22,6 +24,10 @@ def vector_literal(values: list[float]) -> str:
 class Jina:
     @cached_property
     def model(self):
+        with model_loading:
+            return self._load_model()
+
+    def _load_model(self):
         from huggingface_hub import snapshot_download
         from transformers import AutoModel
 

@@ -7,10 +7,11 @@ from fastapi.responses import JSONResponse
 
 from mocktrics.accounts.database import settings
 
-from . import accounts, questions
+from . import accounts, profiles, questions
 
 app = FastAPI(title="Mocktrics", docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(accounts.router, prefix="/api")
+app.include_router(profiles.router, prefix="/api")
 app.include_router(questions.router, prefix="/api")
 
 
@@ -27,6 +28,12 @@ async def browser_boundary(request: Request, call_next):
             != "application/json"
         ):
             return JSONResponse({"detail": "Yêu cầu phải dùng JSON."}, status_code=415)
+    if request.url.path.rstrip("/") == "/api/profiles":
+        size = request.headers.get("content-length", "")
+        if not size.isdecimal() or len(size) > 8 or int(size) > 8 * 1024 * 1024:
+            return JSONResponse(
+                {"detail": "CV vượt giới hạn tải lên."}, status_code=413
+            )
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"

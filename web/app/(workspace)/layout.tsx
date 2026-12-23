@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  FileSearch,
   LayoutDashboard,
   Users,
   KeyRound,
@@ -101,6 +102,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const { user } = state;
   const links = [
     { href: "/dashboard", icon: LayoutDashboard, text: "Tổng quan" },
+    { href: "/profiles", icon: FileSearch, text: "Phân tích JD & CV" },
     { href: "/questions", icon: BookOpen, text: "Kho câu hỏi" },
     ...(user.role === "admin"
       ? [{ href: "/admin/recruiters", icon: Users, text: "Quản lý Recruiter" }]

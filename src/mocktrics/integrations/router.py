@@ -15,6 +15,10 @@ class ModelError(RuntimeError):
     """Safe to report without leaking a provider response."""
 
 
+class InvalidOutput(ModelError):
+    """A structured answer did not satisfy the response contract."""
+
+
 class Usage(BaseModel):
     prompt_tokens: int = Field(ge=0, strict=True)
     completion_tokens: int = Field(ge=0, strict=True)
@@ -38,10 +42,12 @@ class Router:
         self.settings = settings
         self.client = client
 
-    def _request(self, text: str, schema: type[BaseModel]) -> Completion:
+    def _request(self, text: str, schema: type[BaseModel], task: str) -> Completion:
         url = str(self.settings.openai_base_url).rstrip("/") + "/chat/completions"
-        instruction = "Return only JSON conforming to " + json.dumps(
-            schema.model_json_schema()
+        instruction = (
+            task
+            + "\nReturn only JSON conforming to "
+            + json.dumps(schema.model_json_schema())
         )
         response = self.client.post(
             url,
@@ -62,13 +68,15 @@ class Router:
         response.raise_for_status()
         return Completion.model_validate_json(response.content)
 
-    def generate[T: BaseModel](self, run: Run, text: str, schema: type[T]) -> T:
+    def generate[T: BaseModel](
+        self, run: Run, text: str, schema: type[T], *, task: str = ""
+    ) -> T:
         started = perf_counter()
         safe = redact_pii(text)
         usage = None
         status = "error"
         try:
-            completion = self._request(safe.text, schema)
+            completion = self._request(safe.text, schema, task)
             usage = completion.usage
             output = schema.model_validate_json(
                 completion.choices[0].message.content, strict=True
@@ -84,7 +92,7 @@ class Router:
         except httpx.RequestError:
             raise ModelError("Router connection failed") from None
         except ValidationError:
-            raise ModelError("Invalid structured response") from None
+            raise InvalidOutput("Invalid structured response") from None
         finally:
             run.record(
                 "model",

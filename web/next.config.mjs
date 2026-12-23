@@ -1,7 +1,7 @@
 const api = process.env.API_ORIGIN || "http://127.0.0.1:8001";
 export default {
   poweredByHeader: false,
-  experimental: { proxyTimeout: 180000 },
+  experimental: { proxyTimeout: 360000 },
   output: "standalone",
   async rewrites() {
     return [{ source: "/api/:path*", destination: api + "/api/:path*" }];

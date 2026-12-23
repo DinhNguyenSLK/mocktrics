@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "argon2-cffi>=23",
+    "defusedxml>=0.7",
     "email-validator>=2.2",
     "fastapi>=0.165.0",
     "httpx>=0.28",
@@ -18,6 +19,7 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "pydantic>=2",
     "pydantic-settings>=2",
+    "pymupdf>=1.26,<2",
     "pytest>=9.2.0",
     "pyyaml>=6",
     "ruff>=0.17.6",

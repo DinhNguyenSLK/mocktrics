@@ -4,7 +4,7 @@ A self-hosted technical interview agent in development for SE373 (enterprise tra
 
 ## Staff workspace
 
-Open [Mocktrics](http://localhost:3000) after following the [workspace setup](docs/workspace.md). Admins manage recruiter access. Both roles can browse the dashboard, filter questions, view follow-ups and run local semantic search. The interview workflows remain on the [roadmap](docs/roadmap.md).
+Open [Mocktrics](http://localhost:3000) after following the [workspace setup](docs/workspace.md). Admins manage recruiter access. Both roles can browse the dashboard, filter questions, view follow-ups and run local semantic search. Both roles can also [analyze a JD and CV](docs/profiling.md) locally with masked text sent through 9Router. See the [roadmap](docs/roadmap.md) for upcoming workflows.
 
 ## CLI quick start
 
