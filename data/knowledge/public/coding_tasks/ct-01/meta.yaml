@@ -1,0 +1,12 @@
+task_id: ct-01
+title: "Thêm phần tử vào danh sách"
+role: backend
+competency_id: backend.programming_fundamentals
+level: intern
+language: python
+entrypoint: add_item
+limits: {time_s_per_test: 10, memory_mb: 256, network: false}
+public_tests: public_tests.json
+discussion_prompts:
+  - "Bạn tạo danh sách mặc định ở đâu và tại sao?"
+  - "Khi người gọi truyền danh sách, ai có thể thấy thay đổi?"

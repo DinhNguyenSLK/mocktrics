@@ -9,6 +9,8 @@
 
 ## Where to work
 
+See the [roadmap](docs/roadmap.md) for the enterprise interview scope (UC-01 through UC-08). Phase 1 covers offline knowledge only.
+
 - Python 3.12+ with uv. See [pyproject.toml](pyproject.toml) for dependencies, package entry points and pytest discovery. Use uv to manage [uv.lock](uv.lock).
 - Application code belongs in [src/mocktrics](src/mocktrics/). The CLI resolves to `mocktrics:main`. Tests belong in [tests](tests/).
 - Read [architecture](docs/architecture.md) when choosing file locations or changing boundaries. Distinguish proposed components from implemented behavior.
@@ -29,6 +31,7 @@ Before starting work, read every rule whose scope matches the task. Apply all ma
 | Scope | Required reading |
 | --- | --- |
 | Writing, refactoring or reviewing Python | [clean-code.md](.agents/rules/clean-code.md) |
+| Editing knowledge files, loaders or validators | [knowledge-base.md](.agents/rules/knowledge-base.md) |
 | Adding, moving or renaming files | [file-placement.md](.agents/rules/file-placement.md) |
 | Changing FastAPI routes, schemas or HTTP tests | [backend-api.md](.agents/rules/backend-api.md) |
 | Changing LangChain, LangGraph, prompts, retrieval or model integrations | [ai-workflows.md](.agents/rules/ai-workflows.md) |

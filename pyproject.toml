@@ -1,7 +1,7 @@
 [project]
 name = "mocktrics"
 version = "0.1.0"
-description = "Add your description here"
+description = "Interview agent for self-hosted technical screening"
 readme = "README.md"
 authors = [
     { name = "VanDinh-github", email = "vandinhnguyen1902@gmail.com" }
@@ -12,7 +12,9 @@ dependencies = [
     "langchain>=1.5.2",
     "langchain-core>=1.8.5",
     "langgraph>=1.2.24",
+    "pydantic>=2",
     "pytest>=9.2.0",
+    "pyyaml>=6",
     "ruff>=0.17.6",
 ]
 

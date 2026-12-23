@@ -1,0 +1,20 @@
+version: '1.0'
+mode: request_scoped
+original_documents: not_persisted
+redacted_documents: not_persisted
+profiles: returned_to_recruiter_only
+traces_with_content: disabled
+logs: categories_and_counts_only
+delete: request_memory_released_after_response
+browser: result_in_component_memory_until_reload_or_next_submission
+provider_retention: configure_with_model_provider_before_real_candidate_use
+server_logs_retention: deployment_operator_must_configure
+interviews:
+  data: redacted_answers_state_and_trace
+  consent_required: true
+  retention_days: 90
+  retention_override: INTERVIEW_RETENTION_DAYS
+  storage: INTERVIEW_DATABASE_PATH
+  deletion: internal_owner_cleanup_or_periodic_expiry_job
+  expired_session_access: denied
+  audit: separate_append_only_metadata_without_answer_content

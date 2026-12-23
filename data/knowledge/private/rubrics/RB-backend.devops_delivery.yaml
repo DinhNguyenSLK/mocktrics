@@ -1,0 +1,131 @@
+rubric_id: RB-backend.devops_delivery
+rubric_version: v1.0
+competency_id: backend.devops_delivery
+role: backend
+access_scope: rubric:read
+grading_policy:
+  missing_evidence_status: insufficient_evidence
+  common_mistake_cap: 2
+  rules:
+  - Chỉ ghi nhận signal (S1, S2, ...) khi có trích dẫn nguyên văn từ phần trả lời của ứng viên trong transcript
+    đã che PII. Chấp nhận diễn đạt tương đương đúng nghĩa bằng tiếng Việt hoặc tiếng Anh; không chấm theo độ dài
+    hay việc lặp từ khóa.
+  - 'Thiếu câu trả lời hoặc không có bằng chứng liên quan: trả insufficient_evidence, không gán điểm 1. Câu trả
+    lời có nội dung sai liên quan là bằng chứng để chấm thấp; không được coi im lặng là sai kiến thức.'
+  - Dùng expected_signals và common_mistakes của đúng question_id, rubric_id và rubric_version. Signal ID chỉ có
+    phạm vi trong từng câu hỏi; không dùng các signal trong calibration_examples để chấm mọi câu của năng lực.
+  - Đánh giá theo level của câu hỏi và các hành vi tương ứng trong khung năng lực 1.3. Điểm 1–5 là chất lượng câu
+    trả lời ở level đó, không phải phép ánh xạ intern=1 hay senior=5; không đòi kiến thức senior cho câu intern.
+  - Tỷ lệ core là số core được chứng minh đầy đủ chia tổng core của câu hỏi. Không tính bonus vào mẫu số, không
+    làm tròn tỷ lệ trước khi chọn mức; không ghi nhận signal có phần cốt lõi bị ứng viên phủ định mà chưa đính chính.
+  - 'Chọn mức cao nhất thỏa toàn bộ tiêu chí. Không có core đúng khi ứng viên đã thử trả lời: mức 1; có core nhưng
+    tỷ lệ dưới 2/3: mức 2; tỷ lệ từ 2/3 trở lên: ít nhất mức 3 nếu không có lỗi bị chặn trần. Mức 4–5 yêu cầu đủ
+    toàn bộ core và các điều kiện bổ sung bên dưới.'
+  - Common_mistakes chưa được tự đính chính giới hạn điểm tối đa ở 2, không tự nâng câu sai hoàn toàn lên 2. Chỉ
+    kích hoạt khi ứng viên thực sự khẳng định hoặc đề xuất cách sai; việc không nhắc tới một nội dung chỉ là thiếu
+    signal.
+  - 'Nếu key có bonus: mức 4 cần ít nhất một bonus đúng kèm áp dụng/giải thích rõ; mức 5 cần toàn bộ bonus, đồng
+    thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm chứng trong phạm vi câu hỏi. Chỉ đủ core
+    thì mức 3; đủ core và bonus không tự động đạt 5.'
+  - 'Nếu key không có bonus: không thêm signal và không chặn điểm ở 3. Đủ core là mức 3; mức 4 cần ví dụ áp dụng
+    cụ thể kèm lý do; mức 5 cần thêm so sánh phương án, trường hợp biên và cách kiểm chứng trong phạm vi câu hỏi.
+    Không suy ra signals_found mới từ các nhận xét về độ sâu.'
+  - Không coi thiếu một hành vi chưa được hỏi là lỗi. Calibration chỉ minh họa một câu; không dùng một câu intern
+    để kết luận đã chứng minh mọi hành vi của cả năng lực. Khi chấm nhiều câu, đối chiếu từng câu trước; không ghép
+    S1 của các câu khác nhau hoặc tự tạo công thức tổng hợp ngoài hợp đồng của grader.
+  - 'Khung năng lực 1.3, level intern: Khởi chạy được ứng dụng và các dịch vụ phụ thuộc bằng Docker / Docker Compose
+    và file biến môi trường theo hướng dẫn. | Sử dụng được các lệnh dòng lệnh Linux cơ bản để kiểm tra tiến trình,
+    cổng mạng và đọc file log. | Hiểu khái niệm cơ bản về các môi trường phát triển (Local, Staging, Production).'
+  - 'Khung năng lực 1.3, level junior: Viết được Dockerfile tối ưu kích thước (multi-stage build) và cấu hình pipeline
+    CI cơ bản (build, lint, chạy test tự động). | Quản lý cấu hình ứng dụng tách biệt theo từng môi trường và triển
+    khai cơ chế kiểm tra sức khỏe dịch vụ (health-check endpoint). | Thiết lập ghi log có cấu trúc (Structured JSON
+    logging) với đầy đủ ngữ cảnh phục vụ theo dõi vận hành.'
+scale:
+- score: 1
+  label: Không đạt (Unsatisfactory)
+  competency_descriptor: Hiểu sai image/container, môi trường hoặc quy trình triển khai, dẫn đến phương án vận hành
+    không phù hợp.
+  signal_criteria:
+    core_coverage: 0% core được chứng minh dù ứng viên đã thử trả lời câu hỏi liên quan.
+    bonus_coverage: Không bù được việc thiếu core.
+    mistakes_impact: Có giải thích sai hoặc đề xuất sai; không áp dụng cho trường hợp không có bằng chứng.
+- score: 2
+  label: Dưới chuẩn (Developing)
+  competency_descriptor: Nhận biết công cụ triển khai nhưng thiếu cấu hình, kiểm tra sức khỏe hoặc cơ chế bảo vệ
+    dữ liệu cần thiết.
+  signal_criteria:
+    core_coverage: Lớn hơn 0% nhưng dưới 2/3 core; hoặc bị giới hạn bởi common_mistakes dù có tỷ lệ core cao hơn.
+    bonus_coverage: Không bù được core thiếu hoặc mâu thuẫn chưa đính chính.
+    mistakes_impact: Lỗi common_mistakes chưa đính chính chặn điểm tối đa ở 2; nếu không có core đúng thì vẫn có
+      thể là 1.
+- score: 3
+  label: Đạt chuẩn (Competent)
+  competency_descriptor: Giải thích và áp dụng đúng bước đóng gói, cấu hình hoặc triển khai cần cho tình huống.
+  signal_criteria:
+    core_coverage: Ít nhất 2/3 core nhưng chưa đủ điều kiện mức 4; gồm trường hợp đủ 100% core mà chưa có giải thích
+      mở rộng theo quy tắc.
+    bonus_coverage: Không bắt buộc.
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 4
+  label: Tốt (Proficient)
+  competency_descriptor: Trình bày rõ cơ chế vận hành, có ví dụ triển khai và nhận diện đánh đổi giữa tốc độ phát
+    hành với độ tin cậy.
+  signal_criteria:
+    core_coverage: 100% core được chứng minh rõ ràng, chính xác, kèm ví dụ áp dụng và lý do phù hợp câu hỏi.
+    bonus_coverage: 'Có bonus trong key: đạt ít nhất một. Không có bonus trong key: không áp dụng, dùng ví dụ và
+      lập luận theo grading_policy.'
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 5
+  label: Xuất sắc (Expert)
+  competency_descriptor: So sánh các phương án phân phối phần mềm theo rủi ro và chi phí trong đề bài; phân tích
+    tình huống lỗi và cách kiểm chứng phục hồi hoặc chất lượng phát hành.
+  signal_criteria:
+    core_coverage: 100% core chính xác; đồng thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm
+      chứng phù hợp phạm vi câu hỏi và level.
+    bonus_coverage: Đạt toàn bộ bonus nếu key có bonus. Nếu key không có bonus, dùng tiêu chí độ sâu nêu trong core_coverage,
+      không tự tạo signal.
+    mistakes_impact: Không có common_mistakes chưa đính chính; lập luận nhất quán khi phân tích các giới hạn.
+calibration_examples:
+  reference_question: Docker image và container khác nhau thế nào? Docker Compose giúp gì khi chạy backend cùng
+    database trên máy local?
+  expected_signals:
+  - id: S1
+    weight: core
+    text: Image là mẫu đóng gói; container là instance thực thi từ image.
+  - id: S2
+    weight: core
+    text: Compose mô tả nhiều service, cấu hình và liên kết để khởi chạy nhất quán.
+  - id: S3
+    weight: bonus
+    text: Dữ liệu cần giữ phải có chính sách volume/lưu trữ phù hợp.
+  common_mistakes:
+  - Coi image là một máy ảo đang chạy.
+  level_2_example:
+    candidate_answer: Compose mô tả backend và database thành các service với cấu hình và kết nối để chạy cùng nhau.
+      Em nghĩ image chính là một máy ảo đang chạy.
+    grading_breakdown:
+      matched_score: 2
+      signals_found:
+      - S2
+      signals_missing:
+      - S1
+      - S3
+      common_mistakes_triggered:
+      - Coi image là một máy ảo đang chạy.
+      rationale: Chứng minh S2; chưa chứng minh S1, S3. Mắc lỗi đã liệt kê và chưa đính chính nên điểm tối đa là
+        2.
+  level_4_example:
+    candidate_answer: Image là mẫu đóng gói mã và phụ thuộc; container là instance thực thi từ image đó. Compose
+      mô tả service backend, database, cấu hình và mạng để cả nhóm khởi chạy nhất quán trên local. Với dữ liệu database
+      cần giữ qua việc tạo lại container, em cấu hình volume phù hợp; lưu trong lớp ghi của container rồi xóa container
+      có thể làm mất dữ liệu.
+    grading_breakdown:
+      matched_score: 4
+      signals_found:
+      - S1
+      - S2
+      - S3
+      signals_missing: []
+      common_mistakes_triggered: []
+      rationale: Chứng minh đầy đủ S1, S2, S3. Có bonus đúng và giải thích áp dụng cụ thể. Chưa đồng thời phân tích
+        đủ phương án thay thế, trường hợp biên và cách kiểm chứng để đạt mức 5.

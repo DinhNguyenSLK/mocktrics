@@ -1,0 +1,5 @@
+[
+  {"id":"h_missing","category":"edge","input":[[[2,99],[1,1],[3,null]],[[1,"An"]]],"expected":[[1,"An"]]},
+  {"id":"h_multiple_orders","category":"edge","input":[[[3,1],[1,1],[2,1]],[[1,"An"]]],"expected":[[1,"An"],[2,"An"],[3,"An"]]},
+  {"id":"h_same_name","category":"edge","input":[[[4,2],[2,1]],[[2,"An"],[1,"An"]]],"expected":[[2,"An"],[4,"An"]]}
+]

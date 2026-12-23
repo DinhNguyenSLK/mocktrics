@@ -1,0 +1,5 @@
+[
+  {"id":"h_empty","category":"contract","input":[[],"x"],"expected":["x"],"check":"input_unchanged"},
+  {"id":"h_same_input","category":"contract","input":[[1],2,3],"expected":[[1,2],[1,3]],"check":"repeat_append"},
+  {"id":"h_array_item","category":"contract","input":[[1],[2,3]],"expected":[1,[2,3]],"check":"input_unchanged"}
+]

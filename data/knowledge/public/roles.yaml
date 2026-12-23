@@ -1,0 +1,17 @@
+roles:
+- role_id: backend
+  name: Backend Developer / Backend Engineer
+  description: Builds server-side application logic, APIs, persistence and service integrations; owns backend reliability,
+    security and performance.
+  negative_cues:
+  - Browser UI, components and accessibility as the main responsibility indicate frontend.
+  - SQL for business reporting and dashboards alone indicates data analysis, not backend development.
+  - Sales, accounting, infrastructure-only operations and unrelated roles are unsupported.
+- role_id: frontend
+  name: Frontend Developer / Frontend Engineer
+  description: Builds browser applications, user interfaces and components; owns client state, API integration,
+    accessibility and frontend performance.
+  negative_cues:
+  - Server-side APIs, persistence and service architecture as the main responsibility indicate backend.
+  - Business dashboards and analytical reporting without application UI development indicate data analysis.
+  - Graphic design or UX research alone does not establish frontend engineering.

@@ -1,0 +1,132 @@
+rubric_id: RB-backend.system_design
+rubric_version: v1.0
+competency_id: backend.system_design
+role: backend
+access_scope: rubric:read
+grading_policy:
+  missing_evidence_status: insufficient_evidence
+  common_mistake_cap: 2
+  rules:
+  - Chỉ ghi nhận signal (S1, S2, ...) khi có trích dẫn nguyên văn từ phần trả lời của ứng viên trong transcript
+    đã che PII. Chấp nhận diễn đạt tương đương đúng nghĩa bằng tiếng Việt hoặc tiếng Anh; không chấm theo độ dài
+    hay việc lặp từ khóa.
+  - 'Thiếu câu trả lời hoặc không có bằng chứng liên quan: trả insufficient_evidence, không gán điểm 1. Câu trả
+    lời có nội dung sai liên quan là bằng chứng để chấm thấp; không được coi im lặng là sai kiến thức.'
+  - Dùng expected_signals và common_mistakes của đúng question_id, rubric_id và rubric_version. Signal ID chỉ có
+    phạm vi trong từng câu hỏi; không dùng các signal trong calibration_examples để chấm mọi câu của năng lực.
+  - Đánh giá theo level của câu hỏi và các hành vi tương ứng trong khung năng lực 1.3. Điểm 1–5 là chất lượng câu
+    trả lời ở level đó, không phải phép ánh xạ intern=1 hay senior=5; không đòi kiến thức senior cho câu intern.
+  - Tỷ lệ core là số core được chứng minh đầy đủ chia tổng core của câu hỏi. Không tính bonus vào mẫu số, không
+    làm tròn tỷ lệ trước khi chọn mức; không ghi nhận signal có phần cốt lõi bị ứng viên phủ định mà chưa đính chính.
+  - 'Chọn mức cao nhất thỏa toàn bộ tiêu chí. Không có core đúng khi ứng viên đã thử trả lời: mức 1; có core nhưng
+    tỷ lệ dưới 2/3: mức 2; tỷ lệ từ 2/3 trở lên: ít nhất mức 3 nếu không có lỗi bị chặn trần. Mức 4–5 yêu cầu đủ
+    toàn bộ core và các điều kiện bổ sung bên dưới.'
+  - Common_mistakes chưa được tự đính chính giới hạn điểm tối đa ở 2, không tự nâng câu sai hoàn toàn lên 2. Chỉ
+    kích hoạt khi ứng viên thực sự khẳng định hoặc đề xuất cách sai; việc không nhắc tới một nội dung chỉ là thiếu
+    signal.
+  - 'Nếu key có bonus: mức 4 cần ít nhất một bonus đúng kèm áp dụng/giải thích rõ; mức 5 cần toàn bộ bonus, đồng
+    thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm chứng trong phạm vi câu hỏi. Chỉ đủ core
+    thì mức 3; đủ core và bonus không tự động đạt 5.'
+  - 'Nếu key không có bonus: không thêm signal và không chặn điểm ở 3. Đủ core là mức 3; mức 4 cần ví dụ áp dụng
+    cụ thể kèm lý do; mức 5 cần thêm so sánh phương án, trường hợp biên và cách kiểm chứng trong phạm vi câu hỏi.
+    Không suy ra signals_found mới từ các nhận xét về độ sâu.'
+  - Không coi thiếu một hành vi chưa được hỏi là lỗi. Calibration chỉ minh họa một câu; không dùng một câu intern
+    để kết luận đã chứng minh mọi hành vi của cả năng lực. Khi chấm nhiều câu, đối chiếu từng câu trước; không ghép
+    S1 của các câu khác nhau hoặc tự tạo công thức tổng hợp ngoài hợp đồng của grader.
+  - 'Khung năng lực 1.3, level intern: Mô tả được luồng tương tác cơ bản giữa Client, Web Server, Application Server
+    và Database. | Hiểu khái niệm cơ bản về xử lý đồng bộ, bất đồng bộ và vai trò của bộ nhớ đệm (Cache). | Đọc
+    hiểu sơ đồ kiến trúc tổng quan của hệ thống đang tham gia phát triển.'
+  - 'Khung năng lực 1.3, level junior: Thiết kế cấu trúc module rõ ràng cho một tính năng độc lập, tách biệt rạch
+    ròi giữa logic nghiệp vụ và hạ tầng. | Tích hợp được Redis để cache dữ liệu đơn giản (kèm TTL) và sử dụng hàng
+    đợi (Message Queue) cho các tác vụ nền không cần phản hồi ngay. | Nhận biết được các điểm nghẽn cơ bản khi lưu
+    lượng truy cập tăng (ví dụ: giới hạn kết nối database).'
+scale:
+- score: 1
+  label: Không đạt (Unsatisfactory)
+  competency_descriptor: Nhầm trách nhiệm các thành phần hoặc đề xuất luồng xử lý không bảo đảm tính đúng đắn và
+    an toàn cơ bản.
+  signal_criteria:
+    core_coverage: 0% core được chứng minh dù ứng viên đã thử trả lời câu hỏi liên quan.
+    bonus_coverage: Không bù được việc thiếu core.
+    mistakes_impact: Có giải thích sai hoặc đề xuất sai; không áp dụng cho trường hợp không có bằng chứng.
+- score: 2
+  label: Dưới chuẩn (Developing)
+  competency_descriptor: Kể tên được thành phần kiến trúc nhưng mô tả thiếu luồng dữ liệu, phụ thuộc hoặc cách xử
+    lý lỗi liên quan.
+  signal_criteria:
+    core_coverage: Lớn hơn 0% nhưng dưới 2/3 core; hoặc bị giới hạn bởi common_mistakes dù có tỷ lệ core cao hơn.
+    bonus_coverage: Không bù được core thiếu hoặc mâu thuẫn chưa đính chính.
+    mistakes_impact: Lỗi common_mistakes chưa đính chính chặn điểm tối đa ở 2; nếu không có core đúng thì vẫn có
+      thể là 1.
+- score: 3
+  label: Đạt chuẩn (Competent)
+  competency_descriptor: Giải thích đúng trách nhiệm, luồng tương tác và cơ chế kiến trúc cần cho tình huống ở cấp
+    độ được hỏi.
+  signal_criteria:
+    core_coverage: Ít nhất 2/3 core nhưng chưa đủ điều kiện mức 4; gồm trường hợp đủ 100% core mà chưa có giải thích
+      mở rộng theo quy tắc.
+    bonus_coverage: Không bắt buộc.
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 4
+  label: Tốt (Proficient)
+  competency_descriptor: Đưa ra thiết kế có lập luận rõ về ranh giới, phụ thuộc và đánh đổi; minh họa được cách
+    áp dụng phù hợp.
+  signal_criteria:
+    core_coverage: 100% core được chứng minh rõ ràng, chính xác, kèm ví dụ áp dụng và lý do phù hợp câu hỏi.
+    bonus_coverage: 'Có bonus trong key: đạt ít nhất một. Không có bonus trong key: không áp dụng, dùng ví dụ và
+      lập luận theo grading_policy.'
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 5
+  label: Xuất sắc (Expert)
+  competency_descriptor: So sánh phương án kiến trúc theo tải, độ tin cậy và chi phí trong đề bài; phân tích điểm
+    lỗi, trường hợp biên và cách kiểm chứng thiết kế.
+  signal_criteria:
+    core_coverage: 100% core chính xác; đồng thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm
+      chứng phù hợp phạm vi câu hỏi và level.
+    bonus_coverage: Đạt toàn bộ bonus nếu key có bonus. Nếu key không có bonus, dùng tiêu chí độ sâu nêu trong core_coverage,
+      không tự tạo signal.
+    mistakes_impact: Không có common_mistakes chưa đính chính; lập luận nhất quán khi phân tích các giới hạn.
+calibration_examples:
+  reference_question: Khi người dùng mở trang chi tiết sản phẩm, Client, Web Server, Application Server và Database
+    thường đảm nhận phần việc nào?
+  expected_signals:
+  - id: S1
+    weight: core
+    text: Client gửi yêu cầu/hiển thị kết quả; web server nhận HTTP và có thể chuyển tiếp yêu cầu.
+  - id: S2
+    weight: core
+    text: Application server xử lý nghiệp vụ; database lưu và truy vấn dữ liệu.
+  - id: S3
+    weight: bonus
+    text: Một tiến trình có thể đảm nhận nhiều vai trò tùy kiến trúc.
+  common_mistakes:
+  - Cho browser truy cập trực tiếp DB với thông tin kết nối của server.
+  level_2_example:
+    candidate_answer: Client gửi yêu cầu và hiển thị kết quả, web server nhận HTTP rồi chuyển tiếp. Em cho browser
+      dùng luôn thông tin kết nối DB của server để đọc sản phẩm, khỏi qua phần xử lý nghiệp vụ.
+    grading_breakdown:
+      matched_score: 2
+      signals_found:
+      - S1
+      signals_missing:
+      - S2
+      - S3
+      common_mistakes_triggered:
+      - Cho browser truy cập trực tiếp DB với thông tin kết nối của server.
+      rationale: Chứng minh S1; chưa chứng minh S2, S3. Mắc lỗi đã liệt kê và chưa đính chính nên điểm tối đa là
+        2.
+  level_4_example:
+    candidate_answer: 'Client gửi yêu cầu lấy sản phẩm rồi hiển thị kết quả. Web server nhận HTTP và có thể chuyển
+      tiếp đến application server; application server xử lý nghiệp vụ và truy vấn database, nơi lưu dữ liệu sản
+      phẩm. Database trả dữ liệu về application server để tạo phản hồi. Đây là các vai trò logic: một tiến trình
+      có thể làm cả web server và application server, không nhất thiết mỗi vai trò là một máy.'
+    grading_breakdown:
+      matched_score: 4
+      signals_found:
+      - S1
+      - S2
+      - S3
+      signals_missing: []
+      common_mistakes_triggered: []
+      rationale: Chứng minh đầy đủ S1, S2, S3. Có bonus đúng và giải thích áp dụng cụ thể. Chưa đồng thời phân tích
+        đủ phương án thay thế, trường hợp biên và cách kiểm chứng để đạt mức 5.

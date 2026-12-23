@@ -1,0 +1,6 @@
+[
+  {"id":"h_apostrophe","category":"contract","input":[[[1,"O'Neil"],[2,"O"]],"O'Neil"],"expected":[1],"check":"bound_parameter"},
+  {"id":"h_injection","category":"contract","input":[[[1,"An"],[2,"Binh"]],"' OR 1=1 --"],"expected":[],"check":"bound_parameter"},
+  {"id":"h_unicode_case","category":"contract","input":[[[1,"Ánh"],[2,"ánh"],[3,"Ánh"]],"Ánh"],"expected":[1,3],"check":"bound_parameter"},
+  {"id":"h_empty_name","category":"contract","input":[[[4,""],[3," "]],""],"expected":[4],"check":"bound_parameter"}
+]

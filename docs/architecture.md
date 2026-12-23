@@ -2,9 +2,17 @@
 
 ## Current state
 
-[pyproject.toml](../pyproject.toml) exposes the console command `mocktrics`. Its [entry point](../src/mocktrics/__init__.py) prints a greeting. The [placeholder test](../tests/test_placeholder.py) does not exercise that behavior.
+The [CLI](../src/mocktrics/__init__.py) keeps the default greeting and adds `mocktrics validate-knowledge [root]`. The root defaults to `data/knowledge` relative to the working directory. Validation runs offline and reports counts or exits with a nonzero status. It does not execute candidate code.
 
-FastAPI, LangChain and LangGraph are declared dependencies. The scaffold has no HTTP application, graph, model provider or persistence contract. Confirm product requirements with the user before selecting these components.
+The [knowledge module](../src/mocktrics/knowledge/) has two entry points.
+
+- `load_public(root)` loads the public catalog for interview planning. Only public roles, frameworks, questions, policies and coding materials belong on the interviewer side.
+- `validate_knowledge(root)` checks the corpus across both trees. It is a maintainer operation. Question IDs link to grading keys, competency IDs link to rubrics and task IDs pair public exercises with private assets.
+
+The [curated corpus](../data/knowledge/SOURCES.md) includes private grading data in Git. Directory layout alone cannot enforce access control. Keep the repository restricted and mount only the public subtree for future interviewer processes. Never serve the repository as a static site.
+
+See the [roadmap](roadmap.md) for scope and gaps. HTTP endpoints, model calls, graph orchestration, sandbox execution and persistence are future work.
+
 
 ## Placement guide for future work
 

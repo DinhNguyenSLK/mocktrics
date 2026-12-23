@@ -1,0 +1,133 @@
+rubric_id: RB-backend.debugging_problem_solving
+rubric_version: v1.0
+competency_id: backend.debugging_problem_solving
+role: backend
+access_scope: rubric:read
+grading_policy:
+  missing_evidence_status: insufficient_evidence
+  common_mistake_cap: 2
+  rules:
+  - Chỉ ghi nhận signal (S1, S2, ...) khi có trích dẫn nguyên văn từ phần trả lời của ứng viên trong transcript
+    đã che PII. Chấp nhận diễn đạt tương đương đúng nghĩa bằng tiếng Việt hoặc tiếng Anh; không chấm theo độ dài
+    hay việc lặp từ khóa.
+  - 'Thiếu câu trả lời hoặc không có bằng chứng liên quan: trả insufficient_evidence, không gán điểm 1. Câu trả
+    lời có nội dung sai liên quan là bằng chứng để chấm thấp; không được coi im lặng là sai kiến thức.'
+  - Dùng expected_signals và common_mistakes của đúng question_id, rubric_id và rubric_version. Signal ID chỉ có
+    phạm vi trong từng câu hỏi; không dùng các signal trong calibration_examples để chấm mọi câu của năng lực.
+  - Đánh giá theo level của câu hỏi và các hành vi tương ứng trong khung năng lực 1.3. Điểm 1–5 là chất lượng câu
+    trả lời ở level đó, không phải phép ánh xạ intern=1 hay senior=5; không đòi kiến thức senior cho câu intern.
+  - Tỷ lệ core là số core được chứng minh đầy đủ chia tổng core của câu hỏi. Không tính bonus vào mẫu số, không
+    làm tròn tỷ lệ trước khi chọn mức; không ghi nhận signal có phần cốt lõi bị ứng viên phủ định mà chưa đính chính.
+  - 'Chọn mức cao nhất thỏa toàn bộ tiêu chí. Không có core đúng khi ứng viên đã thử trả lời: mức 1; có core nhưng
+    tỷ lệ dưới 2/3: mức 2; tỷ lệ từ 2/3 trở lên: ít nhất mức 3 nếu không có lỗi bị chặn trần. Mức 4–5 yêu cầu đủ
+    toàn bộ core và các điều kiện bổ sung bên dưới.'
+  - Common_mistakes chưa được tự đính chính giới hạn điểm tối đa ở 2, không tự nâng câu sai hoàn toàn lên 2. Chỉ
+    kích hoạt khi ứng viên thực sự khẳng định hoặc đề xuất cách sai; việc không nhắc tới một nội dung chỉ là thiếu
+    signal.
+  - 'Nếu key có bonus: mức 4 cần ít nhất một bonus đúng kèm áp dụng/giải thích rõ; mức 5 cần toàn bộ bonus, đồng
+    thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm chứng trong phạm vi câu hỏi. Chỉ đủ core
+    thì mức 3; đủ core và bonus không tự động đạt 5.'
+  - 'Nếu key không có bonus: không thêm signal và không chặn điểm ở 3. Đủ core là mức 3; mức 4 cần ví dụ áp dụng
+    cụ thể kèm lý do; mức 5 cần thêm so sánh phương án, trường hợp biên và cách kiểm chứng trong phạm vi câu hỏi.
+    Không suy ra signals_found mới từ các nhận xét về độ sâu.'
+  - Không coi thiếu một hành vi chưa được hỏi là lỗi. Calibration chỉ minh họa một câu; không dùng một câu intern
+    để kết luận đã chứng minh mọi hành vi của cả năng lực. Khi chấm nhiều câu, đối chiếu từng câu trước; không ghép
+    S1 của các câu khác nhau hoặc tự tạo công thức tổng hợp ngoài hợp đồng của grader.
+  - 'Khung năng lực 1.3, level intern: Đọc hiểu thông báo lỗi, stack trace và log ứng dụng để xác định vị trí dòng
+    code gây lỗi đơn giản. | Tái hiện được lỗi trên môi trường cục bộ theo các bước mô tả và kiểm tra giả thuyết
+    bằng debugger hoặc log. | Biết cách bóc tách vấn đề nhỏ, tìm kiếm tài liệu chính thống và đặt câu hỏi kèm ngữ
+    cảnh rõ ràng khi gặp bế tắc.'
+  - 'Khung năng lực 1.3, level junior: Cô lập nguyên nhân gốc rễ (root cause) của lỗi logic hoặc lỗi dữ liệu bằng
+    log có cấu trúc và công cụ gỡ lỗi. | Khắc phục lỗi triệt để kèm theo viết bài test hồi quy (regression test)
+    để đảm bảo lỗi không tái phát. | Phân tích được các tình huống ngoại lệ khi dữ liệu đầu vào bất thường hoặc
+    dịch vụ phụ thuộc phản hồi chậm.'
+scale:
+- score: 1
+  label: Không đạt (Unsatisfactory)
+  competency_descriptor: Kết luận nguyên nhân lỗi không có căn cứ hoặc áp dụng cách sửa không liên quan đến bằng
+    chứng quan sát.
+  signal_criteria:
+    core_coverage: 0% core được chứng minh dù ứng viên đã thử trả lời câu hỏi liên quan.
+    bonus_coverage: Không bù được việc thiếu core.
+    mistakes_impact: Có giải thích sai hoặc đề xuất sai; không áp dụng cho trường hợp không có bằng chứng.
+- score: 2
+  label: Dưới chuẩn (Developing)
+  competency_descriptor: Đọc được một phần triệu chứng nhưng chưa phân biệt vị trí phát sinh với nguyên nhân gốc
+    hoặc chưa có bước kiểm tra giả thuyết.
+  signal_criteria:
+    core_coverage: Lớn hơn 0% nhưng dưới 2/3 core; hoặc bị giới hạn bởi common_mistakes dù có tỷ lệ core cao hơn.
+    bonus_coverage: Không bù được core thiếu hoặc mâu thuẫn chưa đính chính.
+    mistakes_impact: Lỗi common_mistakes chưa đính chính chặn điểm tối đa ở 2; nếu không có core đúng thì vẫn có
+      thể là 1.
+- score: 3
+  label: Đạt chuẩn (Competent)
+  competency_descriptor: Sử dụng bằng chứng phù hợp để khoanh vùng, giải thích và xử lý vấn đề trong phạm vi câu
+    hỏi.
+  signal_criteria:
+    core_coverage: Ít nhất 2/3 core nhưng chưa đủ điều kiện mức 4; gồm trường hợp đủ 100% core mà chưa có giải thích
+      mở rộng theo quy tắc.
+    bonus_coverage: Không bắt buộc.
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 4
+  label: Tốt (Proficient)
+  competency_descriptor: Trình bày mạch điều tra rõ ràng, kiểm tra giả thuyết có căn cứ và nhận diện rủi ro của
+    cách xử lý.
+  signal_criteria:
+    core_coverage: 100% core được chứng minh rõ ràng, chính xác, kèm ví dụ áp dụng và lý do phù hợp câu hỏi.
+    bonus_coverage: 'Có bonus trong key: đạt ít nhất một. Không có bonus trong key: không áp dụng, dùng ví dụ và
+      lập luận theo grading_policy.'
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 5
+  label: Xuất sắc (Expert)
+  competency_descriptor: So sánh giả thuyết cạnh tranh, phân tích lỗi khó tái hiện và nêu cách xác nhận nguyên nhân,
+    hiệu quả khắc phục hoặc phòng tái diễn.
+  signal_criteria:
+    core_coverage: 100% core chính xác; đồng thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm
+      chứng phù hợp phạm vi câu hỏi và level.
+    bonus_coverage: Đạt toàn bộ bonus nếu key có bonus. Nếu key không có bonus, dùng tiêu chí độ sâu nêu trong core_coverage,
+      không tự tạo signal.
+    mistakes_impact: Không có common_mistakes chưa đính chính; lập luận nhất quán khi phân tích các giới hạn.
+calibration_examples:
+  reference_question: Stack trace và log ứng dụng giúp gì khi tìm lỗi backend? Bạn dùng chúng để xác định vị trí
+    lỗi mà không vội kết luận nguyên nhân thế nào?
+  expected_signals:
+  - id: S1
+    weight: core
+    text: Stack trace mô tả chuỗi gọi và vị trí phát sinh lỗi; ưu tiên frame thuộc code dự án.
+  - id: S2
+    weight: core
+    text: Đối chiếu thông báo lỗi và log ngữ cảnh; dòng lỗi chưa chắc là nguồn gốc vấn đề.
+  - id: S3
+    weight: bonus
+    text: Không chia sẻ log chứa dữ liệu nhạy cảm khi nhờ hỗ trợ.
+  common_mistakes:
+  - Coi dòng cuối stack trace luôn là nguyên nhân gốc.
+  level_2_example:
+    candidate_answer: Stack trace thể hiện chuỗi gọi và nơi phát sinh lỗi; em ưu tiên các frame thuộc code dự án.
+      Em coi dòng cuối stack trace luôn là nguyên nhân gốc nên không cần đối chiếu ngữ cảnh.
+    grading_breakdown:
+      matched_score: 2
+      signals_found:
+      - S1
+      signals_missing:
+      - S2
+      - S3
+      common_mistakes_triggered:
+      - Coi dòng cuối stack trace luôn là nguyên nhân gốc.
+      rationale: Chứng minh S1; chưa chứng minh S2, S3. Mắc lỗi đã liệt kê và chưa đính chính nên điểm tối đa là
+        2.
+  level_4_example:
+    candidate_answer: Stack trace cho biết chuỗi gọi và nơi phát sinh lỗi; em ưu tiên frame thuộc code dự án để
+      khoanh vùng. Sau đó em đối chiếu thông báo lỗi với log cùng request để xem dữ liệu và trạng thái trước đó.
+      Ví dụ dòng đọc thuộc tính bị lỗi có thể chỉ là nơi bộc lộ việc dữ liệu đầu vào bị thiếu, chưa chắc là nguồn
+      gốc. Khi nhờ hỗ trợ em bỏ token và dữ liệu cá nhân khỏi log trước khi gửi.
+    grading_breakdown:
+      matched_score: 4
+      signals_found:
+      - S1
+      - S2
+      - S3
+      signals_missing: []
+      common_mistakes_triggered: []
+      rationale: Chứng minh đầy đủ S1, S2, S3. Có bonus đúng và giải thích áp dụng cụ thể. Chưa đồng thời phân tích
+        đủ phương án thay thế, trường hợp biên và cách kiểm chứng để đạt mức 5.

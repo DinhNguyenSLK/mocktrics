@@ -1,0 +1,129 @@
+rubric_id: RB-frontend.ui_fundamentals
+rubric_version: v1.0
+competency_id: frontend.ui_fundamentals
+role: frontend
+access_scope: rubric:read
+grading_policy:
+  missing_evidence_status: insufficient_evidence
+  common_mistake_cap: 2
+  rules:
+  - Chỉ ghi nhận signal (S1, S2, ...) khi có trích dẫn nguyên văn từ phần trả lời của ứng viên trong transcript
+    đã che PII. Chấp nhận diễn đạt tương đương đúng nghĩa bằng tiếng Việt hoặc tiếng Anh; không chấm theo độ dài
+    hay việc lặp từ khóa.
+  - 'Thiếu câu trả lời hoặc không có bằng chứng liên quan: trả insufficient_evidence, không gán điểm 1. Câu trả
+    lời có nội dung sai liên quan là bằng chứng để chấm thấp; không được coi im lặng là sai kiến thức.'
+  - Dùng expected_signals và common_mistakes của đúng question_id, rubric_id và rubric_version. Signal ID chỉ có
+    phạm vi trong từng câu hỏi; không dùng các signal trong calibration_examples để chấm mọi câu của năng lực.
+  - Đánh giá theo level của câu hỏi và các hành vi tương ứng trong khung năng lực 1.3. Điểm 1–5 là chất lượng câu
+    trả lời ở level đó, không phải phép ánh xạ intern=1 hay senior=5; không đòi kiến thức senior cho câu intern.
+  - Tỷ lệ core là số core được chứng minh đầy đủ chia tổng core của câu hỏi. Không tính bonus vào mẫu số, không
+    làm tròn tỷ lệ trước khi chọn mức; không ghi nhận signal có phần cốt lõi bị ứng viên phủ định mà chưa đính chính.
+  - 'Chọn mức cao nhất thỏa toàn bộ tiêu chí. Không có core đúng khi ứng viên đã thử trả lời: mức 1; có core nhưng
+    tỷ lệ dưới 2/3: mức 2; tỷ lệ từ 2/3 trở lên: ít nhất mức 3 nếu không có lỗi bị chặn trần. Mức 4–5 yêu cầu đủ
+    toàn bộ core và các điều kiện bổ sung bên dưới.'
+  - Common_mistakes chưa được tự đính chính giới hạn điểm tối đa ở 2, không tự nâng câu sai hoàn toàn lên 2. Chỉ
+    kích hoạt khi ứng viên thực sự khẳng định hoặc đề xuất cách sai; việc không nhắc tới một nội dung chỉ là thiếu
+    signal.
+  - 'Nếu key có bonus: mức 4 cần ít nhất một bonus đúng kèm áp dụng/giải thích rõ; mức 5 cần toàn bộ bonus, đồng
+    thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm chứng trong phạm vi câu hỏi. Chỉ đủ core
+    thì mức 3; đủ core và bonus không tự động đạt 5.'
+  - 'Nếu key không có bonus: không thêm signal và không chặn điểm ở 3. Đủ core là mức 3; mức 4 cần ví dụ áp dụng
+    cụ thể kèm lý do; mức 5 cần thêm so sánh phương án, trường hợp biên và cách kiểm chứng trong phạm vi câu hỏi.
+    Không suy ra signals_found mới từ các nhận xét về độ sâu.'
+  - Không coi thiếu một hành vi chưa được hỏi là lỗi. Calibration chỉ minh họa một câu; không dùng một câu intern
+    để kết luận đã chứng minh mọi hành vi của cả năng lực. Khi chấm nhiều câu, đối chiếu từng câu trước; không ghép
+    S1 của các câu khác nhau hoặc tự tạo công thức tổng hợp ngoài hợp đồng của grader.
+  - 'Khung năng lực 1.3, level intern: Sử dụng đúng thẻ HTML ngữ nghĩa (semantic HTML) và dựng giao diện chính xác
+    theo bản thiết kế (Figma) bằng Flexbox và CSS Grid. | Hiểu mô hình hộp (Box Model), độ ưu tiên CSS (Specificity)
+    và xử lý được các bố cục cơ bản trên trình duyệt. | Kiểm tra hiển thị giao diện trên các kích thước màn hình
+    phổ biến trước khi gửi yêu cầu duyệt mã.'
+  - 'Khung năng lực 1.3, level junior: Xây dựng giao diện đáp ứng (responsive) mượt mà trên nhiều thiết bị và áp
+    dụng kiến trúc CSS nhất quán (Tailwind CSS, CSS Modules, BEM). | Triển khai đúng các nguyên tắc khả năng tiếp
+    cận cơ bản (accessibility) như nhãn biểu mẫu (label), tương phản màu và điều hướng bằng bàn phím. | Xử lý đầy
+    đủ các trạng thái giao diện (hover, focus, disabled, loading, empty, error) theo đúng hệ thống thiết kế.'
+scale:
+- score: 1
+  label: Không đạt (Unsatisfactory)
+  competency_descriptor: Chọn cấu trúc hoặc điều khiển giao diện sai ngữ nghĩa, làm người dùng không thể tương tác
+    đúng hoặc đọc đúng nội dung.
+  signal_criteria:
+    core_coverage: 0% core được chứng minh dù ứng viên đã thử trả lời câu hỏi liên quan.
+    bonus_coverage: Không bù được việc thiếu core.
+    mistakes_impact: Có giải thích sai hoặc đề xuất sai; không áp dụng cho trường hợp không có bằng chứng.
+- score: 2
+  label: Dưới chuẩn (Developing)
+  competency_descriptor: Dựng được một phần bố cục nhưng thiếu ngữ nghĩa, tính đáp ứng, trạng thái hoặc khả năng
+    tiếp cận liên quan.
+  signal_criteria:
+    core_coverage: Lớn hơn 0% nhưng dưới 2/3 core; hoặc bị giới hạn bởi common_mistakes dù có tỷ lệ core cao hơn.
+    bonus_coverage: Không bù được core thiếu hoặc mâu thuẫn chưa đính chính.
+    mistakes_impact: Lỗi common_mistakes chưa đính chính chặn điểm tối đa ở 2; nếu không có core đúng thì vẫn có
+      thể là 1.
+- score: 3
+  label: Đạt chuẩn (Competent)
+  competency_descriptor: Giải thích đúng cấu trúc HTML/CSS và cách đáp ứng yêu cầu giao diện/tiếp cận trong tình
+    huống.
+  signal_criteria:
+    core_coverage: Ít nhất 2/3 core nhưng chưa đủ điều kiện mức 4; gồm trường hợp đủ 100% core mà chưa có giải thích
+      mở rộng theo quy tắc.
+    bonus_coverage: Không bắt buộc.
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 4
+  label: Tốt (Proficient)
+  competency_descriptor: Giải thích rõ lựa chọn bố cục và tương tác, có ví dụ áp dụng và cách đối chiếu với thiết
+    kế hoặc nhu cầu người dùng.
+  signal_criteria:
+    core_coverage: 100% core được chứng minh rõ ràng, chính xác, kèm ví dụ áp dụng và lý do phù hợp câu hỏi.
+    bonus_coverage: 'Có bonus trong key: đạt ít nhất một. Không có bonus trong key: không áp dụng, dùng ví dụ và
+      lập luận theo grading_policy.'
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 5
+  label: Xuất sắc (Expert)
+  competency_descriptor: So sánh các giải pháp giao diện theo ràng buộc thiết kế; phân tích trường hợp biên về thiết
+    bị, nội dung hoặc khả năng tiếp cận và cách kiểm chứng trải nghiệm.
+  signal_criteria:
+    core_coverage: 100% core chính xác; đồng thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm
+      chứng phù hợp phạm vi câu hỏi và level.
+    bonus_coverage: Đạt toàn bộ bonus nếu key có bonus. Nếu key không có bonus, dùng tiêu chí độ sâu nêu trong core_coverage,
+      không tự tạo signal.
+    mistakes_impact: Không có common_mistakes chưa đính chính; lập luận nhất quán khi phân tích các giới hạn.
+calibration_examples:
+  reference_question: Thiết kế có thanh điều hướng và lưới thẻ sản phẩm ba cột. Bạn chọn thẻ HTML và cách bố trí
+    CSS thế nào để vừa đúng ngữ nghĩa vừa sát thiết kế?
+  expected_signals:
+  - id: S1
+    weight: core
+    text: Dùng nav cho điều hướng, liên kết cho chuyển trang và button cho hành động; nội dung có cấu trúc heading
+      phù hợp.
+  - id: S2
+    weight: core
+    text: Chọn Grid cho lưới hoặc Flexbox có giải thích phù hợp; đối chiếu kích thước, khoảng cách với thiết kế.
+  common_mistakes:
+  - Dùng div có click cho mọi điều khiển mà bỏ qua ngữ nghĩa và bàn phím.
+  level_2_example:
+    candidate_answer: Em dùng CSS Grid ba cột cho lưới thẻ, đối chiếu kích thước và khoảng cách với Figma. Em dùng
+      div có click cho tất cả điều hướng và nút, không cần ngữ nghĩa hay bàn phím.
+    grading_breakdown:
+      matched_score: 2
+      signals_found:
+      - S2
+      signals_missing:
+      - S1
+      common_mistakes_triggered:
+      - Dùng div có click cho mọi điều khiển mà bỏ qua ngữ nghĩa và bàn phím.
+      rationale: Chứng minh S2; chưa chứng minh S1. Mắc lỗi đã liệt kê và chưa đính chính nên điểm tối đa là 2.
+  level_4_example:
+    candidate_answer: Em dùng nav chứa các liên kết cho thanh điều hướng, button cho thao tác và heading đúng cấp
+      cho nội dung. Lưới sản phẩm dùng Grid ba cột vì cần kiểm soát các cột và khoảng cách đồng đều. Em đối chiếu
+      kích thước thẻ, gap và căn lề với thiết kế; liên kết chuyển trang và nút hành động được tách đúng để có hành
+      vi bàn phím tự nhiên.
+    grading_breakdown:
+      matched_score: 4
+      signals_found:
+      - S1
+      - S2
+      signals_missing: []
+      common_mistakes_triggered: []
+      rationale: Chứng minh đầy đủ S1, S2. Key không có bonus; ví dụ áp dụng và lý do trong câu trả lời đáp ứng
+        quy tắc mức 4. Chưa đồng thời phân tích đủ phương án thay thế, trường hợp biên và cách kiểm chứng để đạt
+        mức 5.

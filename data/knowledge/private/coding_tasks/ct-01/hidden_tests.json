@@ -1,0 +1,5 @@
+[
+  {"id":"h_repeated","category":"contract","input":["a","b","c"],"expected":[["a"],["b"],["c"]],"check":"independent_calls"},
+  {"id":"h_same_object","category":"contract","input":[2,[]],"expected":[2],"check":"same_list"},
+  {"id":"h_explicit_none","category":"edge","input":[null,null],"expected":[null]}
+]

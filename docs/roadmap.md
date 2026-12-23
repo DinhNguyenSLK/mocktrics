@@ -1,0 +1,27 @@
+# Mocktrics roadmap
+
+The enterprise track covers UC-01 through UC-08. Only Phase 1 is implemented. Each later phase starts with a review of the relevant legacy behavior and its tests. Record expected results before refactoring, verify failures as well as successful cases, then document any changes.
+
+| Phase | Scope | Acceptance evidence |
+| --- | --- | --- |
+| 01 | Knowledge base | Filtered catalog, validated links, public access tests and offline CLI |
+| 02 | Application foundation | Settings, tool permissions, redaction and trace tests with synthetic inputs |
+| 03 | Retrieval | Ranked results by competency and level with isolated public and grading indexes |
+| 04 | UC-01 profiling | Redacted JD and CV profile grounded in evidence |
+| 05 | UC-02 planning | Time-bounded plan referencing approved questions |
+| 06 | UC-03 interviewing | Consent before recording and bounded follow-ups |
+| 07 | UC-07 sessions | Pause, resume, compaction, retention and deletion tests |
+| 08 | UC-04 coding | Isolated execution, resource limits and hidden-test confidentiality |
+| 09 | UC-05 grading | Evidence-linked scores, missing evidence handling and bias checks |
+| 10 | UC-06 council | Independent grades and documented disagreement handling |
+| 11 | UC-08 recruitment | Reports and audited decisions made exclusively by a recruiter |
+| 12 | Integration and delivery | End-to-end checks, baseline and regression evaluations, deployment guide |
+
+## Phase 1 scope
+
+| Role | Intern questions | Junior questions | Coding tasks |
+| --- | ---: | ---: | ---: |
+| Backend | 75 | 74 | 3 |
+| Frontend | 27 | 27 | 2 |
+
+The selected subset has 203 Vietnamese questions across 19 competencies. The five coding exercises include no Frontend Junior task. This scope intentionally falls short of the original course targets of three roles, four levels and ten exercises. Do not relabel exercises or invent missing records to fill gaps.

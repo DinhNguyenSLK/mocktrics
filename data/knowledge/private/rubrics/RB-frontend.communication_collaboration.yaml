@@ -1,0 +1,130 @@
+rubric_id: RB-frontend.communication_collaboration
+rubric_version: v1.0
+competency_id: frontend.communication_collaboration
+role: frontend
+access_scope: rubric:read
+grading_policy:
+  missing_evidence_status: insufficient_evidence
+  common_mistake_cap: 2
+  rules:
+  - Chỉ ghi nhận signal (S1, S2, ...) khi có trích dẫn nguyên văn từ phần trả lời của ứng viên trong transcript
+    đã che PII. Chấp nhận diễn đạt tương đương đúng nghĩa bằng tiếng Việt hoặc tiếng Anh; không chấm theo độ dài
+    hay việc lặp từ khóa.
+  - 'Thiếu câu trả lời hoặc không có bằng chứng liên quan: trả insufficient_evidence, không gán điểm 1. Câu trả
+    lời có nội dung sai liên quan là bằng chứng để chấm thấp; không được coi im lặng là sai kiến thức.'
+  - Dùng expected_signals và common_mistakes của đúng question_id, rubric_id và rubric_version. Signal ID chỉ có
+    phạm vi trong từng câu hỏi; không dùng các signal trong calibration_examples để chấm mọi câu của năng lực.
+  - Đánh giá theo level của câu hỏi và các hành vi tương ứng trong khung năng lực 1.3. Điểm 1–5 là chất lượng câu
+    trả lời ở level đó, không phải phép ánh xạ intern=1 hay senior=5; không đòi kiến thức senior cho câu intern.
+  - Tỷ lệ core là số core được chứng minh đầy đủ chia tổng core của câu hỏi. Không tính bonus vào mẫu số, không
+    làm tròn tỷ lệ trước khi chọn mức; không ghi nhận signal có phần cốt lõi bị ứng viên phủ định mà chưa đính chính.
+  - 'Chọn mức cao nhất thỏa toàn bộ tiêu chí. Không có core đúng khi ứng viên đã thử trả lời: mức 1; có core nhưng
+    tỷ lệ dưới 2/3: mức 2; tỷ lệ từ 2/3 trở lên: ít nhất mức 3 nếu không có lỗi bị chặn trần. Mức 4–5 yêu cầu đủ
+    toàn bộ core và các điều kiện bổ sung bên dưới.'
+  - Common_mistakes chưa được tự đính chính giới hạn điểm tối đa ở 2, không tự nâng câu sai hoàn toàn lên 2. Chỉ
+    kích hoạt khi ứng viên thực sự khẳng định hoặc đề xuất cách sai; việc không nhắc tới một nội dung chỉ là thiếu
+    signal.
+  - 'Nếu key có bonus: mức 4 cần ít nhất một bonus đúng kèm áp dụng/giải thích rõ; mức 5 cần toàn bộ bonus, đồng
+    thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm chứng trong phạm vi câu hỏi. Chỉ đủ core
+    thì mức 3; đủ core và bonus không tự động đạt 5.'
+  - 'Nếu key không có bonus: không thêm signal và không chặn điểm ở 3. Đủ core là mức 3; mức 4 cần ví dụ áp dụng
+    cụ thể kèm lý do; mức 5 cần thêm so sánh phương án, trường hợp biên và cách kiểm chứng trong phạm vi câu hỏi.
+    Không suy ra signals_found mới từ các nhận xét về độ sâu.'
+  - Không coi thiếu một hành vi chưa được hỏi là lỗi. Calibration chỉ minh họa một câu; không dùng một câu intern
+    để kết luận đã chứng minh mọi hành vi của cả năng lực. Khi chấm nhiều câu, đối chiếu từng câu trước; không ghép
+    S1 của các câu khác nhau hoặc tự tạo công thức tổng hợp ngoài hợp đồng của grader.
+  - 'Khung năng lực 1.3, level intern: Đặt câu hỏi rõ ràng kèm ảnh chụp màn hình/log lỗi cụ thể và báo cáo kịp thời
+    tiến độ cũng như vướng mắc trong công việc. | Xác nhận lại yêu cầu giao diện, các trạng thái biên với Designer/Mentor
+    trước khi bắt tay vào lập trình. | Tiếp thu góp ý qua Code Review một cách cầu thị và tự kiểm tra kỹ giao diện
+    trước khi gửi pull request.'
+  - 'Khung năng lực 1.3, level junior: Chủ động trao đổi với UI/UX Designer để làm rõ các chi tiết còn thiếu trong
+    bản thiết kế (responsive, trạng thái lỗi, dữ liệu dài). | Phối hợp với Backend Developer để kiểm tra và phản
+    hồi sớm về cấu trúc dữ liệu API trước khi tích hợp hoàn chỉnh. | Thực hiện Code Review cho đồng nghiệp ở mức
+    độ quy chuẩn mã nguồn, tái sử dụng component và các trường hợp biên giao diện.'
+scale:
+- score: 1
+  label: Không đạt (Unsatisfactory)
+  competency_descriptor: Không truyền đạt được bối cảnh hoặc che giấu blocker khiến nhóm không thể hỗ trợ và phối
+    hợp.
+  signal_criteria:
+    core_coverage: 0% core được chứng minh dù ứng viên đã thử trả lời câu hỏi liên quan.
+    bonus_coverage: Không bù được việc thiếu core.
+    mistakes_impact: Có giải thích sai hoặc đề xuất sai; không áp dụng cho trường hợp không có bằng chứng.
+- score: 2
+  label: Dưới chuẩn (Developing)
+  competency_descriptor: Báo được một phần vấn đề nhưng thiếu bước tái hiện, tác động, việc đã thử hoặc đề nghị
+    hỗ trợ rõ ràng.
+  signal_criteria:
+    core_coverage: Lớn hơn 0% nhưng dưới 2/3 core; hoặc bị giới hạn bởi common_mistakes dù có tỷ lệ core cao hơn.
+    bonus_coverage: Không bù được core thiếu hoặc mâu thuẫn chưa đính chính.
+    mistakes_impact: Lỗi common_mistakes chưa đính chính chặn điểm tối đa ở 2; nếu không có core đúng thì vẫn có
+      thể là 1.
+- score: 3
+  label: Đạt chuẩn (Competent)
+  competency_descriptor: Truyền đạt đủ bối cảnh và bước tiếp theo, xác nhận yêu cầu và phối hợp đúng với người liên
+    quan.
+  signal_criteria:
+    core_coverage: Ít nhất 2/3 core nhưng chưa đủ điều kiện mức 4; gồm trường hợp đủ 100% core mà chưa có giải thích
+      mở rộng theo quy tắc.
+    bonus_coverage: Không bắt buộc.
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 4
+  label: Tốt (Proficient)
+  competency_descriptor: Trình bày có cấu trúc theo người nhận, có ví dụ cụ thể và chủ động giải quyết điểm mơ hồ
+    giữa thiết kế, API và triển khai.
+  signal_criteria:
+    core_coverage: 100% core được chứng minh rõ ràng, chính xác, kèm ví dụ áp dụng và lý do phù hợp câu hỏi.
+    bonus_coverage: 'Có bonus trong key: đạt ít nhất một. Không có bonus trong key: không áp dụng, dùng ví dụ và
+      lập luận theo grading_policy.'
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 5
+  label: Xuất sắc (Expert)
+  competency_descriptor: So sánh phương án phối hợp khi có ràng buộc xung đột; phân tích giới hạn, thống nhất trách
+    nhiệm và cách kiểm chứng đồng thuận hoặc chất lượng bàn giao.
+  signal_criteria:
+    core_coverage: 100% core chính xác; đồng thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm
+      chứng phù hợp phạm vi câu hỏi và level.
+    bonus_coverage: Đạt toàn bộ bonus nếu key có bonus. Nếu key không có bonus, dùng tiêu chí độ sâu nêu trong core_coverage,
+      không tự tạo signal.
+    mistakes_impact: Không có common_mistakes chưa đính chính; lập luận nhất quán khi phân tích các giới hạn.
+calibration_examples:
+  reference_question: Bạn bị kẹt vì trang trắng trên máy mình, sắp tới giờ báo tiến độ. Bạn gửi thông tin gì cho
+    mentor để nhận trợ giúp hiệu quả?
+  expected_signals:
+  - id: S1
+    weight: core
+    text: Nêu mục tiêu, bước tái hiện, kết quả mong đợi/thực tế, môi trường và log/ảnh liên quan đã loại thông tin
+      nhạy cảm.
+  - id: S2
+    weight: core
+    text: Nêu việc đã thử, tiến độ/ảnh hưởng và câu hỏi cụ thể; báo blocker kịp thời.
+  common_mistakes:
+  - Chỉ nhắn trang lỗi mà không có thông tin tái hiện.
+  level_2_example:
+    candidate_answer: Em đã kiểm tra biến môi trường và chạy lại dev server, phần giao diện đang trễ; em báo blocker
+      ngay và hỏi anh có thể xem cùng em trong 10 phút không. Em chỉ nói “trang lỗi”, chưa cung cấp bước tái hiện,
+      mong đợi/thực tế hay log.
+    grading_breakdown:
+      matched_score: 2
+      signals_found:
+      - S2
+      signals_missing:
+      - S1
+      common_mistakes_triggered: []
+      rationale: Chứng minh S2; chưa chứng minh S1. Chỉ đạt một phần core, dưới ngưỡng 2/3; các phần còn thiếu không
+        được tự coi là common_mistakes.
+  level_4_example:
+    candidate_answer: Em đang làm trang danh sách sản phẩm. Trên Node theo README, chạy script dev rồi mở trang
+      thì màn hình trắng thay vì danh sách; em gửi bước tái hiện cùng lỗi console và ảnh đã bỏ thông tin nhạy cảm.
+      Em đã thử kiểm tra biến môi trường và khởi động lại nhưng chưa hết. Phần này đang chặn tiến độ nên em báo
+      ngay trước giờ cập nhật; anh có thể xem cùng em lỗi ở bước khởi tạo trang không?
+    grading_breakdown:
+      matched_score: 4
+      signals_found:
+      - S1
+      - S2
+      signals_missing: []
+      common_mistakes_triggered: []
+      rationale: Chứng minh đầy đủ S1, S2. Key không có bonus; ví dụ áp dụng và lý do trong câu trả lời đáp ứng
+        quy tắc mức 4. Chưa đồng thời phân tích đủ phương án thay thế, trường hợp biên và cách kiểm chứng để đạt
+        mức 5.

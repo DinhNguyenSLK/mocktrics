@@ -1,0 +1,12 @@
+task_id: ct-06
+title: "Tính tổng mảng"
+role: frontend
+competency_id: frontend.automated_testing
+level: intern
+language: javascript
+entrypoint: total
+limits: {time_s_per_test: 10, memory_mb: 256, network: false}
+public_tests: public_tests.json
+discussion_prompts:
+  - "Giá trị khởi tạo của phép cộng ảnh hưởng gì đến mảng rỗng?"
+  - "Ca kiểm thử nào giúp phát hiện việc vô tình lấy trị tuyệt đối?"

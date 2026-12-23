@@ -1,0 +1,128 @@
+rubric_id: RB-frontend.security
+rubric_version: v1.0
+competency_id: frontend.security
+role: frontend
+access_scope: rubric:read
+grading_policy:
+  missing_evidence_status: insufficient_evidence
+  common_mistake_cap: 2
+  rules:
+  - Chỉ ghi nhận signal (S1, S2, ...) khi có trích dẫn nguyên văn từ phần trả lời của ứng viên trong transcript
+    đã che PII. Chấp nhận diễn đạt tương đương đúng nghĩa bằng tiếng Việt hoặc tiếng Anh; không chấm theo độ dài
+    hay việc lặp từ khóa.
+  - 'Thiếu câu trả lời hoặc không có bằng chứng liên quan: trả insufficient_evidence, không gán điểm 1. Câu trả
+    lời có nội dung sai liên quan là bằng chứng để chấm thấp; không được coi im lặng là sai kiến thức.'
+  - Dùng expected_signals và common_mistakes của đúng question_id, rubric_id và rubric_version. Signal ID chỉ có
+    phạm vi trong từng câu hỏi; không dùng các signal trong calibration_examples để chấm mọi câu của năng lực.
+  - Đánh giá theo level của câu hỏi và các hành vi tương ứng trong khung năng lực 1.3. Điểm 1–5 là chất lượng câu
+    trả lời ở level đó, không phải phép ánh xạ intern=1 hay senior=5; không đòi kiến thức senior cho câu intern.
+  - Tỷ lệ core là số core được chứng minh đầy đủ chia tổng core của câu hỏi. Không tính bonus vào mẫu số, không
+    làm tròn tỷ lệ trước khi chọn mức; không ghi nhận signal có phần cốt lõi bị ứng viên phủ định mà chưa đính chính.
+  - 'Chọn mức cao nhất thỏa toàn bộ tiêu chí. Không có core đúng khi ứng viên đã thử trả lời: mức 1; có core nhưng
+    tỷ lệ dưới 2/3: mức 2; tỷ lệ từ 2/3 trở lên: ít nhất mức 3 nếu không có lỗi bị chặn trần. Mức 4–5 yêu cầu đủ
+    toàn bộ core và các điều kiện bổ sung bên dưới.'
+  - Common_mistakes chưa được tự đính chính giới hạn điểm tối đa ở 2, không tự nâng câu sai hoàn toàn lên 2. Chỉ
+    kích hoạt khi ứng viên thực sự khẳng định hoặc đề xuất cách sai; việc không nhắc tới một nội dung chỉ là thiếu
+    signal.
+  - 'Nếu key có bonus: mức 4 cần ít nhất một bonus đúng kèm áp dụng/giải thích rõ; mức 5 cần toàn bộ bonus, đồng
+    thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm chứng trong phạm vi câu hỏi. Chỉ đủ core
+    thì mức 3; đủ core và bonus không tự động đạt 5.'
+  - 'Nếu key không có bonus: không thêm signal và không chặn điểm ở 3. Đủ core là mức 3; mức 4 cần ví dụ áp dụng
+    cụ thể kèm lý do; mức 5 cần thêm so sánh phương án, trường hợp biên và cách kiểm chứng trong phạm vi câu hỏi.
+    Không suy ra signals_found mới từ các nhận xét về độ sâu.'
+  - Không coi thiếu một hành vi chưa được hỏi là lỗi. Calibration chỉ minh họa một câu; không dùng một câu intern
+    để kết luận đã chứng minh mọi hành vi của cả năng lực. Khi chấm nhiều câu, đối chiếu từng câu trước; không ghép
+    S1 của các câu khác nhau hoặc tự tạo công thức tổng hợp ngoài hợp đồng của grader.
+  - 'Khung năng lực 1.3, level intern: Nhận biết được rủi ro khi nhúng trực tiếp chuỗi HTML chưa kiểm soát từ người
+    dùng vào DOM. | Tuyệt đối không lưu cứng (hardcode) API key bí mật hay thông tin nhạy cảm vào mã nguồn frontend
+    hoặc Git. | Hiểu sự khác biệt cơ bản giữa biến môi trường công khai phía trình duyệt và biến bí mật phía máy
+    chủ.'
+  - 'Khung năng lực 1.3, level junior: Áp dụng làm sạch dữ liệu (sanitization) khi hiển thị nội dung động để phòng
+    tránh tấn công XSS và thiết lập thuộc tính an toàn cho liên kết ngoài (rel=''noopener noreferrer''). | Triển
+    khai đúng luồng bảo vệ tuyến đường (Route Guards/Protected Routes) và ẩn/hiện chức năng theo phân quyền người
+    dùng. | Sử dụng cơ chế lưu trữ token xác thực an toàn theo chuẩn dự án (ưu tiên HttpOnly Cookie thay vì lưu
+    token nhạy cảm ở LocalStorage).'
+scale:
+- score: 1
+  label: Không đạt (Unsatisfactory)
+  competency_descriptor: Đề xuất hiển thị hoặc lưu trữ khiến mã không tin cậy, token hay dữ liệu nhạy cảm có thể
+    bị khai thác.
+  signal_criteria:
+    core_coverage: 0% core được chứng minh dù ứng viên đã thử trả lời câu hỏi liên quan.
+    bonus_coverage: Không bù được việc thiếu core.
+    mistakes_impact: Có giải thích sai hoặc đề xuất sai; không áp dụng cho trường hợp không có bằng chứng.
+- score: 2
+  label: Dưới chuẩn (Developing)
+  competency_descriptor: Nhận diện được một phần rủi ro trình duyệt nhưng còn nhầm ranh giới tin cậy hoặc thiếu
+    biện pháp bảo vệ cốt lõi.
+  signal_criteria:
+    core_coverage: Lớn hơn 0% nhưng dưới 2/3 core; hoặc bị giới hạn bởi common_mistakes dù có tỷ lệ core cao hơn.
+    bonus_coverage: Không bù được core thiếu hoặc mâu thuẫn chưa đính chính.
+    mistakes_impact: Lỗi common_mistakes chưa đính chính chặn điểm tối đa ở 2; nếu không có core đúng thì vẫn có
+      thể là 1.
+- score: 3
+  label: Đạt chuẩn (Competent)
+  competency_descriptor: Giải thích đúng rủi ro và áp dụng cơ chế bảo vệ phía frontend phù hợp, không thay thế kiểm
+    soát bắt buộc phía server.
+  signal_criteria:
+    core_coverage: Ít nhất 2/3 core nhưng chưa đủ điều kiện mức 4; gồm trường hợp đủ 100% core mà chưa có giải thích
+      mở rộng theo quy tắc.
+    bonus_coverage: Không bắt buộc.
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 4
+  label: Tốt (Proficient)
+  competency_descriptor: Giải thích rõ cơ chế và giới hạn bảo vệ bằng ví dụ theo luồng dữ liệu hoặc phiên đăng nhập.
+  signal_criteria:
+    core_coverage: 100% core được chứng minh rõ ràng, chính xác, kèm ví dụ áp dụng và lý do phù hợp câu hỏi.
+    bonus_coverage: 'Có bonus trong key: đạt ít nhất một. Không có bonus trong key: không áp dụng, dùng ví dụ và
+      lập luận theo grading_policy.'
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 5
+  label: Xuất sắc (Expert)
+  competency_descriptor: So sánh các biện pháp theo mô hình đe dọa của tình huống; phân tích đường tấn công còn
+    lại và cách kiểm chứng hiệu quả bảo vệ.
+  signal_criteria:
+    core_coverage: 100% core chính xác; đồng thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm
+      chứng phù hợp phạm vi câu hỏi và level.
+    bonus_coverage: Đạt toàn bộ bonus nếu key có bonus. Nếu key không có bonus, dùng tiêu chí độ sâu nêu trong core_coverage,
+      không tự tạo signal.
+    mistakes_impact: Không có common_mistakes chưa đính chính; lập luận nhất quán khi phân tích các giới hạn.
+calibration_examples:
+  reference_question: Một bình luận người dùng được gán trực tiếp vào innerHTML. Rủi ro là gì và nếu chỉ cần hiển
+    thị văn bản thì bạn chọn cách nào?
+  expected_signals:
+  - id: S1
+    weight: core
+    text: Chuỗi chưa tin cậy có thể trở thành markup thực thi hành vi độc hại trong trang, gây DOM XSS.
+  - id: S2
+    weight: core
+    text: Dùng textContent hoặc cơ chế escape văn bản mặc định của framework, tránh HTML sink không cần thiết.
+  common_mistakes:
+  - Tin nội dung vì đã lưu trong cơ sở dữ liệu.
+  level_2_example:
+    candidate_answer: Bình luận chưa tin cậy gán vào innerHTML có thể trở thành markup và kích hoạt hành vi độc
+      hại trong trang, gây DOM XSS. Em chưa biết dùng cách nào để hiển thị văn bản an toàn.
+    grading_breakdown:
+      matched_score: 2
+      signals_found:
+      - S1
+      signals_missing:
+      - S2
+      common_mistakes_triggered: []
+      rationale: Chứng minh S1; chưa chứng minh S2. Chỉ đạt một phần core, dưới ngưỡng 2/3; các phần còn thiếu không
+        được tự coi là common_mistakes.
+  level_4_example:
+    candidate_answer: Gán bình luận chưa tin cậy vào innerHTML làm trình duyệt diễn giải nó thành markup, có thể
+      kích hoạt hành vi độc hại và gây DOM XSS. Vì chỉ cần văn bản, em dùng textContent hoặc binding văn bản được
+      framework escape mặc định. Bình luận có chứa thẻ sẽ được hiển thị như chữ thay vì thành phần HTML; việc đã
+      lưu trong DB không biến nội dung người dùng thành nguồn đáng tin.
+    grading_breakdown:
+      matched_score: 4
+      signals_found:
+      - S1
+      - S2
+      signals_missing: []
+      common_mistakes_triggered: []
+      rationale: Chứng minh đầy đủ S1, S2. Key không có bonus; ví dụ áp dụng và lý do trong câu trả lời đáp ứng
+        quy tắc mức 4. Chưa đồng thời phân tích đủ phương án thay thế, trường hợp biên và cách kiểm chứng để đạt
+        mức 5.

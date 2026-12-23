@@ -1,0 +1,5 @@
+[
+  {"id":"h_single","category":"edge","input":[[-4]],"expected":-4},
+  {"id":"h_mixed","category":"contract","input":[[1,-10,2]],"expected":-7,"check":"input_unchanged"},
+  {"id":"h_zero","category":"edge","input":[[5,-2,-3]],"expected":0}
+]

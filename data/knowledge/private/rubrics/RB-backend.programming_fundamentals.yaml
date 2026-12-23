@@ -1,0 +1,113 @@
+rubric_id: RB-backend.programming_fundamentals
+rubric_version: v1.0
+competency_id: backend.programming_fundamentals
+role: backend
+access_scope: rubric:read
+grading_policy:
+  missing_evidence_status: insufficient_evidence
+  common_mistake_cap: 2
+  rules:
+  - Chỉ ghi nhận signal (S1, S2, ...) khi có trích dẫn nguyên văn từ transcript đã che PII.
+  - Các signal cốt lõi (core) quyết định mức điểm nền (1–3); các signal mở rộng (bonus) và tư duy đánh đổi (trade-off)
+    phân hóa mức điểm 4–5.
+  - Nếu ứng viên mắc lỗi trong danh sách common_mistakes mà không tự đính chính, điểm tối đa bị giới hạn ở mức 2
+    dù có nhắc tới một signal cốt lõi.
+scale:
+- score: 1
+  label: Không đạt (Unsatisfactory)
+  competency_descriptor: Thiếu kiến thức nền tảng về lập trình cơ bản; giải thích sai bản chất hoặc không áp dụng
+    được vào các tình huống code đơn giản.
+  signal_criteria:
+    core_coverage: Đạt 0% số signal cốt lõi (core).
+    bonus_coverage: Không có.
+    mistakes_impact: Mắc sai lầm nghiêm trọng về khái niệm hoặc rơi trực tiếp vào các lỗi phổ biến (common_mistakes).
+- score: 2
+  label: Dưới chuẩn (Developing)
+  competency_descriptor: Nắm được định nghĩa ở bề mặt nhưng giải thích mơ hồ, thiếu ví dụ thực tế hoặc còn giữ các
+    hiểu lầm phổ biến.
+  signal_criteria:
+    core_coverage: 'Đạt dưới 50% số signal cốt lõi (ví dụ: 1/3 core signals), hoặc câu trả lời thiếu lập luận và
+      ví dụ minh họa.'
+    bonus_coverage: Không có.
+    mistakes_impact: Có thể mắc common_mistakes (điểm bị chặn trần tối đa ở mức 2 nếu có hiểu lầm không được đính
+      chính).
+- score: 3
+  label: Đạt chuẩn (Competent)
+  competency_descriptor: Nắm vững các nguyên lý lập trình cơ bản và áp dụng chính xác kèm ví dụ phù hợp.
+  signal_criteria:
+    core_coverage: Đạt phần lớn hoặc toàn bộ signal cốt lõi (từ 65% đến 100% core signals) với giải thích chính
+      xác và ví dụ hợp lệ.
+    bonus_coverage: Không bắt buộc.
+    mistakes_impact: Không mắc lỗi nào trong common_mistakes.
+- score: 4
+  label: Tốt (Proficient)
+  competency_descriptor: Giải thích rõ cả bản chất ('cái gì') lẫn lý do ('tại sao') đằng sau các nguyên tắc viết
+    code sạch, nhận diện được sự đánh đổi theo ngữ cảnh và tránh được các bẫy phổ biến.
+  signal_criteria:
+    core_coverage: Đạt 100% số signal cốt lõi một cách rõ ràng và chính xác.
+    bonus_coverage: Đạt ít nhất 1 signal mở rộng (bonus), thể hiện sự nhạy bén theo ngữ cảnh.
+    mistakes_impact: Chủ động tránh được các lỗi trong common_mistakes.
+- score: 5
+  label: Xuất sắc (Expert)
+  competency_descriptor: Thể hiện tư duy kỹ thuật sâu sắc, liên kết được kiến thức nền tảng với khả năng bảo trì
+    của cả nhóm và sự phát triển của codebase, đồng thời chủ động phân tích các trường hợp biên.
+  signal_criteria:
+    core_coverage: Đạt 100% số signal cốt lõi với độ chính xác cao.
+    bonus_coverage: Đạt 100% số signal mở rộng (bonus) kèm phân tích chủ động về trường hợp biên hoặc quy chuẩn
+      làm việc nhóm.
+    mistakes_impact: Không mắc common_mistakes; có khả năng chủ động phản biện và làm rõ các quan niệm sai lầm.
+calibration_examples:
+  reference_question: Tại sao việc đặt tên biến có ý nghĩa và tuân thủ quy ước đặt tên nhất quán lại quan trọng
+    trong phát triển backend? Hãy cho ví dụ một tên biến tốt cho danh sách đơn hàng chưa thanh toán, và giải thích
+    liệu tên biến ngắn có bao giờ được chấp nhận hay không.
+  expected_signals:
+  - id: S1
+    weight: core
+    text: Tên biến rõ ràng truyền tải đúng mục đích và giảm hiểu lầm khi bảo trì.
+  - id: S2
+    weight: core
+    text: Đưa ra tên biến và ý nghĩa phù hợp, ví dụ unpaidOrders cho danh sách đơn hàng chưa thanh toán; chấp nhận
+      các tên tương đương đúng chuẩn ngôn ngữ.
+  - id: S3
+    weight: core
+    text: Quy ước đặt tên nhất quán hỗ trợ cộng tác/review code và giảm khác biệt do phong cách cá nhân.
+  - id: S4
+    weight: bonus
+    text: Nhận biết được rằng tên biến ngắn có thể phù hợp trong phạm vi hẹp khi ý nghĩa đã rõ ràng.
+  common_mistakes:
+  - Cho rằng tên biến càng dài thì luôn càng tốt bất kể ý nghĩa.
+  level_2_example:
+    candidate_answer: Đặt tên biến rõ ràng giúp lập trình viên khác đọc code dễ hơn. Với danh sách đơn hàng chưa
+      thanh toán, em sẽ đặt tên là listOfAllCustomerOrdersThatAreCurrentlyUnpaid để không ai bị nhầm lẫn, vì tên
+      biến càng dài và càng chi tiết thì code càng tốt. Các tên ngắn như x hay o thì tuyệt đối không bao giờ nên
+      dùng.
+    grading_breakdown:
+      matched_score: 2
+      signals_found:
+      - S1
+      signals_missing:
+      - S2
+      - S3
+      - S4
+      common_mistakes_triggered:
+      - Cho rằng tên biến càng dài thì luôn càng tốt bất kể ý nghĩa.
+      rationale: Chạm được một phần S1 (dễ đọc), bỏ sót S3 (quy ước chung của nhóm) và S4 (tên ngắn trong phạm vi
+        hẹp), đặt tên quá dài dòng thay vì súc tích như unpaidOrders (S2), đồng thời mắc trực tiếp lỗi trong common_mistakes
+        nên bị giới hạn ở mức 2.
+  level_4_example:
+    candidate_answer: Tên biến rõ ràng thể hiện đúng mục đích nghiệp vụ để đồng đội có thể bảo trì hoặc debug mà
+      không phải đoán xem biến đang chứa gì. Ví dụ, em sẽ dùng unpaidOrders theo chuẩn camelCase thay vì đặt chung
+      chung như data hay list. Việc tuân thủ quy ước nhất quán trong toàn repo cũng giúp review code nhanh hơn vì
+      giảm tranh cãi do thói quen cá nhân. Tuy nhiên, các tên ngắn như i trong vòng lặp for nhỏ hoặc id trong một
+      hàm callback ngắn vẫn ổn vì phạm vi hẹp đã làm rõ ngữ nghĩa của biến.
+    grading_breakdown:
+      matched_score: 4
+      signals_found:
+      - S1
+      - S2
+      - S3
+      - S4
+      signals_missing: []
+      common_mistakes_triggered: []
+      rationale: Bao phủ đầy đủ cả 3 signal cốt lõi (S1 mục đích/bảo trì, S2 ví dụ unpaidOrders, S3 quy ước nhóm/review)
+        và đạt luôn signal mở rộng (S4 tên ngắn trong phạm vi hẹp) kèm ví dụ cụ thể.
