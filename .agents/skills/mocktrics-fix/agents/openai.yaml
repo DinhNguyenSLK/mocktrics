@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mocktrics Fix"
+  short_description: "Reproduce and fix a Mocktrics regression"
+  default_prompt: "Use $mocktrics-fix for this task. Reproduce and fix a Mocktrics regression."
