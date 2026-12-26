@@ -1,0 +1,230 @@
+export type Difficulty = "easy" | "medium" | "hard";
+
+export type Guard =
+  | "clean"
+  | "short"
+  | "empty"
+  | "off_topic"
+  | "unknown"
+  | "injection"
+  | "timeout";
+
+export type DecisionAction =
+  | "start"
+  | "follow_up"
+  | "clarify"
+  | "next_question"
+  | "next_section"
+  | "end";
+
+export type TurnDecision = {
+  action?: DecisionAction;
+  reason?: string;
+  utterance: string;
+  referenced_answer_span?: string | null;
+};
+
+export type Turn = {
+  turn: number;
+  at?: number;
+  competency_id?: string;
+  question_id?: string;
+  prompt: string;
+  answer: string | null;
+  guard?: Guard;
+  decision?: TurnDecision;
+};
+
+export type SectionStatus = {
+  index: number;
+  competency_id: string;
+  question_count: number;
+  answered_questions: number;
+  time_budget_min: number;
+  remaining_seconds: number;
+  status: "pending" | "active" | "completed" | "timeout";
+};
+
+export type Session = {
+  session_id: string;
+  version: number;
+  consent_at: number;
+  status: "active" | "paused" | "ended" | "expired";
+  turn: number | null;
+  coding_active: boolean;
+  coding_enabled?: boolean;
+  coding_completed?: boolean;
+  coding_pending?: boolean;
+  coding_budget_min?: number;
+  coding_difficulty?: Difficulty | null;
+  section_index?: number | null;
+  question_id?: string | null;
+  question_text?: string | null;
+  competency_id?: string | null;
+  question_number?: number | null;
+  total_questions?: number;
+  follow_ups?: number;
+  remaining_seconds: number;
+  section_remaining_seconds: number;
+  resume_until: number | null;
+  sections?: SectionStatus[];
+  decision: TurnDecision;
+  transcript: Turn[];
+};
+
+export type SectionPreview = {
+  competency_id: string;
+  name: string;
+  question_count: number;
+  time_budget_min: number;
+  gap_to_probe: boolean;
+};
+
+export type DifficultyOption = {
+  difficulty: Difficulty;
+  task_count: number;
+  default_minutes: number;
+};
+
+export type CodingPreview = {
+  enabled: boolean;
+  difficulty: Difficulty;
+  allocated_minutes: number;
+  eligible_count: number;
+  options: DifficultyOption[];
+};
+
+export type PracticePreview = {
+  role: "backend" | "frontend";
+  level: "intern" | "junior";
+  total_duration_min: number;
+  oral_duration_min: number;
+  total_questions: number;
+  can_start: boolean;
+  memory_applied?: boolean;
+  memory_weak_competencies?: string[];
+  sections: SectionPreview[];
+  uncovered_competencies: string[];
+  warnings: string[];
+  coding: CodingPreview;
+};
+
+export type StrengthItem = {
+  turn_id: number;
+  quote: string;
+  signal_id?: string | null;
+  note: string;
+};
+
+export type MissingItem = {
+  signal_id: string;
+  signal_text: string;
+  weight: "core" | "bonus";
+};
+
+export type StarSample = {
+  situation: string;
+  task: string;
+  action: string;
+  result: string;
+};
+
+export type AnswerFeedback = {
+  question_id: string;
+  competency_id: string;
+  question_type: "technical" | "behavioral" | "situational";
+  question_text: string;
+  turns: number[];
+  strengths: StrengthItem[];
+  missing: MissingItem[];
+  sample_answer: string;
+  star_sample?: StarSample | null;
+};
+
+export type Feedback = {
+  source: "single" | "council";
+  scores: {
+    competency: string;
+    score: number | null;
+    review: boolean;
+    turns: number[];
+  }[];
+  strengths: string[];
+  clarification: string[];
+  next_questions: Record<string, string>;
+  answers?: AnswerFeedback[];
+  improvement_plan?: string[];
+  weak_competencies?: string[];
+};
+
+export type SessionRecord = {
+  session_id: string;
+  date: string;
+  role: "backend" | "frontend";
+  scores: Record<string, number>;
+};
+
+export type CandidateMemory = {
+  candidate_id: string;
+  target_role: "backend" | "frontend";
+  weak_competencies: string[];
+  sessions: SessionRecord[];
+  improvement_plan: string[];
+  updated_at: number;
+  retention_until: number;
+};
+
+export type MemoryView = {
+  memory: CandidateMemory | null;
+  retention_days: number;
+};
+
+export type FrequencyBucket = { label: string; count: number };
+export type ActivityDay = { date: string; count: number };
+export type SessionTrendPoint = {
+  session_id: string;
+  date: string;
+  role: "backend" | "frontend";
+  average_score: number | null;
+  scores: Record<string, number>;
+};
+export type CompetencyPoint = {
+  competency_id: string;
+  name: string;
+  latest_score: number;
+  previous_score: number | null;
+  is_weak: boolean;
+  sessions_count: number;
+};
+export type DashboardData = {
+  memory: CandidateMemory | null;
+  retention_days: number;
+  total_sessions: number;
+  graded_sessions: number;
+  average_score: number | null;
+  score_delta: number | null;
+  streak_days: number;
+  sessions_this_week: number;
+  weekly_frequency: FrequencyBucket[];
+  activity_days: ActivityDay[];
+  session_trend: SessionTrendPoint[];
+  competency_radar: CompetencyPoint[];
+  recent_sessions: PracticeRecord[];
+};
+
+export type PracticeRecord = Pick<
+  Session,
+  "session_id" | "consent_at" | "status"
+> & {
+  role: string;
+  level: string;
+  duration_min: number;
+  personalized: boolean;
+  feedback: Feedback | null;
+};
+
+export const dateTime = (seconds: number) =>
+  new Date(seconds * 1000).toLocaleString("vi-VN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
