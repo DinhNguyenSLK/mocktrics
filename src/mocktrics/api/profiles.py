@@ -6,7 +6,7 @@ from threading import Lock
 from typing import Literal
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, HTTPException
 from pydantic import Field, ValidationError
 
 from mocktrics.config import ModelSettings
@@ -18,9 +18,7 @@ from mocktrics.profiling.models import CompetencyProfile
 from mocktrics.profiling.privacy import PrivacyUnavailable
 from mocktrics.profiling.target import Target, UnsupportedTarget, resolve
 
-from .accounts import require_user
-
-router = APIRouter(dependencies=[Depends(require_user)])
+router = APIRouter()
 processing = Lock()
 
 

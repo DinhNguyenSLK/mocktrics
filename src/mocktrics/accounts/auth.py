@@ -39,7 +39,7 @@ def login(config: Settings, email: str, password: str) -> str | None:
     with config.connect() as db:
         # Lock staff before the throttle row, as password resets do.
         user = db.execute(
-            "SELECT id,password_hash,active FROM staff WHERE email=%s FOR UPDATE",
+            "SELECT id,password_hash,active FROM staff WHERE email=%s AND role IN ('admin','candidate') FOR UPDATE",
             (email,),
         ).fetchone()
         if not _allowed(db, identity, config):
@@ -66,7 +66,7 @@ def current(config: Settings, token: str) -> dict | None:
         return db.execute(
             """
             SELECT u.id,u.name,u.role,u.email FROM sessions s JOIN staff u ON u.id=s.staff_id
-            WHERE s.token_hash=%s AND s.expires_at>now() AND u.active
+            WHERE s.token_hash=%s AND s.expires_at>now() AND u.active AND u.role IN ('admin','candidate')
         """,
             (digest(token),),
         ).fetchone()

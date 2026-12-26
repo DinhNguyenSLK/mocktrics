@@ -4,54 +4,47 @@ from uuid import UUID
 
 from argon2.exceptions import VerifyMismatchError
 
-from .auth import digest, hasher
+from .auth import hasher
 from .database import Settings
 
 
-def list_recruiters(config: Settings) -> list[dict]:
-    with config.connect() as db:
-        return db.execute("""
-          SELECT id,email,name,active,version,created_at,last_login
-          FROM staff WHERE role='recruiter' ORDER BY created_at DESC,id
-        """).fetchall()
-
-
-def create(config: Settings, name: str, email: str, password: str) -> None:
+def register_candidate(config: Settings, name: str, email: str, password: str) -> None:
     password_hash = hasher.hash(password)
     with config.connect() as db:
         db.execute(
-            "INSERT INTO staff (email,name,password_hash,role) VALUES (%s,%s,%s,'recruiter')",
-            (email, name, password_hash),
+            "INSERT INTO staff(name,email,password_hash,role) VALUES (%s,%s,%s,'candidate')",
+            (name, email.lower(), password_hash),
         )
 
 
-def update(
+def list_candidates(config: Settings) -> list[dict]:
+    with config.connect() as db:
+        return db.execute("""
+          SELECT id,email,name,active,version,created_at,last_login
+          FROM staff WHERE role='candidate' ORDER BY created_at DESC,id
+        """).fetchall()
+
+
+def update_candidate(
     config: Settings,
     account_id: UUID,
     version: int,
     name: str | None,
     active: bool | None,
-    password: str | None,
 ) -> bool:
-    password_hash = hasher.hash(password) if password else None
     with config.connect() as db:
         changed = db.execute(
             """
            UPDATE staff SET name=coalesce(%s,name),active=coalesce(%s,active),
-             password_hash=coalesce(%s,password_hash),version=version+1
-           WHERE id=%s AND role='recruiter' AND version=%s RETURNING email
+             version=version+1
+           WHERE id=%s AND role='candidate' AND version=%s RETURNING id
         """,
-            (name, active, password_hash, account_id, version),
+            (name, active, account_id, version),
         ).fetchone()
         if not changed:
             return False
-        if password or active is False:
+        if active is False:
             db.execute("DELETE FROM sessions WHERE staff_id=%s", (account_id,))
-        if password:
-            db.execute(
-                "DELETE FROM login_attempts WHERE identity=%s",
-                (digest(changed["email"]),),
-            )
         return True
 
 

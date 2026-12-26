@@ -1,5 +1,6 @@
 import base64
 from io import BytesIO
+from types import SimpleNamespace
 from zipfile import ZipFile
 
 import httpx
@@ -172,7 +173,11 @@ def test_api_fail_closed(offline, monkeypatch):
         "cv": base64.b64encode(make_pdf((20, 40, CV, {}))).decode(),
     }
     assert client.post("/api/profiles", json=body).status_code == 401
-    monkeypatch.setitem(app.dependency_overrides, require_user, lambda: object())
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        require_user,
+        lambda: SimpleNamespace(role="candidate"),
+    )
     assert client.post("/api/profiles/target", json={"jd": "Backend"}).json() == {
         "role": "backend",
         "target_level": None,

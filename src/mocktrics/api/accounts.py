@@ -38,23 +38,20 @@ class Credentials(Input):
     password: str = Field(min_length=1, max_length=128, repr=False)
 
 
-class CreateRecruiter(Input):
+class Registration(Input):
     email: EmailStr
     name: Name
     password: Password
 
 
-class EditRecruiter(Input):
+class EditCandidate(Input):
     version: int = Field(ge=1, strict=True)
     name: Name | None = None
     active: bool | None = Field(None, strict=True)
-    password: (
-        Annotated[str, StringConstraints(min_length=12, max_length=128)] | None
-    ) = Field(None, repr=False)
 
     @model_validator(mode="after")
     def require_change(self):
-        if all(value is None for value in (self.name, self.active, self.password)):
+        if self.name is None and self.active is None:
             raise ValueError("Missing change")
         return self
 
@@ -68,10 +65,10 @@ class Account(BaseModel):
     id: UUID
     email: str
     name: str
-    role: Literal["admin", "recruiter"]
+    role: Literal["admin", "candidate"]
 
 
-class Recruiter(BaseModel):
+class Candidate(BaseModel):
     id: UUID
     email: str
     name: str
@@ -93,7 +90,21 @@ User = Annotated[Account, Depends(require_user)]
 
 def require_admin(user: User):
     if user.role != "admin":
-        raise HTTPException(403, "Bạn không có quyền quản lý tài khoản.")
+        raise HTTPException(403, "Chỉ quản trị viên có quyền truy cập.")
+
+
+def require_candidate(user: User) -> None:
+    if user.role != "candidate":
+        raise HTTPException(403, "Chỉ người luyện tập có quyền truy cập.")
+
+
+@router.post("/register", status_code=201)
+def register(body: Registration) -> dict[str, str]:
+    try:
+        staff.register_candidate(settings(), body.name, body.email, body.password)
+    except UniqueViolation:
+        raise HTTPException(409, "Email đã được sử dụng.") from None
+    return {"status": "created"}
 
 
 @router.post("/session", status_code=204)
@@ -134,26 +145,18 @@ def password_change(body: PasswordChange, user: User, response: Response):
     response.delete_cookie(COOKIE, path="/")
 
 
-admin = APIRouter(prefix="/recruiters", dependencies=[Depends(require_admin)])
+admin = APIRouter(prefix="/admin/candidates", dependencies=[Depends(require_admin)])
 
 
 @admin.get("")
-def recruiters() -> list[Recruiter]:
-    return [Recruiter(**row) for row in staff.list_recruiters(settings())]
-
-
-@admin.post("", status_code=204)
-def create(body: CreateRecruiter):
-    try:
-        staff.create(settings(), body.name, body.email.lower(), body.password)
-    except UniqueViolation:
-        raise HTTPException(409, "Email đã được sử dụng.") from None
+def candidates() -> list[Candidate]:
+    return [Candidate(**row) for row in staff.list_candidates(settings())]
 
 
 @admin.patch("/{account_id}", status_code=204)
-def edit(account_id: UUID, body: EditRecruiter):
-    if not staff.update(
-        settings(), account_id, body.version, body.name, body.active, body.password
+def edit(account_id: UUID, body: EditCandidate):
+    if not staff.update_candidate(
+        settings(), account_id, body.version, body.name, body.active
     ):
         raise HTTPException(409, "Tài khoản đã thay đổi. Hãy tải lại danh sách.")
 

@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     password: SecretStr = Field(min_length=1)
     web_origin: str = "http://localhost:3000"
     session_hours: int = Field(8, gt=0)
+    recruitment_page_size: int = Field(25, gt=0)
     login_limit: int = Field(5, gt=0)
     login_window_minutes: int = Field(15, gt=0)
 
