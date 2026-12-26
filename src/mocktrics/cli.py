@@ -1,16 +1,19 @@
 """Command-line entry points. Network and disk writes require explicit commands."""
 
 import argparse
+import sqlite3
 import sys
 from pathlib import Path
+from time import time
 from typing import Literal
 
 import httpx
 from pydantic import BaseModel, ValidationError
 
-from .config import ModelSettings
+from .config import ModelSettings, Runtime
 from .core.trace import Run
 from .integrations.router import ModelError, Router
+from .interview.store import InterviewStore
 from .knowledge import validate_knowledge
 from .retrieval import cli as retrieval
 
@@ -58,6 +61,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     validate.add_argument("root", type=Path, nargs="?", default=Path("data/knowledge"))
     commands.add_parser("check-model", help="Send one synthetic request to 9Router.")
+    commands.add_parser("purge-interviews", help="Delete interviews past retention.")
     retrieval.add_commands(commands)
     args = parser.parse_args(argv)
     if hasattr(args, "handler"):
@@ -66,5 +70,13 @@ def main(argv: list[str] | None = None) -> int:
         return _validate(args.root)
     if args.command == "check-model":
         return _check_model()
+    if args.command == "purge-interviews":
+        try:
+            removed = InterviewStore(Runtime().mocktrics_runtime_dir).purge(time())
+        except (OSError, sqlite3.Error, ValidationError):
+            print("Unable to purge expired interviews.", file=sys.stderr)
+            return 1
+        print(f"Expired interviews deleted: {removed}")
+        return 0
     print("Hello from mocktrics!")
     return 0

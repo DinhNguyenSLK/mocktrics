@@ -6,7 +6,7 @@ from pydantic import AnyHttpUrl, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class ModelSettings(BaseSettings):
+class Runtime(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
@@ -16,7 +16,10 @@ class ModelSettings(BaseSettings):
         allow_inf_nan=False,
     )
     mocktrics_runtime_dir: Path = Path(".runtime")
+    app_grading_concurrency: int = Field(2, gt=0)
 
+
+class ModelSettings(Runtime):
     openai_base_url: AnyHttpUrl
     openai_api_key: SecretStr = Field(min_length=1)
     flight_model: str = Field(min_length=1)
