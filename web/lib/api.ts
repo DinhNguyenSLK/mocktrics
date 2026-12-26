@@ -2,21 +2,21 @@ export type User = {
   id: string;
   name: string;
   email: string;
-  role: "admin" | "recruiter";
+  role: "admin" | "candidate";
 };
-export type Recruiter = Pick<User, "id" | "name" | "email"> & {
+export type Candidate = Pick<User, "id" | "name" | "email"> & {
   active: boolean;
   version: number;
   created_at: string;
   last_login: string | null;
 };
+export const difficulties = { easy: "Dễ", medium: "Trung bình", hard: "Khó" };
 export type Question = {
   question_id: string;
   role: "frontend" | "backend";
-  level: "intern" | "junior";
   competency_id: string;
   type: "technical" | "situational" | "behavioral";
-  difficulty: number;
+  difficulty: keyof typeof difficulties;
   est_minutes: number;
   text: string;
   follow_up_hints: string[];

@@ -1,7 +1,8 @@
 "use client";
 import { FormEvent, useState } from "react";
-import { ArrowRight, ShieldCheck } from "lucide-react";
-import { api, message } from "@/lib/api";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { api, message, User } from "@/lib/api";
 import { Brand, Password } from "@/components/controls";
 import { LoginArt } from "@/components/login-art";
 
@@ -18,7 +19,8 @@ export default function SignIn() {
         "POST",
         Object.fromEntries(new FormData(e.currentTarget)),
       );
-      location.replace("/dashboard");
+      const user = await api<User>("session");
+      location.replace(user.role === "admin" ? "/dashboard" : "/practice");
     } catch (err) {
       setError(message(err));
       setBusy(false);
@@ -36,20 +38,20 @@ export default function SignIn() {
             về <em>năng lực.</em>
           </h1>
           <p>
-            Khám phá kho câu hỏi kỹ thuật và chuẩn bị cho cuộc phỏng vấn tiếp
-            theo cùng đội ngũ của bạn.
+            Luyện trả lời câu hỏi kỹ thuật, xem lại dẫn chứng và chọn kỹ năng
+            cần cải thiện cho lần phỏng vấn tiếp theo.
           </p>
         </div>
-        <small>Mocktrics · Không gian tuyển dụng</small>
+        <small>Mocktrics · Luyện phỏng vấn kỹ thuật</small>
       </section>
       <section className="access">
         <div className="access-inner">
           <div className="mobile-brand">
             <Brand />
           </div>
-          <div className="kicker">Cổng nội bộ</div>
+          <div className="kicker">Chào mừng bạn trở lại</div>
           <h1>Đăng nhập</h1>
-          <p className="muted">Sử dụng tài khoản do quản trị viên cấp.</p>
+          <p className="muted">Nhập email và mật khẩu của bạn để tiếp tục.</p>
           <form onSubmit={submit} className="stack">
             <label>
               Email
@@ -70,8 +72,10 @@ export default function SignIn() {
             </button>
           </form>
           <div className="secure">
-            <ShieldCheck size={17} />
-            Chỉ dành cho thành viên được cấp quyền
+            Chưa có tài khoản?
+            <Link className="link" href="/register">
+              Đăng ký
+            </Link>
           </div>
         </div>
       </section>

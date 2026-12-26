@@ -1,9 +1,8 @@
 import { FormEvent, useState } from "react";
-import { Recruiter, api, message } from "@/lib/api";
-import { Modal, Password } from "@/components/controls";
+import { Candidate, api, message } from "@/lib/api";
+import { Modal } from "@/components/controls";
 
-export type Action =
-  { kind: "create" } | { kind: "edit" | "reset" | "toggle"; user: Recruiter };
+export type Action = { kind: "edit" | "toggle"; user: Candidate };
 export function Editor({
   action,
   close,
@@ -15,25 +14,21 @@ export function Editor({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const existing = action.kind === "create" ? undefined : action.user;
+  const existing = action.user;
   const title = {
-    create: "Thêm Recruiter",
     edit: "Đổi tên",
-    reset: "Đặt lại mật khẩu",
-    toggle: existing?.active ? "Khóa tài khoản" : "Mở khóa tài khoản",
+    toggle: existing.active ? "Khóa tài khoản" : "Mở khóa tài khoản",
   }[action.kind];
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);
     const fields = Object.fromEntries(new FormData(e.currentTarget));
     try {
-      if (existing)
-        await api("recruiters/" + existing.id, "PATCH", {
-          ...fields,
-          version: existing.version,
-          active: action.kind === "toggle" ? !existing.active : undefined,
-        });
-      else await api("recruiters", "POST", fields);
+      await api("admin/candidates/" + existing.id, "PATCH", {
+        ...fields,
+        version: existing.version,
+        active: action.kind === "toggle" ? !existing.active : undefined,
+      });
       saved();
     } catch (err) {
       setBusy(false);
@@ -43,27 +38,19 @@ export function Editor({
   return (
     <Modal title={title} close={close}>
       <form className="stack" onSubmit={submit}>
-        {existing && <p className="muted break-all">{existing.email}</p>}
-        {(action.kind === "create" || action.kind === "edit") && (
+        <p className="muted break-all">{existing.email}</p>
+        {action.kind === "edit" && (
           <label>
             Họ và tên
             <input
               name="name"
               required
               maxLength={100}
-              defaultValue={existing?.name}
+              defaultValue={existing.name}
             />
           </label>
         )}
-        {action.kind === "create" && (
-          <label>
-            Email
-            <input type="email" required name="email" autoComplete="off" />
-          </label>
-        )}
-        {(action.kind === "create" || action.kind === "reset") && <Password />}
-        {(action.kind === "reset" ||
-          (action.kind === "toggle" && existing?.active)) && (
+        {action.kind === "toggle" && existing.active && (
           <p>Thao tác này sẽ kết thúc mọi phiên đăng nhập của tài khoản.</p>
         )}
         {error && <p role="alert">{error}</p>}

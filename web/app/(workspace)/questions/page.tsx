@@ -3,8 +3,9 @@ import { FormEvent, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, Sparkles, ChevronLeft, ChevronRight } from "lucide-react";
 import { useWorkspace } from "@/lib/workspace";
-import { Question, api, message, types } from "@/lib/api";
+import { Question, api, difficulties, message, types } from "@/lib/api";
 import { Detail, QuestionRow } from "@/components/question";
+import { QuestionEditor } from "./editor";
 
 import { visibleQuestions } from "@/lib/question-filter";
 const size = 10;
@@ -50,11 +51,11 @@ function QuestionBank() {
 }
 function Results({ params }: { params: Pick<URLSearchParams, "get"> }) {
   const {
+    user,
     catalog: { questions, competencies },
   } = useWorkspace();
 
   const [role, setRole] = useState(params.get("role") || "");
-  const [level, setLevel] = useState("");
   const [type, setType] = useState(params.get("type") || "");
   const [skill, setSkill] = useState(params.get("competency") || "");
   const [difficulty, setDifficulty] = useState("");
@@ -65,9 +66,10 @@ function Results({ params }: { params: Pick<URLSearchParams, "get"> }) {
   const [busy, setBusy] = useState(false);
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<Question>();
+  const [editing, setEditing] = useState("");
   const visible = visibleQuestions(
     { questions, competencies },
-    { role, level, type, skill, difficulty, query, semantic, matches },
+    { role, type, skill, difficulty, query, semantic, matches },
   );
   const pages = Math.ceil(visible.length / size);
   function reset() {
@@ -78,7 +80,6 @@ function Results({ params }: { params: Pick<URLSearchParams, "get"> }) {
   function clear() {
     reset();
     setRole("");
-    setLevel("");
     setType("");
     setDifficulty("");
     setSkill("");
@@ -89,8 +90,8 @@ function Results({ params }: { params: Pick<URLSearchParams, "get"> }) {
     e.preventDefault();
     reset();
     if (!semantic) return;
-    if (!role || !level || !query.trim()) {
-      setError("Chọn vị trí, cấp độ và nhập nội dung cần tìm.");
+    if (!role || !query.trim()) {
+      setError("Chọn vị trí và nhập nội dung cần tìm.");
       return;
     }
     setBusy(true);
@@ -99,9 +100,8 @@ function Results({ params }: { params: Pick<URLSearchParams, "get"> }) {
         await api<string[]>("questions/search", "POST", {
           query,
           role,
-          level,
           competency: skill || null,
-          difficulty: Number(difficulty) || null,
+          difficulty: difficulty || null,
           question_type: type || null,
           limit: 10,
         }),
@@ -160,12 +160,6 @@ function Results({ params }: { params: Pick<URLSearchParams, "get"> }) {
               }}
             />
             <Filters
-              label="Cấp độ"
-              value={level}
-              options={{ intern: "Intern", junior: "Junior" }}
-              change={setLevel}
-            />
-            <Filters
               label="Năng lực"
               value={skill}
               options={Object.fromEntries(
@@ -184,11 +178,7 @@ function Results({ params }: { params: Pick<URLSearchParams, "get"> }) {
             <Filters
               label="Độ khó"
               value={difficulty}
-              options={Object.fromEntries(
-                [...new Set(questions.map((q) => q.difficulty))]
-                  .sort()
-                  .map((n) => [n, "Độ khó " + n]),
-              )}
+              options={difficulties}
               change={setDifficulty}
             />
             <button className="link" type="button" onClick={clear}>
@@ -198,7 +188,7 @@ function Results({ params }: { params: Pick<URLSearchParams, "get"> }) {
         </fieldset>
         {semantic && (
           <p className="muted mt-3 text-sm">
-            Chọn vị trí và cấp độ để tìm tối đa 10 câu gần nghĩa. Không nhập
+            Chọn vị trí để tìm tối đa 10 câu gần nghĩa. Không nhập
             thông tin ứng viên.
           </p>
         )}
@@ -213,12 +203,22 @@ function Results({ params }: { params: Pick<URLSearchParams, "get"> }) {
           <section className="panel list">
             <h2>{visible.length} câu hỏi</h2>
             {visible.slice(page * size, (page + 1) * size).map((q) => (
-              <QuestionRow
-                key={q.question_id}
-                q={q}
-                skill={competencies[q.competency_id]}
-                open={() => setSelected(q)}
-              />
+              <div key={q.question_id} className="flex items-center gap-2">
+                <QuestionRow
+                  q={q}
+                  skill={competencies[q.competency_id]}
+                  open={() => setSelected(q)}
+                />
+                {user.role === "admin" && (
+                  <button
+                    className="secondary"
+                    aria-label={"Sửa câu hỏi " + q.question_id}
+                    onClick={() => setEditing(q.question_id)}
+                  >
+                    Sửa
+                  </button>
+                )}
+              </div>
             ))}
             {!visible.length && (
               <p className="empty">
@@ -250,6 +250,9 @@ function Results({ params }: { params: Pick<URLSearchParams, "get"> }) {
         )
       )}
       {selected && <Detail q={selected} close={() => setSelected(undefined)} />}
+      {editing && user.role === "admin" && (
+        <QuestionEditor id={editing} close={() => setEditing("")} />
+      )}
     </>
   );
 }

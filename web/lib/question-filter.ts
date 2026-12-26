@@ -8,7 +8,6 @@ const normalize = (text: string) =>
 
 interface Filters {
   role: string;
-  level: string;
   type: string;
   skill: string;
   difficulty: string;
@@ -18,12 +17,11 @@ interface Filters {
 }
 export function visibleQuestions(
   { questions, competencies }: Catalog,
-  { role, level, type, skill, difficulty, query, semantic, matches }: Filters,
+  { role, type, skill, difficulty, query, semantic, matches }: Filters,
 ) {
   const filtered = questions.filter(
     (q) =>
       (!role || q.role === role) &&
-      (!level || q.level === level) &&
       (!type || q.type === type) &&
       (!skill || q.competency_id === skill) &&
       (!difficulty || String(q.difficulty) === difficulty),

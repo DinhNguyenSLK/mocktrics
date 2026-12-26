@@ -48,14 +48,14 @@ export function Results({
         </button>
       </div>
       {notices.length > 0 && (
-        <aside
+        <div
           className="rounded-xl bg-amber-50 text-amber-950 p-4"
           role="status"
         >
           {notices.map((text) => (
             <p key={text}>{text}</p>
           ))}
-        </aside>
+        </div>
       )}
       {profile.required_competencies.map(
         ({ competency_id: id, source_quote_jd, weight }) => {
@@ -65,7 +65,7 @@ export function Results({
           return (
             <article key={id} className="panel stack [overflow-wrap:anywhere]">
               <div className="flex flex-wrap items-center gap-3">
-                <h2>{catalog.competencies[id]}</h2>
+                <h2>{catalog.competencies[id] ?? id}</h2>
                 <span className="muted">
                   Trọng số {weight.toLocaleString("vi-VN")}
                 </span>

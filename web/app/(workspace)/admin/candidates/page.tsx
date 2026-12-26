@@ -1,20 +1,14 @@
 "use client";
 import { useState, useEffect } from "react";
-import {
-  UserPlus,
-  Users,
-  SquarePen,
-  KeyRound,
-  LockKeyhole,
-  LockKeyholeOpen,
-} from "lucide-react";
-import { Recruiter, api, message } from "@/lib/api";
+import { Users, SquarePen, LockKeyhole, LockKeyholeOpen } from "lucide-react";
+import { Candidate, api, message } from "@/lib/api";
 import { useWorkspace } from "@/lib/workspace";
-import { Editor, type Action } from "@/components/recruiter-editor";
+import { Editor, type Action } from "@/components/candidate-editor";
 
-export default function Recruiters() {
+export default function Candidates() {
   const { user } = useWorkspace();
-  const [rows, setRows] = useState<Recruiter[]>();
+  const [query, setQuery] = useState("");
+  const [rows, setRows] = useState<Candidate[]>();
   const [action, setAction] = useState<Action>();
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -22,7 +16,7 @@ export default function Recruiters() {
   async function load() {
     setError("");
     try {
-      setRows(await api<Recruiter[]>("recruiters"));
+      setRows(await api<Candidate[]>("admin/candidates"));
     } catch (e) {
       setError(message(e));
     }
@@ -31,6 +25,11 @@ export default function Recruiters() {
     if (admin) void load();
   }, [admin]);
   if (!admin) return <p role="alert">Bạn không có quyền quản lý tài khoản.</p>;
+  const needle = query.trim().toLowerCase();
+  const matches =
+    rows?.filter(({ name, email }) =>
+      [name, email].some((value) => value.toLowerCase().includes(needle)),
+    ) ?? [];
   function open(a: Action) {
     setNotice("");
     setAction(a);
@@ -39,13 +38,9 @@ export default function Recruiters() {
     <>
       <section className="heading">
         <div>
-          <h1>Quản lý Recruiter</h1>
-          <p>Quản lý quyền truy cập của đội ngũ tuyển dụng.</p>
+          <h1>Người luyện tập</h1>
+          <p>Tìm kiếm, đổi tên và quản lý quyền truy cập tài khoản.</p>
         </div>
-        <button className="primary" onClick={() => open({ kind: "create" })}>
-          <UserPlus size={17} />
-          Thêm Recruiter
-        </button>
       </section>
       {notice && (
         <p className="notice" role="status">
@@ -63,12 +58,23 @@ export default function Recruiters() {
         <p>Đang tải…</p>
       ) : (
         <section className="panel">
-          <h2>Tài khoản ({rows.length})</h2>
-          {!rows.length ? (
+          <h2>Tài khoản ({matches.length})</h2>
+          <input
+            className="my-4"
+            type="search"
+            aria-label="Tìm người luyện tập"
+            placeholder="Tìm theo tên hoặc email"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          {!matches.length ? (
             <div className="empty">
               <Users className="mx-auto mb-4" size={32} />
-              <h3>Chưa có Recruiter</h3>
-              <p>Thêm thành viên đầu tiên để họ có thể sử dụng kho câu hỏi.</p>
+              <h3>
+                {rows.length
+                  ? "Không tìm thấy tài khoản"
+                  : "Chưa có người luyện tập"}
+              </h3>
             </div>
           ) : (
             <div className="table-wrap">
@@ -77,12 +83,13 @@ export default function Recruiters() {
                   <tr>
                     <th>Thành viên</th>
                     <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
                     <th>Đăng nhập gần nhất</th>
                     <th>Thao tác</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map((user) => (
+                  {matches.map((user) => (
                     <tr key={user.id}>
                       <td>
                         <b>{user.name}</b>
@@ -96,6 +103,9 @@ export default function Recruiters() {
                         </span>
                       </td>
                       <td>
+                        {new Date(user.created_at).toLocaleDateString("vi-VN")}
+                      </td>
+                      <td>
                         {user.last_login
                           ? new Date(user.last_login).toLocaleString("vi-VN")
                           : "Chưa đăng nhập"}
@@ -105,7 +115,6 @@ export default function Recruiters() {
                           {(
                             [
                               ["edit", "Đổi tên", SquarePen],
-                              ["reset", "Đặt lại mật khẩu", KeyRound],
                               [
                                 "toggle",
                                 user.active ? "Khóa" : "Mở khóa",

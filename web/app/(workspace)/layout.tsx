@@ -1,12 +1,15 @@
 "use client";
 import { useEffect, useState, FormEvent } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { redirect, usePathname } from "next/navigation";
 import {
   BookOpen,
-  FileSearch,
-  LayoutDashboard,
+  CodeXml,
+  History,
   Users,
+  ListChecks,
+  LayoutDashboard,
+  MessagesSquare,
   KeyRound,
   LogOut,
   Menu,
@@ -62,7 +65,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     async function load() {
       try {
         const user = await api<User>("session");
-        const catalog = await api<Catalog>("questions");
+        const catalog =
+          user.role === "admin"
+            ? await api<Catalog>("questions")
+            : {
+                questions: [],
+                competencies:
+                  await api<Catalog["competencies"]>("competencies"),
+              };
         if (alive) setState({ user, catalog });
       } catch (err) {
         if (alive) setError(message(err));
@@ -100,15 +110,26 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </main>
     );
   const { user } = state;
-  const links = [
-    { href: "/dashboard", icon: LayoutDashboard, text: "Tổng quan" },
-    { href: "/profiles", icon: FileSearch, text: "Phân tích JD & CV" },
-    { href: "/questions", icon: BookOpen, text: "Kho câu hỏi" },
-    ...(user.role === "admin"
-      ? [{ href: "/admin/recruiters", icon: Users, text: "Quản lý Recruiter" }]
-      : []),
-  ];
-  const role = user.role === "admin" ? "Quản trị viên" : "Recruiter";
+  const admin = user.role === "admin";
+  const links = admin
+    ? [
+        { href: "/dashboard", icon: LayoutDashboard, text: "Tổng quan" },
+        { href: "/questions", icon: BookOpen, text: "Kho câu hỏi" },
+        { href: "/coding", icon: CodeXml, text: "Bài lập trình" },
+        { href: "/rubrics", icon: ListChecks, text: "Rubric" },
+        { href: "/admin/candidates", icon: Users, text: "Người luyện tập" },
+      ]
+    : [
+        { href: "/dashboard", icon: LayoutDashboard, text: "Tổng quan" },
+        { href: "/practice", icon: MessagesSquare, text: "Luyện phỏng vấn" },
+        { href: "/history", icon: History, text: "Lịch sử luyện tập" },
+      ];
+  if (
+    !links.some((link) => link.href === path) &&
+    (admin || path !== "/profiles")
+  )
+    redirect(admin ? "/dashboard" : "/practice");
+  const role = user.role === "admin" ? "Quản trị viên" : "Ứng viên";
   const initials = user.name
     .split(/\s+/)
     .slice(-2)
@@ -127,7 +148,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         )}
         <aside className={open ? "opened" : ""}>
           <div className="flex items-center justify-between">
-            <Link href="/dashboard">
+            <Link href={user.role === "admin" ? "/dashboard" : "/practice"}>
               <Brand />
             </Link>
             <button
@@ -190,7 +211,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               Mocktrics <ChevronRight size={14} />
             </span>
             <strong>
-              {links.find((l) => l.href === path)?.text ?? "Không có quyền"}
+              {links.find((l) => l.href === path)?.text ?? "Phân tích JD & CV"}
             </strong>
             <span className="ml-auto pill">{role}</span>
           </header>

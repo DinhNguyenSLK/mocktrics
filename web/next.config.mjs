@@ -3,6 +3,15 @@ export default {
   poweredByHeader: false,
   experimental: { proxyTimeout: 360000 },
   output: "standalone",
+  async redirects() {
+    return ["/recruitment", "/assessment", "/admin/recruiters"].map(
+      (source) => ({
+        source,
+        destination: "/practice",
+        permanent: false,
+      }),
+    );
+  },
   async rewrites() {
     return [{ source: "/api/:path*", destination: api + "/api/:path*" }];
   },
