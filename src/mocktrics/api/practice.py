@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
 from statistics import mean
+from typing import Literal
 from uuid import UUID, uuid4
 
 import httpx
@@ -20,11 +21,18 @@ from mocktrics.config import ModelSettings, Runtime
 from mocktrics.core.trace import Run
 from mocktrics.integrations.router import Router
 from mocktrics.interview.engine import expire, start
-from mocktrics.interview.models import InterviewState, Status
+from mocktrics.interview.models import InterviewState, Status, Turn
+from mocktrics.interview.policy import AgentPolicyStore
 from mocktrics.knowledge import editions
 from mocktrics.knowledge.editions import published
 from mocktrics.knowledge.schemas import Difficulty, Level, QuestionKey, Role
 from mocktrics.knowledge.validation import load_grading
+from mocktrics.operations.store import (
+    IssueReport,
+    OperationsStore,
+    ReportCategory,
+    ReportTarget,
+)
 from mocktrics.planning import (
     InterviewPlan,
     InvalidTarget,
@@ -41,6 +49,8 @@ from .questions import Catalog
 
 router = APIRouter()
 
+InterviewRound = Literal["full_loop", "hr_behavioral", "technical_qa", "live_coding"]
+
 
 class CodingSelection(Input):
     enabled: StrictBool = False
@@ -52,6 +62,7 @@ class PreviewRequest(Input):
     request: ManualRequest | ProfileRequest
     coding: CodingSelection = Field(default_factory=CodingSelection)
     use_memory: StrictBool = True
+    interview_round: InterviewRound = "full_loop"
 
 
 class Begin(Input):
@@ -59,6 +70,7 @@ class Begin(Input):
     request: ManualRequest | ProfileRequest
     coding: CodingSelection | None = None
     use_memory: StrictBool = True
+    interview_round: InterviewRound = "full_loop"
 
 
 class SectionPreview(BaseModel):
@@ -117,7 +129,77 @@ class Summary(BaseModel):
     consent_at: float
     status: Status
     personalized: bool
+    interview_round: str = "full_loop"
+    has_coding_submission: bool = False
     feedback: Feedback | None
+
+
+class CodingSubmissionDetail(BaseModel):
+    task_id: str
+    task_title: str
+    language: str
+    code: str
+    public_passed: int
+    public_failed: int
+    public_errors: int
+    public_timeout: int
+    hidden_passed: int
+    hidden_total: int
+    runtime_ms: int
+
+
+class SessionDetail(BaseModel):
+    session_id: UUID
+    role: Role
+    level: Level
+    duration_min: int
+    consent_at: float
+    status: Status
+    personalized: bool
+    interview_round: str
+    transcript: list[Turn]
+    coding: CodingSubmissionDetail | None = None
+    feedback: Feedback | None = None
+
+
+class AnswerMistake(BaseModel):
+    session_id: str
+    session_date: float
+    role: Role
+    question_id: str
+    competency_id: str
+    competency_name: str
+    question_text: str
+    score: float | None
+    missing_signals: list[str]
+    sample_answer: str
+
+
+class CodingMistake(BaseModel):
+    source: Literal["interview", "drill"]
+    session_id: str | None = None
+    task_id: str
+    task_title: str
+    language: str
+    passed: int
+    failed: int
+    errors: int
+    timeout: int
+    failed_cases: list[str] = Field(default_factory=list)
+    code: str
+    created_at: float
+
+
+class MistakesView(BaseModel):
+    answer_mistakes: list[AnswerMistake]
+    coding_mistakes: list[CodingMistake]
+
+
+class CreateReportRequest(Input):
+    target_type: ReportTarget
+    target_id: str = Field(min_length=1, max_length=120)
+    category: ReportCategory
+    description: str = Field(min_length=5, max_length=2000)
 
 
 class MemoryView(BaseModel):
@@ -161,11 +243,13 @@ class CompetencyPoint(BaseModel):
 class DashboardData(BaseModel):
     memory: CandidateMemory | None
     retention_days: int
+    readiness_score: int | None = None
     total_sessions: int
     graded_sessions: int
     average_score: float | None
     score_delta: float | None
     streak_days: int
+    longest_streak: int
     sessions_this_week: int
     weekly_frequency: list[FrequencyBucket]
     activity_days: list[ActivityDay]
@@ -224,12 +308,36 @@ def _weak_from_memory(
     ]
 
 
+def _difficulty_order(level: Level) -> list[Difficulty] | None:
+    agent_policy = AgentPolicyStore(Runtime().mocktrics_runtime_dir).read()
+    if agent_policy.updated_at is None:
+        return None
+    policy = agent_policy.for_level(level)
+    ratios: list[tuple[Difficulty, int]] = [
+        ("easy", policy.easy_ratio),
+        ("medium", policy.medium_ratio),
+        ("hard", policy.hard_ratio),
+    ]
+    return [diff for diff, _ in sorted(ratios, key=lambda pair: -pair[1])]
+
+
+def _round_types(interview_round: InterviewRound) -> set[str] | None:
+    if interview_round == "hr_behavioral":
+        return {"behavioral", "situational"}
+    if interview_round == "technical_qa":
+        return {"technical"}
+    if interview_round == "live_coding":
+        return {"technical"}
+    return None
+
+
 def _compose(
     request: ManualRequest | ProfileRequest,
     coding: CodingSelection | None,
     bank: Catalog,
     *,
     weak_competencies: list[str] | None = None,
+    interview_round: InterviewRound = "full_loop",
 ) -> tuple[InterviewPlan | None, CodingPreview, list[str]]:
     target = resolve_target(request, bank.competencies)
     options = _coding_options()
@@ -260,13 +368,29 @@ def _compose(
 
     by_id = {item.question_id: item for item in bank.questions}
     oral_request = request.model_copy(update={"duration_min": oral_duration})
+    allowed_types = _round_types(interview_round)
+    diff_order = _difficulty_order(target.target_level)
     plan = plan_interview(
         oral_request,
         bank.competencies,
         bank.questions,
         lambda query: list(by_id),
         weak_competencies=weak_competencies,
+        allowed_types=allowed_types,
+        difficulty_order=diff_order,
     )
+    if not plan.sections and allowed_types is not None:
+        warnings.append(
+            "Các năng lực đã chọn chưa có đủ câu hỏi riêng cho vòng này; đã mở rộng sang toàn bộ câu hỏi của năng lực."
+        )
+        plan = plan_interview(
+            oral_request,
+            bank.competencies,
+            bank.questions,
+            lambda query: list(by_id),
+            weak_competencies=weak_competencies,
+            difficulty_order=diff_order,
+        )
     plan = plan.model_copy(
         update={
             "duration_min": target.duration_min,
@@ -284,7 +408,11 @@ def preview(body: PreviewRequest, user: User) -> PracticePreview:
     try:
         target = resolve_target(body.request, bank.competencies)
         plan, coding_preview, warnings = _compose(
-            body.request, body.coding, bank, weak_competencies=weak
+            body.request,
+            body.coding,
+            bank,
+            weak_competencies=weak,
+            interview_round=body.interview_round,
         )
     except InvalidTarget as exc:
         raise HTTPException(422, str(exc)) from None
@@ -337,7 +465,11 @@ def begin(body: Begin, user: User) -> interviews.Session:
     weak = _weak_from_memory(user.id, body.request, body.use_memory)
     try:
         plan, coding_preview, warnings = _compose(
-            body.request, body.coding, bank, weak_competencies=weak
+            body.request,
+            body.coding,
+            bank,
+            weak_competencies=weak,
+            interview_round=body.interview_round,
         )
     except InvalidTarget as exc:
         raise HTTPException(422, str(exc)) from None
@@ -350,10 +482,16 @@ def begin(body: Begin, user: User) -> interviews.Session:
             else "Không đủ thời gian hoặc chưa có câu hỏi phù hợp."
         )
         raise HTTPException(422, detail)
+    policy = AgentPolicyStore(Runtime().mocktrics_runtime_dir).read().for_level(
+        plan.level
+    )
     with interviews.interview_store() as store:
         state = start(plan, by_id, interviews.time())
         state.bank_revision = revision
         state.personalized = isinstance(body.request, ProfileRequest)
+        state.interview_round = body.interview_round
+        state.max_follow_ups = policy.max_follow_ups
+        state.hint_threshold = policy.hint_threshold
         # Preserve legacy optional coding access when callers omit `coding`.
         state.coding_enabled = True if body.coding is None else body.coding.enabled
         state.coding_difficulty = (
@@ -531,6 +669,8 @@ def dashboard(user: User) -> DashboardData:
                 consent_at=state.consent_at,
                 status=state.status(now),
                 personalized=state.personalized,
+                interview_round=state.interview_round,
+                has_coding_submission=bool(state.coding and state.coding.submission),
                 feedback=feedback(state),
             )
         )
@@ -564,12 +704,28 @@ def dashboard(user: User) -> DashboardData:
         )
     sessions_this_week = weekly_frequency[-1].count if weekly_frequency else 0
 
-    # Active practice streak (consecutive days up to today or yesterday).
+    # Active practice streak (consecutive days up to today or yesterday) and all-time best.
     streak = 0
     cursor = today if session_dates.get(today.isoformat(), 0) > 0 else today - timedelta(days=1)
     while session_dates.get(cursor.isoformat(), 0) > 0:
         streak += 1
         cursor -= timedelta(days=1)
+
+    active_dates = sorted(
+        datetime.strptime(day, "%Y-%m-%d").date()
+        for day, cnt in session_dates.items()
+        if cnt > 0
+    )
+    longest_streak = 0
+    run_len = 0
+    prev_day = None
+    for day in active_dates:
+        if prev_day is not None and (day - prev_day).days == 1:
+            run_len += 1
+        else:
+            run_len = 1
+        longest_streak = max(longest_streak, run_len)
+        prev_day = day
 
     # Progress trend & competency radar sourced strictly from CandidateMemory.
     session_trend: list[SessionTrendPoint] = []
@@ -614,20 +770,194 @@ def dashboard(user: User) -> DashboardData:
         for comp_id, values in sorted(comp_history.items())
     ]
 
+    target_role = memory.target_role if memory else "backend"
+    role_total_comps = sum(
+        1 for cid in comp_names if cid.startswith(f"{target_role}.")
+    )
+    readiness_score: int | None = None
+    if average_score is not None:
+        score_part = (average_score / 5.0) * 75.0
+        coverage_part = (
+            (len(competency_radar) / max(role_total_comps, 1)) * 15.0
+            if role_total_comps
+            else 0.0
+        )
+        streak_part = min(streak, 5) * 2.0
+        readiness_score = max(
+            0, min(100, round(score_part + coverage_part + streak_part))
+        )
+
     return DashboardData(
         memory=memory,
         retention_days=_memory_retention(),
+        readiness_score=readiness_score,
         total_sessions=max(len(summaries), len(session_trend)),
         graded_sessions=len(session_trend),
         average_score=average_score,
         score_delta=score_delta,
         streak_days=streak,
+        longest_streak=longest_streak,
         sessions_this_week=sessions_this_week,
         weekly_frequency=weekly_frequency,
         activity_days=activity_days,
         session_trend=session_trend,
         competency_radar=competency_radar,
         recent_sessions=summaries[:5],
+    )
+
+
+@router.get("/practice/mistakes")
+def mistakes(user: User) -> MistakesView:
+    now = interviews.time()
+    runtime_dir = Runtime().mocktrics_runtime_dir
+    comp_names = questions.catalog().competencies
+    tasks = apply_settings(
+        runtime_dir, interviews.knowledge().coding_tasks, include_unpublished=True
+    )
+
+    answer_mistakes: list[AnswerMistake] = []
+    coding_mistakes: list[CodingMistake] = []
+
+    with interviews.interview_store() as store:
+        records = store.practice_history(user.id, now)
+
+    for key, state in records:
+        expire(state, now)
+        fb = feedback(state)
+        score_by_comp = (
+            {s.competency: s.score for s in fb.scores if s.score is not None}
+            if fb
+            else {}
+        )
+        if fb and fb.answers:
+            for ans in fb.answers:
+                comp_score = score_by_comp.get(ans.competency_id)
+                missing_texts = [m.signal_text for m in ans.missing]
+                if (comp_score is not None and comp_score <= 3.0) or missing_texts:
+                    answer_mistakes.append(
+                        AnswerMistake(
+                            session_id=str(key),
+                            session_date=state.consent_at,
+                            role=state.plan.role,
+                            question_id=ans.question_id,
+                            competency_id=ans.competency_id,
+                            competency_name=comp_names.get(
+                                ans.competency_id, ans.competency_id
+                            ),
+                            question_text=ans.question_text,
+                            score=comp_score,
+                            missing_signals=missing_texts,
+                            sample_answer=ans.sample_answer,
+                        )
+                    )
+        if state.coding and state.coding.submission:
+            sub = state.coding.submission
+            pub_bad = sub.public.failed + sub.public.errors + sub.public.timeout
+            hid_bad = sub.hidden.failed + sub.hidden.errors + sub.hidden.timeout
+            if pub_bad > 0 or hid_bad > 0:
+                task = tasks.get(state.coding.task_id)
+                coding_mistakes.append(
+                    CodingMistake(
+                        source="interview",
+                        session_id=str(key),
+                        task_id=state.coding.task_id,
+                        task_title=task.meta.title if task else state.coding.task_id,
+                        language=task.meta.language if task else "python",
+                        passed=sub.public.passed + sub.hidden.passed,
+                        failed=sub.public.failed + sub.hidden.failed,
+                        errors=sub.public.errors + sub.hidden.errors,
+                        timeout=sub.public.timeout + sub.hidden.timeout,
+                        failed_cases=[],
+                        code=sub.code,
+                        created_at=sub.submitted_at,
+                    )
+                )
+
+    for drill in OperationsStore(runtime_dir).list_drills(user.id, now):
+        if drill.failed + drill.errors + drill.timeout > 0:
+            coding_mistakes.append(
+                CodingMistake(
+                    source="drill",
+                    session_id=None,
+                    task_id=drill.task_id,
+                    task_title=drill.task_title,
+                    language=drill.language,
+                    passed=drill.passed,
+                    failed=drill.failed,
+                    errors=drill.errors,
+                    timeout=drill.timeout,
+                    failed_cases=drill.failed_cases,
+                    code=drill.code,
+                    created_at=drill.created_at,
+                )
+            )
+
+    coding_mistakes.sort(key=lambda item: item.created_at, reverse=True)
+    return MistakesView(
+        answer_mistakes=answer_mistakes[:40],
+        coding_mistakes=coding_mistakes[:40],
+    )
+
+
+@router.post("/practice/reports", status_code=201)
+def create_report(body: CreateReportRequest, user: User) -> IssueReport:
+    return OperationsStore(Runtime().mocktrics_runtime_dir).create_report(
+        reporter_id=user.id,
+        reporter_email=user.email,
+        target_type=body.target_type,
+        target_id=body.target_id.strip(),
+        category=body.category,
+        description=body.description.strip(),
+        now=interviews.time(),
+    )
+
+
+@router.get("/practice/{key}/detail")
+def session_detail(key: UUID, user: User) -> SessionDetail:
+    now = interviews.time()
+    runtime_dir = Runtime().mocktrics_runtime_dir
+    with interviews.interview_store() as store:
+        state = store.read(key, user.id, now)
+        expire(state, now)
+
+    coding_detail: CodingSubmissionDetail | None = None
+    if state.coding and state.coding.submission:
+        sub = state.coding.submission
+        tasks = apply_settings(
+            runtime_dir, interviews.knowledge().coding_tasks, include_unpublished=True
+        )
+        task = tasks.get(state.coding.task_id)
+        coding_detail = CodingSubmissionDetail(
+            task_id=state.coding.task_id,
+            task_title=task.meta.title if task else state.coding.task_id,
+            language=task.meta.language if task else "python",
+            code=sub.code,
+            public_passed=sub.public.passed,
+            public_failed=sub.public.failed,
+            public_errors=sub.public.errors,
+            public_timeout=sub.public.timeout,
+            hidden_passed=sub.hidden.passed,
+            hidden_total=(
+                sub.hidden.passed
+                + sub.hidden.failed
+                + sub.hidden.errors
+                + sub.hidden.timeout
+            ),
+            runtime_ms=sub.public.runtime_ms + sub.hidden.runtime_ms,
+        )
+
+    return SessionDetail(
+        session_id=key,
+        role=state.plan.role,
+        level=state.plan.level,
+        duration_min=state.plan.duration_min,
+        consent_at=state.consent_at,
+        status=state.status(now),
+        personalized=state.personalized,
+        interview_round=state.interview_round,
+        transcript=state.transcript,
+        coding=coding_detail,
+        feedback=feedback(state),
     )
 
 
@@ -648,6 +978,8 @@ def history(user: User) -> list[Summary]:
                 consent_at=state.consent_at,
                 status=state.status(now),
                 personalized=state.personalized,
+                interview_round=state.interview_round,
+                has_coding_submission=bool(state.coding and state.coding.submission),
                 feedback=feedback(state),
             )
         )

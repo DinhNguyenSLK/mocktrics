@@ -117,6 +117,9 @@ def plan_interview(
     retrieve: Callable[[Search], list[str]],
     *,
     weak_competencies: list[str] | None = None,
+    allowed_types: set[str] | None = None,
+    allowed_difficulties: set[Difficulty] | None = None,
+    difficulty_order: list[Difficulty] | None = None,
 ) -> InterviewPlan:
     target = resolve_target(request, names)
     gaps = (
@@ -130,7 +133,10 @@ def plan_interview(
         approved = {
             q.question_id: q
             for q in questions
-            if q.competency_id == key and q.role == target.role
+            if q.competency_id == key
+            and q.role == target.role
+            and (allowed_types is None or q.type in allowed_types)
+            and (allowed_difficulties is None or q.difficulty in allowed_difficulties)
         }
         pools[key] = []
         if not approved:
@@ -144,7 +150,13 @@ def plan_interview(
         pools[key] = [
             approved[i] for i in dict.fromkeys(retrieve(query)) if i in approved
         ]
-    return _build_plan(target, gaps, pools, weak_competencies=weak_competencies)
+    return _build_plan(
+        target,
+        gaps,
+        pools,
+        weak_competencies=weak_competencies,
+        difficulty_order=difficulty_order,
+    )
 
 
 def _identity(question: Question) -> str:
@@ -319,10 +331,16 @@ def _build_plan(
     pools: dict[str, list[Question]],
     *,
     weak_competencies: list[str] | None = None,
+    difficulty_order: list[Difficulty] | None = None,
 ) -> InterviewPlan:
     weights = {item.competency_id: item.weight for item in target.required_competencies}
+    rank = (
+        {diff: idx for idx, diff in enumerate(difficulty_order)}
+        if difficulty_order
+        else {diff: idx for idx, diff in enumerate(DIFFICULTIES)}
+    )
     for pool in pools.values():
-        pool.sort(key=lambda q: DIFFICULTIES.index(q.difficulty))
+        pool.sort(key=lambda q: rank.get(q.difficulty, 99))
 
     weak_ids = [
         key for key in (weak_competencies or []) if key in weights and pools.get(key)

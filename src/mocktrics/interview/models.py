@@ -49,6 +49,9 @@ class SectionProgress(Record):
 class InterviewState(Record):
     bank_revision: int | None = None
     personalized: bool = False
+    interview_round: str = "full_loop"
+    max_follow_ups: int = 2
+    hint_threshold: int = 1
     coding_enabled: bool = True
     coding_difficulty: Difficulty | None = None
     council: CouncilReport | None = None

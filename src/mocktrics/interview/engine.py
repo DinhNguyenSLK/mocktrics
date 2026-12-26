@@ -210,7 +210,7 @@ def _guard(step: Step) -> dict:
     if (
         kind == "clean"
         and step["generate"]
-        and state.follow_ups < MAX_FOLLOW_UPS
+        and state.follow_ups < state.max_follow_ups
         and step["clock"]() < state.section_deadline
     ):
         result = classify(step["generate"], state, answer)
@@ -224,7 +224,10 @@ def _guard(step: Step) -> dict:
 
 def _route(step: Step) -> str:
     state = step["session"]
-    if step["clock"]() >= state.section_deadline or state.follow_ups >= MAX_FOLLOW_UPS:
+    if (
+        step["clock"]() >= state.section_deadline
+        or state.follow_ups >= state.max_follow_ups
+    ):
         return "apply"
     if step["guard"] == "clean":
         return "probe"
@@ -248,13 +251,22 @@ def _apply(step: Step) -> dict:
     decision = step.get("proposal")
     if (
         kind in {"injection", "empty", "off_topic", "short"}
-        and state.follow_ups < MAX_FOLLOW_UPS
+        and state.follow_ups < state.max_follow_ups
     ):
-        request = (
-            "Bạn có thể nêu một ví dụ cụ thể để làm rõ câu trả lời không?"
-            if kind == "short"
-            else "Bạn vui lòng trả lời đúng trọng tâm câu hỏi sau. " + question.text
-        )
+        if kind == "short":
+            if state.follow_ups + 1 >= state.hint_threshold and question.follow_up_hints:
+                request = (
+                    "Bạn có thể nêu một ví dụ cụ thể để làm rõ câu trả lời không? "
+                    f"Gợi ý hướng mở rộng: {question.follow_up_hints[0]}"
+                )
+            else:
+                request = (
+                    "Bạn có thể nêu một ví dụ cụ thể để làm rõ câu trả lời không?"
+                )
+        else:
+            request = (
+                "Bạn vui lòng trả lời đúng trọng tâm câu hỏi sau. " + question.text
+            )
         decision = TurnDecision(
             action="clarify",
             reason=kind,
@@ -267,7 +279,9 @@ def _apply(step: Step) -> dict:
         current.pending_decision = decision
     else:
         decision = _advance(
-            state, now, "turn_limit" if state.follow_ups >= MAX_FOLLOW_UPS else kind
+            state,
+            now,
+            "turn_limit" if state.follow_ups >= state.max_follow_ups else kind,
         )
     _record(
         state, state.decision.utterance, question, now, step["answer"], kind, decision

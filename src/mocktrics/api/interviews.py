@@ -69,6 +69,8 @@ class Session(Record):
     coding_pending: bool
     coding_budget_min: int
     coding_difficulty: Difficulty | None
+    interview_round: str = "full_loop"
+    max_follow_ups: int = 2
     status: Status
     version: int
     resume_until: float | None
@@ -167,6 +169,8 @@ def _view(key: UUID, state: InterviewState) -> Session:
         coding_pending=state.coding_pending and not closed,
         coding_budget_min=state.plan.coding_budget_min,
         coding_difficulty=state.coding_difficulty,
+        interview_round=state.interview_round,
+        max_follow_ups=state.max_follow_ups,
         status=status,
         version=state.version,
         resume_until=state.resume_until,

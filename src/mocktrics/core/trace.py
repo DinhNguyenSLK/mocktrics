@@ -19,7 +19,7 @@ class Run:
 
     def record(
         self,
-        action: Tool | Literal["model", "unknown_tool"],
+        action: Tool | Literal["model", "unknown_tool", "sandbox"],
         status: Literal["allowed", "denied", "ok", "error"],
         started: float,
         *,

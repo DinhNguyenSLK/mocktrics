@@ -72,6 +72,8 @@ class Question(Record):
     text: Text
     follow_up_hints: Texts
     version: PositiveInt
+    topic: Text | None = None
+    requires_work_exp: bool = False
 
 
 def upgrade_question(record: dict) -> dict:

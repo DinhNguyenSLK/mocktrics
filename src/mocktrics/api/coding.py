@@ -151,11 +151,13 @@ def _check_current(store, key, owner, state):
 def run_public(key: UUID, user: User, body: Source) -> Results:
     with _session(key, user) as (store, state), _sandbox():
         task = _task(state)
+        run = Run(store.path.parent, session_id=key)
         result = run_code_in_sandbox(
             task.meta,
             body.code,
             task.tests,
             before_case=lambda: _check_current(store, key, user.id, state),
+            trace=run,
         )
         _check_current(store, key, user.id, state)
         return result
@@ -175,9 +177,11 @@ def grade(key: UUID, user: User, body: Source) -> View:
             _check_current(store, key, user.id, state)
 
         public = run_code_in_sandbox(
-            task.meta, body.code, task.tests, before_case=check
+            task.meta, body.code, task.tests, before_case=check, trace=run
         )
-        hidden = run_code_in_sandbox(task.meta, body.code, cases, before_case=check)
+        hidden = run_code_in_sandbox(
+            task.meta, body.code, cases, before_case=check, trace=run
+        )
         submit(state, body.code, public, hidden, interviews.time())
         store.update(key, user.id, state, interviews.time())
         return _view(state)
