@@ -1,0 +1,335 @@
+import { test, expect } from "@playwright/test";
+
+test("candidate tracks dynamic score charts, edits and deletes long-term memory on dashboard", async ({
+  page,
+}) => {
+  let memory: Record<string, unknown> | null = {
+    candidate_id: "cand-10",
+    target_role: "backend",
+    weak_competencies: ["backend.api_design", "backend.database"],
+    sessions: [
+      {
+        session_id: "s-1",
+        date: "2026-12-12",
+        role: "backend",
+        scores: {
+          "backend.api_design": 2.0,
+          "backend.database": 2.5,
+          "backend.system_design": 3.5,
+        },
+      },
+      {
+        session_id: "s-2",
+        date: "2026-12-19",
+        role: "backend",
+        scores: {
+          "backend.api_design": 3.0,
+          "backend.database": 3.0,
+          "backend.system_design": 4.0,
+        },
+      },
+      {
+        session_id: "s-3",
+        date: "2026-12-26",
+        role: "backend",
+        scores: {
+          "backend.api_design": 3.5,
+          "backend.database": 3.5,
+          "backend.system_design": 4.5,
+        },
+      },
+    ],
+    improvement_plan: [
+      "Ưu tiên ôn Thiết kế API: bổ sung xử lý idempotency và mã lỗi chuẩn.",
+      "Ôn Tối ưu Cơ sở dữ liệu: phân tích EXPLAIN ANALYZE cho truy vấn phức tạp.",
+    ],
+    updated_at: 1735180000,
+    retention_until: 1742956000,
+  };
+
+  function buildDashboard() {
+    const sessions = (memory?.sessions as Array<Record<string, unknown>>) ?? [];
+    const role = (memory?.target_role as string) ?? "backend";
+    const weak = (memory?.weak_competencies as string[]) ?? [];
+    return {
+      memory,
+      retention_days: 90,
+      total_sessions: sessions.length,
+      graded_sessions: sessions.length,
+      average_score: sessions.length ? 3.5 : null,
+      score_delta: sessions.length >= 2 ? 0.5 : null,
+      streak_days: sessions.length ? 3 : 0,
+      sessions_this_week: sessions.length ? 2 : 0,
+      weekly_frequency: [
+        { label: "09/11", count: 0 },
+        { label: "16/11", count: 1 },
+        { label: "23/11", count: 1 },
+        { label: "30/11", count: 2 },
+        { label: "07/12", count: 1 },
+        { label: "14/12", count: 2 },
+        { label: "21/12", count: 3 },
+        { label: "26/12", count: 2 },
+      ],
+      activity_days: Array.from({ length: 35 }, (_, i) => ({
+        date: `2026-12-${String((i % 28) + 1).padStart(2, "0")}`,
+        count: i % 5 === 0 ? 2 : i % 3 === 0 ? 1 : 0,
+      })),
+      session_trend: sessions.map((s) => {
+        const vals = Object.values(s.scores as Record<string, number>);
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        return {
+          ...s,
+          average_score: Number(avg.toFixed(2)),
+        };
+      }),
+      competency_radar:
+        role === "backend" && sessions.length
+          ? [
+              {
+                competency_id: "backend.api_design",
+                name: "Thiết kế API",
+                latest_score: 3.5,
+                previous_score: 3.0,
+                is_weak: weak.includes("backend.api_design"),
+                sessions_count: 3,
+              },
+              {
+                competency_id: "backend.database",
+                name: "Cơ sở dữ liệu",
+                latest_score: 3.5,
+                previous_score: 3.0,
+                is_weak: weak.includes("backend.database"),
+                sessions_count: 3,
+              },
+              {
+                competency_id: "backend.system_design",
+                name: "Thiết kế hệ thống",
+                latest_score: 4.5,
+                previous_score: 4.0,
+                is_weak: false,
+                sessions_count: 3,
+              },
+            ]
+          : [],
+      recent_sessions: [],
+    };
+  }
+
+  await page.route("**/api/session", (route) =>
+    route.fulfill({
+      json: {
+        id: "cand-10",
+        name: "Nguyễn Minh",
+        email: "minh@example.org",
+        role: "candidate",
+      },
+    }),
+  );
+  await page.route("**/api/competencies", (route) =>
+    route.fulfill({
+      json: {
+        "backend.api_design": "Thiết kế API",
+        "backend.database": "Cơ sở dữ liệu",
+        "backend.system_design": "Thiết kế hệ thống",
+        "frontend.component_design": "Thiết kế Component",
+        "frontend.state_management": "Quản lý trạng thái",
+      },
+    }),
+  );
+  await page.route("**/api/practice/dashboard", (route) =>
+    route.fulfill({ json: buildDashboard() }),
+  );
+  await page.route("**/api/practice/memory", (route) => {
+    const method = route.request().method();
+    if (method === "PUT") {
+      const body = route.request().postDataJSON();
+      memory = {
+        ...(memory ?? {
+          candidate_id: "cand-10",
+          sessions: [],
+          updated_at: 1735180000,
+          retention_until: 1742956000,
+        }),
+        target_role: body.target_role,
+        weak_competencies: body.weak_competencies,
+        improvement_plan: body.improvement_plan,
+      };
+      return route.fulfill({ json: { memory, retention_days: 90 } });
+    }
+    if (method === "DELETE") {
+      memory = null;
+      return route.fulfill({ status: 204 });
+    }
+    return route.fulfill({ json: { memory, retention_days: 90 } });
+  });
+
+  await page.goto("/dashboard");
+  await expect(page.getByText("Dashboard tiến bộ cá nhân")).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Chỉ số luyện tập tổng quan" })
+      .getByText("3.5 / 5"),
+  ).toBeVisible();
+  await expect(page.getByText("Xu hướng điểm qua các phiên")).toBeVisible();
+  await expect(page.getByText("Radar năng lực")).toBeVisible();
+  await expect(page.getByText("Nhịp độ 8 tuần & 35 ngày gần nhất")).toBeVisible();
+
+  // Filter score trend chart by specific competency
+  await page.getByRole("tab", { name: "Thiết kế API" }).click();
+  await expect(
+    page.getByRole("tab", { name: "Thiết kế API", selected: true }),
+  ).toBeVisible();
+
+  // Edit long-term memory: switch target_role to Frontend
+  await page.getByRole("button", { name: "Chỉnh sửa bộ nhớ" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Vị trí mục tiêu").selectOption("frontend");
+  await dialog.getByRole("button", { name: "Thiết kế Component" }).click();
+  const putReq = page.waitForRequest("**/api/practice/memory");
+  await dialog.getByRole("button", { name: "Lưu bộ nhớ" }).click();
+  expect((await putReq).postDataJSON()).toMatchObject({
+    target_role: "frontend",
+    weak_competencies: ["frontend.component_design"],
+  });
+  await expect(page.getByText("Mục tiêu: Frontend")).toBeVisible();
+
+  // Mobile 390px responsiveness check
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBeTruthy();
+
+  // Delete memory via confirmation modal
+  await page.getByRole("button", { name: "Xóa bộ nhớ" }).click();
+  const delReq = page.waitForRequest(
+    (req) =>
+      req.url().endsWith("/api/practice/memory") && req.method() === "DELETE",
+  );
+  await page.getByRole("button", { name: "Xác nhận xóa bộ nhớ" }).click();
+  await delReq;
+  await expect(
+    page.getByText(/Hiện chưa có bản ghi bộ nhớ dài hạn nào/),
+  ).toBeVisible();
+});
+
+test("ended session renders grounded per-answer quotes, expected signals and STAR model answer", async ({
+  page,
+}) => {
+  const sid = "33333333-3333-3333-3333-333333333333";
+  await page.route("**/api/session", (route) =>
+    route.fulfill({
+      json: {
+        id: "cand-10",
+        name: "Nguyễn Minh",
+        email: "minh@example.org",
+        role: "candidate",
+      },
+    }),
+  );
+  await page.route("**/api/competencies", (route) =>
+    route.fulfill({
+      json: { "backend.communication_collaboration": "Giao tiếp kỹ thuật" },
+    }),
+  );
+  await page.route(`**/api/interviews/${sid}`, (route) =>
+    route.fulfill({
+      json: {
+        session_id: sid,
+        version: 2,
+        consent_at: 1735000000,
+        status: "ended",
+        turn: null,
+        coding_active: false,
+        remaining_seconds: 0,
+        section_remaining_seconds: 0,
+        resume_until: null,
+        decision: {
+          action: "end",
+          reason: "completed",
+          utterance: "Buổi phỏng vấn đã kết thúc.",
+        },
+        transcript: [
+          {
+            turn: 1,
+            competency_id: "backend.communication_collaboration",
+            question_id: "beh-1",
+            prompt: "Kể về lần bạn giải quyết xung đột kỹ thuật trong nhóm.",
+            answer: "Tôi viết bảng so sánh hai phương án API để cả nhóm thống nhất.",
+            guard: "clean",
+            decision: { action: "end", reason: "completed", utterance: "..." },
+          },
+        ],
+      },
+    }),
+  );
+  await page.route(`**/api/practice/${sid}/feedback`, (route) =>
+    route.fulfill({
+      json: {
+        source: "single",
+        scores: [
+          {
+            competency: "backend.communication_collaboration",
+            score: 3,
+            review: false,
+            turns: [1],
+          },
+        ],
+        strengths: [],
+        clarification: ["backend.communication_collaboration"],
+        next_questions: {},
+        weak_competencies: ["backend.communication_collaboration"],
+        improvement_plan: [
+          "Ưu tiên ôn Giao tiếp kỹ thuật: bổ sung kết quả đo lường theo khung STAR.",
+        ],
+        answers: [
+          {
+            question_id: "beh-1",
+            competency_id: "backend.communication_collaboration",
+            question_type: "behavioral",
+            question_text: "Kể về lần bạn giải quyết xung đột kỹ thuật trong nhóm.",
+            turns: [1],
+            strengths: [
+              {
+                turn_id: 1,
+                quote: "viết bảng so sánh hai phương án API",
+                signal_id: "sig_action",
+                note: "Thể hiện tinh thần trao đổi khách quan.",
+              },
+            ],
+            missing: [
+              {
+                signal_id: "sig_result",
+                signal_text: "Nêu rõ kết quả đo lường được và bài học rút ra",
+                weight: "core",
+              },
+            ],
+            sample_answer: "S/T/A/R mẫu",
+            star_sample: {
+              situation: "Nhóm tranh luận giữa REST và GraphQL trước ngày chốt sprint.",
+              task: "Cần thống nhất kiến trúc phù hợp tiến độ và dễ bảo trì.",
+              action: "Lập bảng so sánh tiêu chí, tổ chức họp 30 phút và thử nghiệm nhanh.",
+              result: "Nhóm chốt giải pháp trong ngày, hoàn thành đúng hạn không phát sinh lỗi.",
+            },
+          },
+        ],
+      },
+    }),
+  );
+
+  await page.goto(`/practice?session=${sid}`);
+  await expect(page.getByText("Phản hồi chi tiết từng câu hỏi")).toBeVisible();
+  await expect(page.getByText("Hành vi · Khung STAR")).toBeVisible();
+  await expect(page.locator(".coach-quote")).toContainText(
+    "viết bảng so sánh hai phương án API",
+  );
+  await expect(
+    page.getByText("Nêu rõ kết quả đo lường được và bài học rút ra"),
+  ).toBeVisible();
+  await page
+    .getByText("Xem câu trả lời mẫu tốt hơn theo khung STAR")
+    .click();
+  await expect(page.getByText("Situation · Bối cảnh")).toBeVisible();
+  await expect(page.getByText("Result · Kết quả")).toBeVisible();
+});
