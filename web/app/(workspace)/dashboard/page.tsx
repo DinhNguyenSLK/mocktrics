@@ -10,25 +10,27 @@ import {
   Blocks,
 } from "lucide-react";
 import { useWorkspace } from "@/lib/workspace";
-import { types, label, Question } from "@/lib/api";
+import { difficulties, types, label, Question } from "@/lib/api";
+import { CandidateDashboard } from "./candidate-dashboard";
 
 function Distribution({ questions }: { questions: Question[] }) {
   return (
     <section className="panel">
       <h2>Phân bổ theo vị trí</h2>
       <div className="legend">
-        <span>
-          <i />
-          Intern
-        </span>
-        <span>
-          <i />
-          Junior
-        </span>
+        {Object.values(difficulties).map((name) => (
+          <span key={name}>
+            <i />
+            {name}
+          </span>
+        ))}
       </div>
       {(["backend", "frontend"] as const).map((role) => {
         const items = questions.filter((q) => q.role === role);
-        const intern = items.filter((q) => q.level === "intern").length;
+        const counts = Object.entries(difficulties).map(([value, name]) => ({
+          name,
+          count: items.filter((q) => String(q.difficulty) === value).length,
+        }));
         const Icon = role === "backend" ? Code2 : Monitor;
         return (
           <Link
@@ -42,11 +44,16 @@ function Distribution({ questions }: { questions: Question[] }) {
               <b className="ml-auto">{items.length}</b>
             </div>
             <div className="bar">
-              <div style={{ width: (intern * 100) / items.length + "%" }} />
+              {counts.map(({ name, count }) => (
+                <div key={name} hidden={!count} style={{ flex: count }} />
+              ))}
             </div>
             <div className="flex justify-between muted text-xs">
-              <span>{intern} Intern</span>
-              <span>{items.length - intern} Junior</span>
+              {counts.map(({ name, count }) => (
+                <span key={name}>
+                  {count} {name}
+                </span>
+              ))}
             </div>
           </Link>
         );
@@ -55,6 +62,12 @@ function Distribution({ questions }: { questions: Question[] }) {
   );
 }
 export default function Dashboard() {
+  const { user } = useWorkspace();
+  if (user.role === "candidate") return <CandidateDashboard />;
+  return <AdminDashboard />;
+}
+
+function AdminDashboard() {
   const {
     catalog: { questions, competencies },
   } = useWorkspace();
@@ -89,7 +102,7 @@ export default function Dashboard() {
       <section className="heading">
         <div>
           <h1>Tổng quan</h1>
-          <p>Phân bố câu hỏi phỏng vấn theo vị trí, cấp độ và năng lực.</p>
+          <p>Phân bố câu hỏi phỏng vấn theo vị trí, độ khó và năng lực.</p>
         </div>
         <Link className="primary" href="/questions">
           Mở kho câu hỏi <ArrowRight size={17} />
