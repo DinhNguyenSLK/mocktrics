@@ -13,9 +13,9 @@ from mocktrics.retrieval.encoder import Jina
 from mocktrics.retrieval.postgres import Database
 from mocktrics.retrieval.search import Search, search
 
-from .accounts import require_user
+from .accounts import require_admin
 
-router = APIRouter(dependencies=[Depends(require_user)])
+router = APIRouter(dependencies=[Depends(require_admin)])
 
 
 class Catalog(BaseModel):
@@ -34,7 +34,9 @@ def catalog() -> Catalog:
 
 @router.get("/questions")
 def bank() -> Catalog:
-    return catalog()
+    from .practice import catalog as current_catalog
+
+    return current_catalog()[1]
 
 
 class SemanticRequest(Search):
@@ -48,6 +50,10 @@ encoding = Lock()
 
 @router.post("/questions/search")
 def semantic(body: SemanticRequest) -> list[str]:
+    return retrieve_ids(body)
+
+
+def retrieve_ids(body: Search) -> list[str]:
     if not encoding.acquire(blocking=False):
         raise HTTPException(503, "Bộ tìm kiếm đang bận. Vui lòng thử lại.")
     try:
