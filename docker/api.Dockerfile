@@ -12,6 +12,8 @@ CMD ["python", "-m", "mocktrics.accounts.setup"]
 
 FROM setup AS api
 USER root
+ENV MOCKTRICS_RUNTIME_DIR=/var/lib/mocktrics
+RUN install -d -m 0700 -o service -g service "$MOCKTRICS_RUNTIME_DIR"
 RUN uv pip install --torch-backend=cpu "torch>=2.8" "transformers>=4.57,<5" "peft>=0.15.2"
 COPY data/knowledge/public/ data/knowledge/public/
 ENV HF_HUB_OFFLINE=1 OMP_NUM_THREADS=4

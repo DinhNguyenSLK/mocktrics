@@ -17,7 +17,7 @@ uv run --extra rag hf download jinaai/jina-embeddings-v5-text-nano --revision 8a
 ```sh
 docker compose up -d --wait rag
 uv run --extra rag mocktrics index-knowledge
-uv run --extra rag mocktrics search "Docker" --role backend --level junior --limit 5
+uv run --extra rag mocktrics search "Docker" --role backend --difficulty medium --limit 5
 uv run --extra rag mocktrics search "CSS" --role frontend --level intern --kind competency
 ```
 
@@ -36,7 +36,7 @@ Give the interviewer only `RAG_PUBLIC_PASSWORD` and the port. Never mount the de
 
 ## Ranking and verification
 
-Role and level are mandatory and exact. Question filters include `--competency`, `--type` and `--difficulty`. The corpus is Vietnamese only. An empty filter match returns an empty list. Search orders eligible records by exact cosine distance, then combines semantic and token-overlap ranks using reciprocal rank fusion. The default limit is five.
+Role is required. Only competency searches use and require a level. Question filters include `--competency`, `--type` and `--difficulty` (easy, medium, hard). The corpus is Vietnamese only. An empty filter match returns an empty list. Search orders eligible records by exact cosine distance, then combines semantic and token-overlap ranks using reciprocal rank fusion. The default limit is five.
 
 ```powershell
 uv run --extra rag python -m evals.retrieval

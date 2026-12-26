@@ -1,0 +1,26 @@
+# Interview practice
+
+Follow [workspace setup](workspace.md) before opening the app. Registration creates a candidate account in PostgreSQL. It cannot grant admin access. Existing administrators sign in with their current accounts.
+
+## Candidate
+
+1. Open [registration](http://localhost:3000/register). Enter a name, email and password of 12 to 128 characters.
+2. Open [practice](http://localhost:3000/practice). For manual practice, select a position, level, duration and any subset of competencies. For personalization, provide a JD and upload a CV, complete [profile analysis](profiling.md), then adjust the competencies and duration. Toggle optional coding by difficulty (`easy`, `medium`, `hard`); its time budget is allocated inside the chosen total duration. Review the live plan preview (competency list, question counts and time allocation) and data processing notice before consenting.
+3. Answer the timed questions in any order by switching competencies in the session navigator. Use the coding phase when enabled (or after finishing all oral competencies). Running public examples and submitting a solution are separate actions.
+4. End the interview and choose single grading or council review. Return to [history](http://localhost:3000/history) to reopen your own sessions and feedback within the retention period. Model-based analysis and grading require a configured provider and may incur charges.
+
+## Administrator
+
+Use [candidate accounts](http://localhost:3000/admin/candidates) to search by name or email, rename a candidate or toggle access. Locking revokes existing sessions. Admins cannot access practice or personal history. Only admins can list and patch candidate accounts at `/api/admin/candidates` and `/api/admin/candidates/{id}`. Updates require the current version and a name or active flag.
+
+Questions use `easy`, `medium` or `hard` difficulty. Candidates at either level share the question pool for their role. Profile expectations and coding tasks retain their levels. The original source filenames and IDs remain stable for grading references.
+
+Open [questions](http://localhost:3000/questions) and select a question. Use the editor to inspect expected signals, edit the question and metadata, or confirm removal. Use [rubrics](http://localhost:3000/rubrics) to review and update scoring criteria. Keep stable identities intact. If another admin publishes first, reload and reapply changes to the latest edition.
+
+Each save appends a complete edition. Removal excludes the question from future practice while older editions remain available to sessions that already reference them. Keyword browsing and new practice sessions use published content. Semantic ranking uses the separately indexed source corpus and can lag behind edits.
+
+## Operations
+
+Seed editions once from the indexed public and grading corpora using the owner connection. On upgrade, run `uv run python -m mocktrics.knowledge.setup_editions` before restarting the API. It updates indexed metadata and appends a converted bank revision when needed. Historical editions remain intact. Keep the editor password distinct from the owner and reader credentials. The editor can insert into both edition tables. The grading reader supplies confidential records for authorized editing and grading. Never distribute database credentials to browsers.
+
+Back up the account database, both knowledge schemas and interview runtime together. Restoring only the runtime can leave references to unavailable editions. Legacy recruiter accounts cannot sign in. Recruitment and invitation APIs are disabled and their historical data remains stored.

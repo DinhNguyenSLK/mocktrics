@@ -26,10 +26,28 @@ services:
       APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD}
       APP_WEB_ORIGIN: ${APP_WEB_ORIGIN:-http://localhost:3000}
       APP_SESSION_HOURS: ${APP_SESSION_HOURS:-8}
+      APP_RECRUITMENT_PAGE_SIZE: ${APP_RECRUITMENT_PAGE_SIZE:-}
+      APP_GRADING_CONCURRENCY: ${APP_GRADING_CONCURRENCY:-}
       RAG_HOST: rag
       RAG_PORT: 5432
       RAG_PUBLIC_PASSWORD: ${RAG_PUBLIC_PASSWORD:?Set RAG_PUBLIC_PASSWORD}
+      # Opt in separately from host development credentials.
+      RAG_GRADING_PASSWORD: ${DOCKER_RAG_GRADING_PASSWORD:-}
+      RAG_EDITOR_PASSWORD: ${DOCKER_RAG_EDITOR_PASSWORD:-}
+      OPENAI_BASE_URL: ${DOCKER_OPENAI_BASE_URL:-}
+      OPENAI_API_KEY: ${DOCKER_OPENAI_API_KEY:-}
+      FLIGHT_MODEL: ${DOCKER_FLIGHT_MODEL:-}
+      MODEL_TIMEOUT_SECONDS: ${MODEL_TIMEOUT_SECONDS:-45}
+      MODEL_INPUT_COST_PER_MILLION_USD: ${MODEL_INPUT_COST_PER_MILLION_USD:-}
+      MODEL_OUTPUT_COST_PER_MILLION_USD: ${MODEL_OUTPUT_COST_PER_MILLION_USD:-}
     volumes:
+      - api_runtime:/var/lib/mocktrics
+      - type: bind
+        source: ${NER_CACHE:?Set NER_CACHE to the cached PII redactor directory}
+        target: /home/service/.cache/huggingface/hub/models--Horizon-Labs--pii-redactor-small
+        read_only: true
+        bind:
+          create_host_path: false
       - type: bind
         source: ${JINA_CACHE:?Set JINA_CACHE to the cached Jina model directory}
         target: /home/service/.cache/huggingface/hub/models--jinaai--jina-embeddings-v5-text-nano
@@ -44,7 +62,7 @@ services:
       rag:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8001/api/health',timeout=3)"]
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8001/api/ready',timeout=3)"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -57,3 +75,5 @@ services:
       api:
         condition: service_healthy
     restart: unless-stopped
+volumes:
+  api_runtime:

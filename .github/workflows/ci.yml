@@ -9,6 +9,18 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      accounts:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: app_owner
+          POSTGRES_DB: mocktrics_app
+          POSTGRES_PASSWORD: ci-only-${{ github.run_id }}
+        ports:
+          - 127.0.0.1:55434:5432
+        options: >-
+          --health-cmd "pg_isready -U app_owner -d mocktrics_app"
+          --health-interval 5s --health-timeout 5s --health-retries 10
 
     steps:
       - name: Checkout code
@@ -32,7 +44,16 @@ jobs:
       - name: Lint with Ruff
         run: uv run ruff check .
 
-      - name: Run tests with Pytest
+      - name: Run offline evaluations
+        run: |
+          uv run python -m evals.run
+          uv run python -m evals.grading
+
+      - name: Run tests including isolated account schemas
+        env:
+          MOCKTRICS_TEST_ACCOUNTS: "1"
+          APP_OWNER_PASSWORD: ci-only-${{ github.run_id }}
+          APP_PASSWORD: test-runtime-${{ github.run_id }}
         run: uv run pytest
   web:
     runs-on: ubuntu-latest

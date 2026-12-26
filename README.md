@@ -1,10 +1,10 @@
 # Mocktrics
 
-A self-hosted technical interview agent in development for SE373 (enterprise track, UC-01 through UC-08). The Vietnamese knowledge base covers Backend and Frontend at Intern and Junior levels. Runtime safeguards and a 9Router client accompany local PostgreSQL retrieval.
+A self-hosted Vietnamese interview practice app for Backend and Frontend at Intern and Junior levels.
 
-## Staff workspace
+## Interview practice
 
-Open [Mocktrics](http://localhost:3000) after following the [workspace setup](docs/workspace.md). Admins manage recruiter access. Both roles can browse the dashboard, filter questions, view follow-ups and run local semantic search. Both roles can also [analyze a JD and CV](docs/profiling.md) locally with masked text sent through 9Router. See the [roadmap](docs/roadmap.md) for upcoming workflows.
+Follow [workspace setup](docs/workspace.md), then [register](http://localhost:3000/register) to practice by role, level and duration or personalize a session with a JD and CV. See [practice and administration](docs/practice.md) for coding, feedback, history and versioned question and rubric editing.
 
 ## CLI quick start
 
