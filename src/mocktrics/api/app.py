@@ -1,18 +1,44 @@
 """Same-origin FastAPI service for the Mocktrics workspace."""
 
+from tempfile import TemporaryFile
+
 import psycopg
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from mocktrics.accounts.database import settings
+from mocktrics.config import Runtime
 
-from . import accounts, profiles, questions
+from . import (
+    accounts,
+    bank,
+    coding,
+    council,
+    grading,
+    interviews,
+    plans,
+    practice,
+    profiles,
+    questions,
+)
 
 app = FastAPI(title="Mocktrics", docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(accounts.router, prefix="/api")
-app.include_router(profiles.router, prefix="/api")
+app.include_router(plans.router, prefix="/api")
 app.include_router(questions.router, prefix="/api")
+app.include_router(bank.router, prefix="/api")
+for router in (
+    coding.router,
+    council.router,
+    grading.router,
+    interviews.router,
+    profiles.router,
+    practice.router,
+):
+    app.include_router(
+        router, prefix="/api", dependencies=[Depends(accounts.require_candidate)]
+    )
 
 
 @app.middleware("http")
@@ -59,3 +85,18 @@ def health():
     with settings().connect() as db:
         db.execute("SELECT 1 FROM staff LIMIT 1")
     return {"status": "ok"}
+
+
+@app.get("/api/ready")
+def ready():
+    with settings().connect() as db:
+        db.execute("SELECT id,role FROM staff LIMIT 0")
+    directory = Runtime().mocktrics_runtime_dir
+    try:
+        directory.mkdir(exist_ok=True, parents=True)
+        with TemporaryFile(dir=directory) as probe:
+            probe.write(b"ready")
+            probe.flush()
+    except OSError:
+        return JSONResponse({"status": "unavailable"}, status_code=503)
+    return {"status": "ready"}
