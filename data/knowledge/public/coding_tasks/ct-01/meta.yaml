@@ -1,8 +1,7 @@
 task_id: ct-01
 title: "Thêm phần tử vào danh sách"
-role: backend
-competency_id: backend.programming_fundamentals
-level: intern
+difficulty: easy
+est_minutes: 5
 language: python
 entrypoint: add_item
 limits: {time_s_per_test: 10, memory_mb: 256, network: false}

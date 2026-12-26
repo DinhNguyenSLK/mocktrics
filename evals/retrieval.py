@@ -6,29 +6,25 @@ from mocktrics.retrieval.encoder import Jina
 from mocktrics.retrieval.postgres import Database
 from mocktrics.retrieval.search import Search, ranked
 
-# Paraphrases with hand-selected targets. Search the whole role and level.
+# Paraphrases with hand-selected targets. Search the whole role.
 CASES = [
     (
         "backend",
-        "intern",
         "Lọc dữ liệu SQL trước và sau GROUP BY bằng WHERE hay HAVING",
         "BE-DB-INTERN-B01-01-VI",
     ),
     (
         "backend",
-        "junior",
         "Giảm dung lượng image Docker bằng cách build nhiều giai đoạn",
         "BE-OPS-JUNIOR-B01-01-VI",
     ),
     (
         "frontend",
-        "intern",
         "Rủi ro XSS khi hiển thị bình luận bằng innerHTML",
         "FE-SEC-INTERN-B01-01-VI",
     ),
     (
         "frontend",
-        "junior",
         "Tách trình soạn thảo khỏi bundle ban đầu và chỉ tải khi cần",
         "FE-PO-JUNIOR-B01-01-VI",
     ),
@@ -36,10 +32,10 @@ CASES = [
 
 
 def evaluate(db: Database, encoder: Jina) -> dict:
-    vectors = encoder.encode([case[2] for case in CASES], "query")
+    vectors = encoder.encode([case[1] for case in CASES], "query")
     ranks = {}
-    for (role, level, text, target), vector in zip(CASES, vectors, strict=True):
-        results = ranked(db, Search(query=text, role=role, level=level), vector)
+    for (role, text, target), vector in zip(CASES, vectors, strict=True):
+        results = ranked(db, Search(query=text, role=role), vector)
         ranks[target] = next(
             (i for i, hit in enumerate(results, 1) if hit.key == target), None
         )

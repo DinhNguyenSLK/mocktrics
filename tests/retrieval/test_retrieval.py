@@ -64,7 +64,7 @@ def test_rank_fusion_prefers_matching_document_and_preserves_ties():
 def test_invalid_filters(change):
     with pytest.raises(ValidationError):
         Search.model_validate(
-            {"query": "API", "role": "backend", "level": "intern"} | change
+            {"query": "API", "role": "backend"} | change
         )
 
 
@@ -83,7 +83,7 @@ def test_search_default_and_empty_result(monkeypatch, capsys):
 
     fake = Mock(return_value=[])
     monkeypatch.setattr("mocktrics.retrieval.cli.search", fake)
-    assert main(["search", "SQL", "--role", "backend", "--level", "intern"]) == 0
+    assert main(["search", "SQL", "--role", "backend"]) == 0
     assert fake.call_args.args[2].limit == 5
     assert capsys.readouterr().out.strip() == "[]"
 
@@ -98,8 +98,6 @@ def test_invalid_limit_fails_before_search(monkeypatch, capsys):
         "private_marker",
         "--role",
         "frontend",
-        "--level",
-        "junior",
         "--limit",
         "0",
     ]

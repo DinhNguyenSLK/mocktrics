@@ -28,12 +28,8 @@ def test_public_loader_works_without_private_files(public_root: Path) -> None:
     public = load_public(public_root)
 
     assert {q.language for q in public.questions.values()} == {"vi"}
-    assert {(q.role, q.level) for q in public.questions.values()} == {
-        ("backend", "intern"),
-        ("backend", "junior"),
-        ("frontend", "intern"),
-        ("frontend", "junior"),
-    }
+    assert {q.role for q in public.questions.values()} == {"backend", "frontend"}
+    assert {q.difficulty for q in public.questions.values()} == {"easy", "medium", "hard"}
     assert len(public.coding_tasks) == 5
 
 

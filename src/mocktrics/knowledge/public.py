@@ -52,8 +52,8 @@ def _load_questions(
     questions = {}
     for role, level, question in records(directory, Question):
         source = f"{role}/{level}.jsonl"
-        if (question.role, question.level) != (role, level):
-            raise ValueError(f"Invalid role or level in {source}")
+        if question.role != role:
+            raise ValueError(f"Invalid role in {source}")
         if (
             question.competency_id not in competencies
             or not question.competency_id.startswith(f"{role}.")
@@ -74,10 +74,14 @@ def _load_tasks(
         if "meta.yaml" not in files:
             raise ValueError("Missing coding task meta.yaml")
         task = read_yaml(files["meta.yaml"], Task)
-        if (
-            task.task_id != task_id
-            or task.competency_id not in competencies
-            or not task.competency_id.startswith(f"{task.role}.")
+        if task.task_id != task_id:
+            raise ValueError(f"Invalid task_id in {task_id}/meta.yaml")
+        if task.competency_id is not None and (
+            task.competency_id not in competencies
+            or (
+                task.role is not None
+                and not task.competency_id.startswith(f"{task.role}.")
+            )
         ):
             raise ValueError(f"Invalid task or competency in {task_id}/meta.yaml")
         starter = f"starter.{task.extension}"

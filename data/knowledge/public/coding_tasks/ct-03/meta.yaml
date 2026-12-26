@@ -1,8 +1,7 @@
 task_id: ct-03
 title: "Tìm người dùng theo tên"
-role: backend
-competency_id: backend.security_basics
-level: junior
+difficulty: easy
+est_minutes: 5
 language: python
 entrypoint: find_user_ids
 limits: {time_s_per_test: 10, memory_mb: 256, network: false}

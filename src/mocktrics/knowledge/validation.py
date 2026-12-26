@@ -44,7 +44,7 @@ def _load_keys(
     for role, level, key in records(directory, QuestionKey):
         source = f"{role}/{level}.jsonl"
         question = public.questions.get(key.question_id)
-        if not question or (question.role, question.level) != (role, level):
+        if not question or question.role != role:
             raise ValueError(f"Unknown or misplaced question_id in {source}")
         rubric = rubrics.get(key.rubric_id)
         if (

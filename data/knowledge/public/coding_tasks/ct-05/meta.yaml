@@ -1,8 +1,7 @@
 task_id: ct-05
 title: "Nối phần tử mà không sửa mảng gốc"
-role: frontend
-competency_id: frontend.programming_fundamentals
-level: intern
+difficulty: easy
+est_minutes: 5
 language: javascript
 entrypoint: appendItem
 limits: {time_s_per_test: 10, memory_mb: 256, network: false}

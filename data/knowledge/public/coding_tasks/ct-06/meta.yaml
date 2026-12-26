@@ -1,8 +1,7 @@
 task_id: ct-06
 title: "Tính tổng mảng"
-role: frontend
-competency_id: frontend.automated_testing
-level: intern
+difficulty: easy
+est_minutes: 5
 language: javascript
 entrypoint: total
 limits: {time_s_per_test: 10, memory_mb: 256, network: false}

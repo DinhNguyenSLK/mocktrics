@@ -7,7 +7,7 @@ from pathlib import Path
 
 from psycopg import Error as DatabaseError
 
-from mocktrics.knowledge.schemas import LEVELS, ROLES
+from mocktrics.knowledge.schemas import DIFFICULTIES, LEVELS, ROLES
 
 from .encoder import Jina
 from .ingest import ingest
@@ -27,14 +27,14 @@ def add_commands(commands) -> None:
     query.add_argument("query")
     query.add_argument("--kind", choices=("question", "competency"), default="question")
     query.add_argument("--role", choices=ROLES, required=True)
-    query.add_argument("--level", choices=LEVELS, required=True)
+    query.add_argument("--level", choices=LEVELS)
     query.add_argument("--competency")
     query.add_argument(
         "--type",
         dest="question_type",
         choices=("technical", "behavioral", "situational"),
     )
-    query.add_argument("--difficulty", type=int)
+    query.add_argument("--difficulty", choices=DIFFICULTIES)
     query.add_argument("--limit", type=int, default=argparse.SUPPRESS)
     query.set_defaults(handler=_search)
 
@@ -51,7 +51,9 @@ def _search(args: argparse.Namespace):
             if key in Search.model_fields
         }
     )
-    result = search(Database(), Jina(), request, kind=args.kind)
+    if (args.kind == "competency") != bool(args.level):
+        raise ValueError("Level is required only for competency search")
+    result = search(Database(), Jina(), request, kind=args.kind, level=args.level)
     return [
         {"id": hit.key, "competency": hit.competency, "text": hit.body}
         for hit in result

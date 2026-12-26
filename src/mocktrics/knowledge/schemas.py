@@ -11,6 +11,13 @@ from pydantic import (
     StringConstraints,
 )
 
+Difficulty = Literal["easy", "medium", "hard"]
+DIFFICULTIES = get_args(Difficulty)
+CODING_DIFFICULTY_MINUTES: dict[Difficulty, int] = {
+    "easy": 5,
+    "medium": 10,
+    "hard": 15,
+}
 Role = Literal["backend", "frontend"]
 Level = Literal["intern", "junior"]
 ROLES = get_args(Role)
@@ -58,14 +65,23 @@ class Question(Record):
     question_id: Text
     competency_id: Text
     role: Role
-    level: Level
     type: Literal["technical", "behavioral", "situational"]
     language: Literal["vi"]
-    difficulty: PositiveInt
+    difficulty: Difficulty
     est_minutes: PositiveInt
     text: Text
     follow_up_hints: Texts
     version: PositiveInt
+
+
+def upgrade_question(record: dict) -> dict:
+    """Read archived question metadata without changing immutable snapshots."""
+    item = record.copy()
+    item.pop("level", None)
+    difficulty = item.get("difficulty")
+    if type(difficulty) is int and 1 <= difficulty <= len(DIFFICULTIES):
+        item["difficulty"] = DIFFICULTIES[difficulty - 1]
+    return item
 
 
 class Limits(Record):
@@ -77,14 +93,20 @@ class Limits(Record):
 class Task(Record):
     task_id: Text
     title: Text
-    role: Role
-    competency_id: Text
-    level: Level
+    difficulty: Difficulty = "easy"
+    est_minutes: PositiveInt | None = None
+    role: Role | None = None
+    competency_id: Text | None = None
+    level: Level | None = None
     language: Literal["python", "javascript"]
     entrypoint: Text
     limits: Limits
     public_tests: Literal["public_tests.json"]
     discussion_prompts: Texts
+
+    @property
+    def duration_min(self) -> int:
+        return self.est_minutes or CODING_DIFFICULTY_MINUTES[self.difficulty]
 
     @property
     def extension(self) -> str:

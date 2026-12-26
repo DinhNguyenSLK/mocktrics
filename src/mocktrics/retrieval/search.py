@@ -9,7 +9,7 @@ from pydantic import PositiveInt
 from mocktrics.core.permissions import Role, Tool
 from mocktrics.core.tools import ToolRunner
 from mocktrics.core.trace import Run
-from mocktrics.knowledge.schemas import Level, Record, Text
+from mocktrics.knowledge.schemas import Difficulty, Level, Record, Text
 from mocktrics.knowledge.schemas import Role as Job
 
 from .chunks import Chunk
@@ -21,10 +21,9 @@ from .ranking import rerank
 class Search(Record):
     query: Text
     role: Job
-    level: Level
     competency: Text | None = None
     question_type: Literal["technical", "behavioral", "situational"] | None = None
-    difficulty: PositiveInt | None = None
+    difficulty: Difficulty | None = None
     limit: PositiveInt = 5
 
 
@@ -33,11 +32,13 @@ def ranked(
     request: Search,
     vector: list[float],
     *,
+    level: Level | None = None,
     kind: Literal["question", "competency"] = "question",
 ) -> list[Chunk]:
-    conditions = [sql.SQL("profile=%s AND kind=%s AND role=%s AND level=%s")]
-    values = [REVISION, kind, request.role, request.level]
+    conditions = [sql.SQL("profile=%s AND kind=%s AND role=%s")]
+    values = [REVISION, kind, request.role]
     for clause, value in [
+        ("level=%s", level if kind == "competency" else None),
         ("competency=%s", request.competency),
         ("payload->>'type'=%s", request.question_type),
         ("payload->>'difficulty'=%s", request.difficulty),
@@ -60,10 +61,11 @@ def search(
     encoder: Jina,
     request: Search,
     *,
+    level: Level | None = None,
     kind: Literal["question", "competency"] = "question",
 ) -> list[Chunk]:
     (vector,) = encoder.encode([request.query], "query")
-    return ranked(db, request, vector, kind=kind)
+    return ranked(db, request, vector, level=level, kind=kind)
 
 
 def _question(db: Database, question_id: str) -> dict:

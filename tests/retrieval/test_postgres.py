@@ -40,16 +40,16 @@ def test_exact_filters_and_audited_grading(tmp_path):
     db = Database()
     vector = [1.0] * DIMENSION
     request = Search(
-        query="SQL", role="backend", level="intern", competency="backend.database"
+        query="SQL", role="backend", competency="backend.database"
     )
     hits = ranked(db, request, vector)
     assert 0 < len(hits) <= 5
     assert all(
-        (h.role, h.level, h.competency) == ("backend", "intern", "backend.database")
+        (h.role, h.level, h.competency) == ("backend", None, "backend.database")
         for h in hits
     )
     assert not ranked(db, request.model_copy(update={"role": "frontend"}), vector)
-    assert len(ranked(db, request, vector, kind="competency")) == 1
+    assert len(ranked(db, request, vector, kind="competency", level="intern")) == 1
     item = hits[0]
     narrow = request.model_copy(
         update={
