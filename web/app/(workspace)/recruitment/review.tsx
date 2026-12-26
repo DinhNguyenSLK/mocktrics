@@ -115,7 +115,7 @@ export function Review({
                 <p className="muted">Rubric {s.rubrics.join(", ")}</p>
               )}
               {s.turns.map((id) => (
-                <p className="border-l-2 border-teal-500 pl-3 my-3" key={id}>
+                <p className="border-l-2 border-indigo-500 pl-3 my-3" key={id}>
                   Lượt {id} · {transcript.find((t) => t.turn === id)?.answer}
                 </p>
               ))}

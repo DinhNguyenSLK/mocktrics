@@ -90,7 +90,11 @@ export function AdminBank({
 export function useMutation() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  async function save(path: string, method: "PUT" | "DELETE", body?: unknown) {
+  async function save(
+    path: string,
+    method: "POST" | "PUT" | "DELETE",
+    body?: unknown,
+  ) {
     setBusy(true);
     setError("");
     try {

@@ -1,6 +1,13 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Activity, BarChart3, Flame, Radar, TrendingUp } from "lucide-react";
+import Link from "next/link";
+import {
+  Activity,
+  ArrowRight,
+  BarChart3,
+  Flame,
+  TrendingUp,
+} from "lucide-react";
 import type {
   ActivityDay,
   CompetencyPoint,
@@ -25,6 +32,42 @@ function smoothPath(points: { x: number; y: number }[]): string {
   }
   return d;
 }
+
+function skillTier(score: number, isWeak: boolean): {
+  barClass: "good" | "fair" | "mid" | "weak";
+  badgeClass: "good" | "fair" | "weak";
+  label: string;
+} {
+  if (isWeak || score < 3.0) {
+    return { barClass: "weak", badgeClass: "weak", label: "Cần cải thiện" };
+  }
+  if (score >= 4.0) {
+    return { barClass: "good", badgeClass: "good", label: "Tốt" };
+  }
+  if (score >= 3.5) {
+    return { barClass: "fair", badgeClass: "fair", label: "Khá" };
+  }
+  return { barClass: "mid", badgeClass: "fair", label: "Khá" };
+}
+
+const CORE_ROLE_ORDER: Record<"backend" | "frontend", string[]> = {
+  backend: [
+    "backend.programming_fundamentals",
+    "backend.api_design",
+    "backend.database",
+    "backend.system_design",
+    "backend.communication_collaboration",
+    "backend.security_basics",
+  ],
+  frontend: [
+    "frontend.programming_fundamentals",
+    "frontend.component_design",
+    "frontend.state_management",
+    "frontend.performance_optimization",
+    "frontend.communication_collaboration",
+    "frontend.ui_fundamentals",
+  ],
+};
 
 export function ScoreTrendChart({
   points,
@@ -67,20 +110,38 @@ export function ScoreTrendChart({
   }, [points, selectedComp]);
 
   const width = 620;
-  const height = 240;
-  const pad = { top: 20, right: 24, bottom: 36, left: 36 };
+  const height = 236;
+  const pad = { top: 34, right: 26, bottom: 32, left: 34 };
   const plotW = width - pad.left - pad.right;
   const plotH = height - pad.top - pad.bottom;
+
+  const isColdStart = series.length < 2;
 
   const coords = series.map((item, idx) => {
     const x =
       series.length === 1
-        ? pad.left + plotW / 2
+        ? pad.left + plotW * 0.16
         : pad.left + (idx / (series.length - 1)) * plotW;
     const y = pad.top + ((5 - Math.min(5, Math.max(0, item.score))) / 5) * plotH;
     return { ...item, x, y };
   });
 
+  // Illustrative projected dashed line for cold-start (< 2 graded sessions).
+  const ghostCoords = useMemo(() => {
+    const startScore = series.length === 1 ? series[0].score : 2.3;
+    const targets = [
+      startScore,
+      Math.min(4.8, startScore + 0.7),
+      Math.min(4.9, startScore + 1.3),
+      Math.min(5.0, startScore + 1.8),
+    ];
+    return targets.map((val, idx) => ({
+      x: pad.left + plotW * (0.16 + idx * 0.26),
+      y: pad.top + ((5 - val) / 5) * plotH,
+    }));
+  }, [series, pad.left, pad.top, plotW, plotH]);
+
+  const ghostPath = smoothPath(ghostCoords);
   const linePath = smoothPath(coords);
   const areaPath =
     coords.length >= 2
@@ -90,19 +151,27 @@ export function ScoreTrendChart({
   const activePoint =
     hovered !== null && coords[hovered]
       ? coords[hovered]
-      : coords[coords.length - 1] ?? null;
+      : (coords[coords.length - 1] ?? null);
+
+  const tooltipX = activePoint
+    ? Math.max(pad.left + 64, Math.min(width - pad.right - 64, activePoint.x))
+    : pad.left + 64;
+  const tooltipY = activePoint ? Math.max(18, activePoint.y - 24) : 24;
 
   return (
-    <section className="cand-card cand-chart-card">
-      <div className="cand-card-head">
-        <div>
-          <span className="cand-eyebrow">
-            <TrendingUp size={13} aria-hidden />
-            Tiến bộ theo thời gian
+    <section className="cand-bento-pane">
+      <div className="cand-section-head">
+        <div className="cand-section-title">
+          <span className="cand-section-icon" aria-hidden>
+            <TrendingUp size={16} />
           </span>
-          <h2>Xu hướng điểm qua các phiên</h2>
+          <div>
+            <h2>Tổng quan hiệu suất</h2>
+            <p className="muted text-xs">Xu hướng điểm qua các phiên</p>
+          </div>
         </div>
-        {activePoint && (
+
+        {activePoint && !isColdStart && (
           <div className="cand-live-pill">
             <span>{shortDate(activePoint.date)}</span>
             <strong>{activePoint.score.toFixed(1)} / 5</strong>
@@ -120,9 +189,9 @@ export function ScoreTrendChart({
         )}
       </div>
 
-      {trackedComps.length > 0 && (
+      {trackedComps.length > 0 && !isColdStart && (
         <div
-          className="cand-filter-pills"
+          className="cand-seg-group"
           role="tablist"
           aria-label="Lọc biểu đồ điểm theo năng lực"
         >
@@ -140,7 +209,7 @@ export function ScoreTrendChart({
           >
             Điểm trung bình
           </button>
-          {trackedComps.slice(0, 6).map((id) => (
+          {trackedComps.slice(0, 4).map((id) => (
             <button
               key={id}
               type="button"
@@ -160,214 +229,369 @@ export function ScoreTrendChart({
         </div>
       )}
 
-      {coords.length === 0 ? (
-        <div className="cand-chart-empty">
-          <p>
-            Hoàn tất và chấm điểm phiên phỏng vấn đầu tiên để mở khóa biểu đồ
-            xu hướng điểm động theo từng năng lực.
-          </p>
-        </div>
-      ) : (
-        <div className="cand-svg-wrap">
-          <svg
-            viewBox={`0 0 ${width} ${height}`}
-            className="cand-svg"
-            role="img"
-            aria-label="Biểu đồ đường thể hiện điểm số qua các phiên luyện tập"
-          >
-            <defs>
-              <linearGradient id="scoreAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#129d84" stopOpacity="0.32" />
-                <stop offset="100%" stopColor="#129d84" stopOpacity="0.01" />
-              </linearGradient>
-              <linearGradient id="scoreLineGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#087665" />
-                <stop offset="100%" stopColor="#22c19c" />
-              </linearGradient>
-            </defs>
+      <div className="cand-svg-wrap relative">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="cand-svg"
+          role="img"
+          aria-label="Biểu đồ đường thể hiện điểm số qua các phiên luyện tập"
+        >
+          <defs>
+            <linearGradient id="scoreAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#6c63f6" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#6c63f6" stopOpacity="0.01" />
+            </linearGradient>
+            <linearGradient id="scoreLineGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#5b5ce6" />
+              <stop offset="100%" stopColor="#818cf8" />
+            </linearGradient>
+            <filter id="pillShadow" x="-20%" y="-30%" width="140%" height="180%">
+              <feDropShadow
+                dx="0"
+                dy="4"
+                stdDeviation="5"
+                floodColor="#4f46e5"
+                floodOpacity="0.16"
+              />
+            </filter>
+          </defs>
 
-            {[1, 2, 3, 4, 5].map((tick) => {
-              const y = pad.top + ((5 - tick) / 5) * plotH;
-              return (
-                <g key={tick}>
-                  <line
-                    x1={pad.left}
-                    y1={y}
-                    x2={width - pad.right}
-                    y2={y}
-                    stroke={tick === 4 ? "#bce6d9" : "#e6eff2"}
-                    strokeDasharray={tick === 4 ? "4 4" : undefined}
-                    strokeWidth="1"
+          {[0, 1, 2, 3, 4, 5].map((tick) => {
+            const y = pad.top + ((5 - tick) / 5) * plotH;
+            return (
+              <g key={tick}>
+                <line
+                  x1={pad.left}
+                  y1={y}
+                  x2={width - pad.right}
+                  y2={y}
+                  stroke={tick === 4 ? "#dcd9fd" : "#f0f1fa"}
+                  strokeDasharray={tick === 4 ? "4 4" : undefined}
+                  strokeWidth="1"
+                />
+                <text
+                  x={pad.left - 10}
+                  y={y + 4}
+                  textAnchor="end"
+                  fontSize="11"
+                  fill="#949bb8"
+                >
+                  {tick}
+                </text>
+              </g>
+            );
+          })}
+
+          {isColdStart ? (
+            <>
+              <path
+                d={ghostPath}
+                fill="none"
+                stroke="#a5b4fc"
+                strokeOpacity="0.6"
+                strokeWidth="2.5"
+                strokeDasharray="6 6"
+                strokeLinecap="round"
+              />
+              {ghostCoords.slice(1).map((pt, idx) => (
+                <circle
+                  key={idx}
+                  cx={pt.x}
+                  cy={pt.y}
+                  r="4"
+                  fill="#fafaff"
+                  stroke="#c7cbf0"
+                  strokeWidth="2"
+                />
+              ))}
+              {coords[0] && (
+                <g>
+                  <circle
+                    cx={coords[0].x}
+                    cy={coords[0].y}
+                    r="11"
+                    fill="#6c63f6"
+                    fillOpacity="0.16"
+                  />
+                  <circle
+                    cx={coords[0].x}
+                    cy={coords[0].y}
+                    r="5.5"
+                    fill={coords[0].score >= 4 ? "#10b981" : "#6c63f6"}
+                    stroke="white"
+                    strokeWidth="2.2"
                   />
                   <text
-                    x={pad.left - 10}
-                    y={y + 4}
-                    textAnchor="end"
+                    x={coords[0].x}
+                    y={height - 8}
+                    textAnchor="middle"
                     fontSize="11"
-                    fill="#748a98"
+                    fontWeight="650"
+                    fill="#343b5c"
                   >
-                    {tick}
+                    {shortDate(coords[0].date)}
                   </text>
                 </g>
-              );
-            })}
+              )}
+              <text
+                x={ghostCoords[1].x}
+                y={height - 8}
+                textAnchor="middle"
+                fontSize="11"
+                fill="#949bb8"
+              >
+                Phiên 2
+              </text>
+              <text
+                x={ghostCoords[2].x}
+                y={height - 8}
+                textAnchor="middle"
+                fontSize="11"
+                fill="#949bb8"
+              >
+                Phiên 3
+              </text>
+            </>
+          ) : (
+            <>
+              {areaPath && (
+                <path
+                  d={areaPath}
+                  fill="url(#scoreAreaGrad)"
+                  className="cand-area-fade"
+                />
+              )}
 
-            {areaPath && (
-              <path
-                d={areaPath}
-                fill="url(#scoreAreaGrad)"
-                className="cand-area-fade"
-              />
-            )}
-
-            {coords.length >= 2 && (
               <path
                 key={selectedComp}
                 d={linePath}
                 fill="none"
                 stroke="url(#scoreLineGrad)"
-                strokeWidth="3.2"
+                strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 className="cand-line-draw"
               />
-            )}
 
-            {activePoint && (
-              <line
-                x1={activePoint.x}
-                y1={pad.top}
-                x2={activePoint.x}
-                y2={pad.top + plotH}
-                stroke="#0f8d77"
-                strokeOpacity="0.32"
-                strokeDasharray="3 3"
-              />
-            )}
-
-            {coords.map((pt, idx) => {
-              const isFocus =
-                hovered === idx || (hovered === null && idx === coords.length - 1);
-              return (
-                <g
-                  key={`${pt.date}-${idx}`}
-                  className="cand-node"
-                  onMouseEnter={() => setHovered(idx)}
-                  onMouseLeave={() => setHovered(null)}
-                >
-                  <circle
-                    cx={pt.x}
-                    cy={pt.y}
-                    r={isFocus ? 11 : 8}
-                    fill="#129d84"
-                    fillOpacity={isFocus ? 0.18 : 0}
+              {activePoint && (
+                <>
+                  <line
+                    x1={activePoint.x}
+                    y1={activePoint.y}
+                    x2={activePoint.x}
+                    y2={pad.top + plotH}
+                    stroke="#6c63f6"
+                    strokeOpacity="0.28"
+                    strokeDasharray="3 3"
                   />
-                  <circle
-                    cx={pt.x}
-                    cy={pt.y}
-                    r={isFocus ? 5.5 : 4.2}
-                    fill={pt.score >= 4 ? "#0b8772" : "#e59624"}
-                    stroke="white"
-                    strokeWidth="2.2"
-                  />
-                  <text
-                    x={pt.x}
-                    y={height - 10}
-                    textAnchor="middle"
-                    fontSize="11"
-                    fill={isFocus ? "#0e2b33" : "#708594"}
-                    fontWeight={isFocus ? 700 : 500}
+                  <g
+                    transform={`translate(${tooltipX.toFixed(1)}, ${tooltipY.toFixed(1)})`}
+                    filter="url(#pillShadow)"
                   >
-                    {shortDate(pt.date)}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
-      )}
+                    <rect
+                      x="-54"
+                      y="-14"
+                      width="108"
+                      height="26"
+                      rx="13"
+                      fill="#ffffff"
+                      stroke="#e5e7fa"
+                      strokeWidth="1"
+                    />
+                    <circle cx="-39" cy="-1" r="4" fill="#6366f1" />
+                    <text
+                      x="-29"
+                      y="3"
+                      fontSize="11.5"
+                      fontWeight="650"
+                      fill="#1e243d"
+                    >
+                      Điểm: {activePoint.score.toFixed(1)}
+                    </text>
+                  </g>
+                </>
+              )}
+
+              {coords.map((pt, idx) => {
+                const isFocus =
+                  hovered === idx ||
+                  (hovered === null && idx === coords.length - 1);
+                return (
+                  <g
+                    key={`${pt.date}-${idx}`}
+                    className="cand-node"
+                    onMouseEnter={() => setHovered(idx)}
+                    onMouseLeave={() => setHovered(null)}
+                  >
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isFocus ? 10 : 7}
+                      fill="#6366f1"
+                      fillOpacity={isFocus ? 0.16 : 0}
+                    />
+                    <circle
+                      cx={pt.x}
+                      cy={pt.y}
+                      r={isFocus ? 5.2 : 4.2}
+                      fill="#6366f1"
+                      stroke="white"
+                      strokeWidth="2.2"
+                    />
+                    <text
+                      x={pt.x}
+                      y={height - 8}
+                      textAnchor="middle"
+                      fontSize="11"
+                      fill={isFocus ? "#1e243d" : "#7c84a3"}
+                      fontWeight={isFocus ? 700 : 500}
+                    >
+                      {shortDate(pt.date)}
+                    </text>
+                  </g>
+                );
+              })}
+            </>
+          )}
+        </svg>
+
+        {isColdStart && (
+          <div className="cand-cold-overlay">
+            <div className="cand-cold-pill">
+              <span>
+                {series.length === 1
+                  ? "Hoàn thành thêm 1 phiên nữa để mở khóa biểu đồ xu hướng"
+                  : "Hoàn thành 2 phiên được chấm để theo dõi xu hướng tiến bộ"}
+              </span>
+              <Link href="/practice" className="cand-cold-link">
+                Luyện ngay <ArrowRight size={13} />
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   );
 }
 
 export function CompetencyRadarChart({
   items,
+  targetRole,
+  competencies,
 }: {
   items: CompetencyPoint[];
+  targetRole: "backend" | "frontend";
+  competencies: Record<string, string>;
 }) {
+  const [view, setView] = useState<"bars" | "radar">("bars");
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const topItems = items.slice(0, 6);
-  const focused = activeIdx !== null ? topItems[activeIdx] : topItems[0] ?? null;
+  const focused =
+    activeIdx !== null ? topItems[activeIdx] : (topItems[0] ?? null);
 
-  if (topItems.length === 0) {
-    return (
-      <section className="cand-card">
-        <div className="cand-card-head">
-          <div>
-            <span className="cand-eyebrow">
-              <Radar size={13} aria-hidden />
-              Hồ sơ năng lực
-            </span>
-            <h2>Bản đồ điểm theo năng lực</h2>
-          </div>
-        </div>
-        <div className="cand-chart-empty">
-          <p>
-            Chưa có dữ liệu điểm năng lực trong bộ nhớ. Sau phiên chấm đầu tiên,
-            biểu đồ radar sẽ hiển thị điểm mạnh và năng lực cần ưu tiên.
-          </p>
-        </div>
-      </section>
-    );
-  }
-
-  // Use clean ranked animated bars when fewer than 3 competencies exist.
+  // Cold-start (< 3 graded competencies): render a complete 5-competency role roadmap.
   if (topItems.length < 3) {
+    const byId = new Map(items.map((item) => [item.competency_id, item]));
+    const preferred = CORE_ROLE_ORDER[targetRole];
+    const allRoleIds = Object.keys(competencies).filter((id) =>
+      id.startsWith(targetRole + "."),
+    );
+    const orderedIds = Array.from(
+      new Set([
+        ...items.map((i) => i.competency_id),
+        ...preferred.filter((id) => competencies[id]),
+        ...allRoleIds,
+      ]),
+    ).slice(0, 5);
+
+    const roadmap = orderedIds.map((id) => {
+      const evaluated = byId.get(id);
+      return {
+        id,
+        name:
+          evaluated?.name ??
+          competencies[id] ??
+          id.split(".").pop()?.replaceAll("_", " ") ??
+          id,
+        evaluated,
+      };
+    });
+
     return (
-      <section className="cand-card">
-        <div className="cand-card-head">
-          <div>
-            <span className="cand-eyebrow">
-              <Radar size={13} aria-hidden />
-              Hồ sơ năng lực
+      <section className="cand-bento-pane">
+        <div className="cand-section-head">
+          <div className="cand-section-title">
+            <span className="cand-section-icon" aria-hidden>
+              <BarChart3 size={16} />
             </span>
-            <h2>Điểm năng lực hiện tại</h2>
-          </div>
-        </div>
-        <div className="cand-skill-bars">
-          {topItems.map((item) => (
-            <div key={item.competency_id} className="cand-skill-row">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-sm">{item.name}</span>
-                <span className="flex items-center gap-2">
-                  {item.is_weak && (
-                    <span className="setup-gap-tag">Ưu tiên ôn</span>
-                  )}
-                  <strong className="tabular-nums text-teal-800">
-                    {item.latest_score.toFixed(1)}/5
-                  </strong>
-                </span>
-              </div>
-              <div className="cand-bar-track">
-                <div
-                  className={
-                    item.is_weak ? "cand-bar-fill weak" : "cand-bar-fill strong"
-                  }
-                  style={{ width: `${Math.round((item.latest_score / 5) * 100)}%` }}
-                />
-              </div>
+            <div>
+              <h2>Tiến độ học tập theo kỹ năng</h2>
+              <p className="muted text-xs">
+                Lộ trình năng lực{" "}
+                {targetRole === "backend" ? "Backend" : "Frontend"}
+              </p>
             </div>
-          ))}
+          </div>
+          <span className="cand-live-pill">
+            <strong>{items.length}</strong>/<span>{roadmap.length} đã đánh giá</span>
+          </span>
+        </div>
+
+        <div className="cand-skill-list">
+          {roadmap.map(({ id, name, evaluated }) => {
+            const tier = evaluated
+              ? skillTier(evaluated.latest_score, evaluated.is_weak)
+              : null;
+            return (
+              <div key={id} className="cand-skill-row">
+                <span className="cand-skill-name" title={name}>
+                  {name}
+                </span>
+                <div className="cand-skill-track">
+                  <div
+                    className={`cand-skill-fill ${tier ? tier.barClass : "untested"}`}
+                    style={{
+                      width: evaluated
+                        ? `${Math.max(12, Math.round((evaluated.latest_score / 5) * 100))}%`
+                        : "100%",
+                    }}
+                  />
+                </div>
+                <div className="cand-skill-meta">
+                  {evaluated && tier ? (
+                    <>
+                      <span className="cand-skill-score">
+                        {evaluated.latest_score.toFixed(1)}/5
+                      </span>
+                      <span className={`cand-skill-badge ${tier.badgeClass}`}>
+                        {tier.label}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="cand-untested-label">Chưa đánh giá</span>
+                      <Link
+                        href={`/practice?competency=${encodeURIComponent(id)}`}
+                        className="cand-mini-practice"
+                      >
+                        Luyện
+                      </Link>
+                    </>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
     );
   }
 
   const viewW = 400;
-  const viewH = 276;
+  const viewH = 248;
   const cx = viewW / 2;
   const cy = viewH / 2;
-  const radius = 78;
+  const radius = 74;
   const count = topItems.length;
 
   const pointAt = (index: number, scale: number) => {
@@ -386,134 +610,187 @@ export function CompetencyRadarChart({
     .join(" ");
 
   return (
-    <section className="cand-card">
-      <div className="cand-card-head">
-        <div>
-          <span className="cand-eyebrow">
-            <Radar size={13} aria-hidden />
-            Hồ sơ năng lực
+    <section className="cand-bento-pane">
+      <div className="cand-section-head">
+        <div className="cand-section-title">
+          <span className="cand-section-icon" aria-hidden>
+            <BarChart3 size={16} />
           </span>
-          <h2>Radar năng lực</h2>
-        </div>
-        {focused && (
-          <span className="cand-live-pill">
-            <strong>{focused.latest_score.toFixed(1)} / 5</strong>
-          </span>
-        )}
-      </div>
-
-      <div className="cand-radar-layout">
-        <svg
-          viewBox={`0 0 ${viewW} ${viewH}`}
-          className="cand-radar-svg"
-          role="img"
-          aria-label="Biểu đồ radar so sánh điểm các năng lực"
-        >
-          <defs>
-            <linearGradient id="radarFill" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#14a88e" stopOpacity="0.38" />
-              <stop offset="100%" stopColor="#087665" stopOpacity="0.16" />
-            </linearGradient>
-          </defs>
-
-          {[0.2, 0.4, 0.6, 0.8, 1].map((ring) => (
-            <polygon
-              key={ring}
-              points={topItems
-                .map((_, idx) => {
-                  const p = pointAt(idx, ring);
-                  return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-                })
-                .join(" ")}
-              fill="none"
-              stroke={ring === 0.8 ? "#bce5d8" : "#e4eef1"}
-              strokeDasharray={ring === 0.8 ? "3 3" : undefined}
-              strokeWidth="1"
-            />
-          ))}
-
-          {topItems.map((_, idx) => {
-            const outer = pointAt(idx, 1);
-            return (
-              <line
-                key={idx}
-                x1={cx}
-                y1={cy}
-                x2={outer.x}
-                y2={outer.y}
-                stroke="#e7f0f2"
-                strokeWidth="1"
-              />
-            );
-          })}
-
-          <polygon
-            points={dataPolygon}
-            fill="url(#radarFill)"
-            stroke="#0a8672"
-            strokeWidth="2.4"
-            className="cand-radar-poly"
-          />
-
-          {topItems.map((item, idx) => {
-            const p = pointAt(idx, Math.max(0.08, item.latest_score / 5));
-            const labelPos = pointAt(idx, 1.24);
-            const active = activeIdx === idx;
-            const anchor =
-              labelPos.x < cx - 24
-                ? "end"
-                : labelPos.x > cx + 24
-                  ? "start"
-                  : "middle";
-            return (
-              <g
-                key={item.competency_id}
-                className="cand-node"
-                onMouseEnter={() => setActiveIdx(idx)}
-                onMouseLeave={() => setActiveIdx(null)}
-              >
-                <circle
-                  cx={p.x}
-                  cy={p.y}
-                  r={active ? 6.5 : 4.5}
-                  fill={item.is_weak ? "#e59624" : "#087665"}
-                  stroke="white"
-                  strokeWidth="2"
-                />
-                <text
-                  x={labelPos.x}
-                  y={labelPos.y + 3}
-                  textAnchor={anchor}
-                  fontSize="10.5"
-                  fontWeight={active ? 700 : 600}
-                  fill={item.is_weak ? "#9a5b0c" : "#35505e"}
-                >
-                  {item.name.length > 15 ? item.name.slice(0, 14) + "…" : item.name}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-
-        {focused && (
-          <div className="cand-radar-detail">
-            <div className="flex items-center justify-between gap-2">
-              <strong className="text-sm">{focused.name}</strong>
-              {focused.is_weak ? (
-                <span className="setup-gap-tag">Năng lực yếu</span>
-              ) : (
-                <span className="pill">Vững</span>
-              )}
-            </div>
-            <p className="muted text-xs mt-1">
-              Điểm gần nhất: <strong>{focused.latest_score.toFixed(1)}/5</strong>
-              {focused.previous_score !== null &&
-                ` · Trước đó: ${focused.previous_score.toFixed(1)}/5`}
-              {` · ${focused.sessions_count} phiên`}
+          <div>
+            <h2>Tiến độ học tập theo kỹ năng</h2>
+            <p className="muted text-xs">
+              Đánh giá năng lực{" "}
+              {targetRole === "backend" ? "Backend" : "Frontend"}
             </p>
           </div>
-        )}
+        </div>
+
+        <div className="cand-seg-group" role="group" aria-label="Chế độ xem kỹ năng">
+          <button
+            type="button"
+            className={view === "bars" ? "cand-pill-btn active" : "cand-pill-btn"}
+            onClick={() => setView("bars")}
+          >
+            Thanh tiến độ
+          </button>
+          <button
+            type="button"
+            className={view === "radar" ? "cand-pill-btn active" : "cand-pill-btn"}
+            onClick={() => setView("radar")}
+          >
+            Radar năng lực
+          </button>
+        </div>
       </div>
+
+      {view === "bars" ? (
+        <div className="cand-skill-list">
+          {topItems.map((item) => {
+            const tier = skillTier(item.latest_score, item.is_weak);
+            const pct = Math.max(
+              10,
+              Math.min(100, Math.round((item.latest_score / 5) * 100)),
+            );
+            return (
+              <div key={item.competency_id} className="cand-skill-row">
+                <span className="cand-skill-name" title={item.name}>
+                  {item.name}
+                </span>
+                <div className="cand-skill-track">
+                  <div
+                    className={`cand-skill-fill ${tier.barClass}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <div className="cand-skill-meta">
+                  <span className="cand-skill-score">
+                    {item.latest_score.toFixed(1)}/5
+                  </span>
+                  <span className={`cand-skill-badge ${tier.badgeClass}`}>
+                    {tier.label}
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="cand-radar-layout">
+          <svg
+            viewBox={`0 0 ${viewW} ${viewH}`}
+            className="cand-radar-svg"
+            role="img"
+            aria-label="Biểu đồ radar so sánh điểm các năng lực"
+          >
+            <defs>
+              <linearGradient id="radarFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#818cf8" stopOpacity="0.34" />
+                <stop offset="100%" stopColor="#5b5ce6" stopOpacity="0.14" />
+              </linearGradient>
+            </defs>
+
+            {[0.2, 0.4, 0.6, 0.8, 1].map((ring) => (
+              <polygon
+                key={ring}
+                points={topItems
+                  .map((_, idx) => {
+                    const p = pointAt(idx, ring);
+                    return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+                  })
+                  .join(" ")}
+                fill="none"
+                stroke={ring === 0.8 ? "#c7c5fa" : "#eceef9"}
+                strokeDasharray={ring === 0.8 ? "3 3" : undefined}
+                strokeWidth="1"
+              />
+            ))}
+
+            {topItems.map((_, idx) => {
+              const outer = pointAt(idx, 1);
+              return (
+                <line
+                  key={idx}
+                  x1={cx}
+                  y1={cy}
+                  x2={outer.x}
+                  y2={outer.y}
+                  stroke="#eceef9"
+                  strokeWidth="1"
+                />
+              );
+            })}
+
+            <polygon
+              points={dataPolygon}
+              fill="url(#radarFill)"
+              stroke="#5b5ce6"
+              strokeWidth="2.3"
+              className="cand-radar-poly"
+            />
+
+            {topItems.map((item, idx) => {
+              const p = pointAt(idx, Math.max(0.08, item.latest_score / 5));
+              const labelPos = pointAt(idx, 1.24);
+              const active = activeIdx === idx;
+              const anchor =
+                labelPos.x < cx - 24
+                  ? "end"
+                  : labelPos.x > cx + 24
+                    ? "start"
+                    : "middle";
+              return (
+                <g
+                  key={item.competency_id}
+                  className="cand-node"
+                  onMouseEnter={() => setActiveIdx(idx)}
+                  onMouseLeave={() => setActiveIdx(null)}
+                >
+                  <circle
+                    cx={p.x}
+                    cy={p.y}
+                    r={active ? 6.5 : 4.5}
+                    fill={item.is_weak ? "#f59e0b" : "#5b5ce6"}
+                    stroke="white"
+                    strokeWidth="2"
+                  />
+                  <text
+                    x={labelPos.x}
+                    y={labelPos.y + 3}
+                    textAnchor={anchor}
+                    fontSize="10.5"
+                    fontWeight={active ? 700 : 600}
+                    fill={item.is_weak ? "#b4620a" : "#323959"}
+                  >
+                    {item.name.length > 15
+                      ? item.name.slice(0, 14) + "…"
+                      : item.name}
+                  </text>
+                </g>
+              );
+            })}
+          </svg>
+
+          {focused && (
+            <div className="cand-radar-detail">
+              <div className="flex items-center justify-between gap-2">
+                <strong className="text-sm">{focused.name}</strong>
+                {focused.is_weak ? (
+                  <span className="setup-gap-tag">Cần cải thiện</span>
+                ) : (
+                  <span className="pill">Vững</span>
+                )}
+              </div>
+              <p className="muted text-xs mt-1">
+                Điểm gần nhất:{" "}
+                <strong>{focused.latest_score.toFixed(1)}/5</strong>
+                {focused.previous_score !== null &&
+                  ` · Trước đó: ${focused.previous_score.toFixed(1)}/5`}
+                {` · ${focused.sessions_count} phiên`}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }
@@ -583,7 +860,7 @@ export function FrequencyPanel({
       <div className="cand-heat-section">
         <div className="flex items-center justify-between gap-2 mb-2.5">
           <span className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
-            <Activity size={13} className="text-teal-700" aria-hidden />
+            <Activity size={13} className="text-indigo-600" aria-hidden />
             Hoạt động 35 ngày gần nhất
           </span>
           <span className="text-xs text-slate-500 tabular-nums">

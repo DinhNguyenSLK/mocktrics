@@ -119,7 +119,8 @@ test("admins can search the catalog and inspect the question editor", async ({
   ]);
   await page.keyboard.press("Escape");
   await page.getByLabel("Mở menu").click();
-  await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await page.getByRole("button", { name: "Tài khoản và cài đặt" }).click();
+  await page.getByRole("menuitem", { name: "Đăng xuất" }).click();
   await expect(page).toHaveURL(/sign-in$/);
 });
 
@@ -147,10 +148,36 @@ test("admin manages learners without access to practice", async ({ page }) => {
     account.version++;
     return route.fulfill({ status: 204 });
   });
+  await page.route("**/api/admin/operations", (route) =>
+    route.fulfill({
+      json: {
+        total_sessions: 0,
+        completed_sessions: 0,
+        active_sessions: 0,
+        graded_sessions: 0,
+        average_score: null,
+        score_distribution: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 },
+        llm_calls: 0,
+        llm_error_calls: 0,
+        prompt_tokens: 0,
+        completion_tokens: 0,
+        total_cost_usd: 0,
+        avg_llm_latency_ms: 0,
+        sandbox_runs: 0,
+        sandbox_errors: 0,
+        avg_sandbox_latency_ms: 0,
+        p95_sandbox_latency_ms: 0,
+        open_reports: 0,
+        daily_usage: [],
+        recent_sessions: [],
+        reports: [],
+      },
+    }),
+  );
   await page.goto("/history");
-  await expect(page).toHaveURL(/dashboard$/);
-  await expect(page.locator("nav")).not.toContainText("Luyện phỏng vấn");
-  await page.getByRole("link", { name: "Người luyện tập" }).click();
+  await expect(page).toHaveURL(/admin\/operations$/);
+  await expect(page.locator("nav")).not.toContainText("Phỏng vấn thử AI");
+  await page.getByRole("tab", { name: "Tài khoản ứng viên" }).click();
   const search = page.getByLabel("Tìm người luyện tập");
   await search.fill("missing");
   await expect(page.getByText("Không tìm thấy tài khoản")).toBeVisible();

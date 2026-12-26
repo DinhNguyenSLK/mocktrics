@@ -1,20 +1,38 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowDown,
   ArrowRight,
-  Brain,
   CalendarDays,
   Check,
+  CheckCircle2,
+  ChevronDown,
   Edit3,
+  FileText,
   Flame,
+  Lightbulb,
   Play,
+  Rocket,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
+  Star,
   Target,
   Trash2,
   TrendingUp,
+  Trophy,
+  Zap,
+  type LucideIcon,
 } from "lucide-react";
 import { api, label, message } from "@/lib/api";
 import { useWorkspace } from "@/lib/workspace";
@@ -29,6 +47,83 @@ import {
   FrequencyPanel,
   ScoreTrendChart,
 } from "./charts";
+
+function ScrollReveal({
+  children,
+  id,
+}: {
+  children: ReactNode;
+  id?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.06, rootMargin: "0px 0px -24px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      id={id}
+      ref={ref}
+      className={visible ? "cand-reveal is-visible" : "cand-reveal"}
+    >
+      {children}
+    </div>
+  );
+}
+
+function MiniWave({
+  stroke,
+  fill,
+  id,
+}: {
+  stroke: string;
+  fill: string;
+  id: string;
+}) {
+  return (
+    <svg
+      className="cand-kpi-wave"
+      viewBox="0 0 110 58"
+      fill="none"
+      aria-hidden
+    >
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={fill} stopOpacity="0.28" />
+          <stop offset="100%" stopColor={fill} stopOpacity="0.02" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M4 44 C 24 42, 32 22, 52 28 C 72 34, 82 12, 108 10 L 108 58 L 4 58 Z"
+        fill={`url(#${id})`}
+      />
+      <path
+        d="M4 44 C 24 42, 32 22, 52 28 C 72 34, 82 12, 108 10"
+        stroke={stroke}
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+    </svg>
+  );
+}
 
 function MemoryEditorModal({
   memory,
@@ -91,7 +186,7 @@ function MemoryEditorModal({
   }
 
   return (
-    <Modal title="Chỉnh sửa bộ nhớ luyện tập" close={close}>
+    <Modal title="Chỉnh sửa mục tiêu & hồ sơ luyện tập" close={close}>
       <form className="stack" onSubmit={submit}>
         <label>
           Vị trí mục tiêu
@@ -148,7 +243,7 @@ function MemoryEditorModal({
 
         <p className="muted text-xs">
           Hệ thống tự động loại bỏ thông tin cá nhân (PII) và thuộc tính nhạy
-          cảm trước khi lưu bộ nhớ.
+          cảm trước khi lưu.
         </p>
 
         {error && <p role="alert">{error}</p>}
@@ -158,13 +253,22 @@ function MemoryEditorModal({
             Hủy
           </button>
           <button type="submit" className="primary" disabled={busy}>
-            {busy ? "Đang lưu…" : "Lưu bộ nhớ"}
+            {busy ? "Đang lưu…" : "Lưu thay đổi"}
           </button>
         </div>
       </form>
     </Modal>
   );
 }
+
+type SuggestionCard = {
+  id: string;
+  tone: "lavender" | "mint" | "amber";
+  icon: LucideIcon;
+  title: string;
+  subtitle: string;
+  href: string;
+};
 
 export function CandidateDashboard() {
   const {
@@ -204,8 +308,61 @@ export function CandidateDashboard() {
     }
   }
 
-  const nameOf = (id: string) =>
-    competencies[id] ?? id.split(".").pop()?.replaceAll("_", " ") ?? id;
+  const nameOf = useCallback(
+    (id: string) =>
+      competencies[id] ?? id.split(".").pop()?.replaceAll("_", " ") ?? id,
+    [competencies],
+  );
+
+  const suggestions = useMemo<SuggestionCard[]>(() => {
+    const memory = data?.memory ?? null;
+    const role = memory?.target_role ?? "backend";
+    const weakList = memory?.weak_competencies ?? [];
+    const cards: SuggestionCard[] = [];
+    const tones: Array<"lavender" | "mint" | "amber"> = [
+      "lavender",
+      "mint",
+      "amber",
+    ];
+    const icons: LucideIcon[] = [Rocket, TrendingUp, Star];
+
+    for (const compId of weakList.slice(0, 2)) {
+      const idx = cards.length;
+      const compName = nameOf(compId);
+      cards.push({
+        id: `weak-${compId}`,
+        tone: tones[idx],
+        icon: icons[idx],
+        title: `Tập trung cải thiện kỹ năng ${compName}`,
+        subtitle: "Phiên luyện ưu tiên câu hỏi trọng tâm",
+        href: `/practice?competency=${encodeURIComponent(compId)}`,
+      });
+    }
+
+    if (cards.length < 2) {
+      cards.push({
+        id: "quick-drill",
+        tone: tones[cards.length],
+        icon: Zap,
+        title: "Luyện nhanh câu hỏi kỹ thuật & Coding IDE",
+        subtitle: "Ôn chủ đề ngắn 5–10 phút mỗi ngày",
+        href: "/quick-practice",
+      });
+    }
+
+    if (cards.length < 3) {
+      cards.push({
+        id: "role-mock",
+        tone: "amber",
+        icon: Star,
+        title: `Thử phỏng vấn với vị trí ${label(role)} Developer`,
+        subtitle: "Đánh giá toàn diện và chấm điểm rubric",
+        href: "/practice",
+      });
+    }
+
+    return cards.slice(0, 3);
+  }, [data, nameOf]);
 
   if (error && !data) {
     return (
@@ -221,56 +378,101 @@ export function CandidateDashboard() {
   if (!data) return <p role="status">Đang tải bảng theo dõi luyện tập…</p>;
 
   const memory = data.memory;
+  const targetRole = memory?.target_role ?? "backend";
   const weakList = memory?.weak_competencies ?? [];
   const planList = memory?.improvement_plan ?? [];
+  const primaryWeakId = weakList[0] ?? null;
+  const primaryWeakName = primaryWeakId ? nameOf(primaryWeakId) : null;
+  const longestStreak = Math.max(data.streak_days, data.longest_streak ?? 0);
+  const readiness =
+    data.readiness_score ??
+    (data.average_score !== null
+      ? Math.min(100, Math.round((data.average_score / 5) * 100))
+      : null);
 
   return (
     <div className="cand-dash">
-      <section className="cand-hero">
-        <div className="cand-hero-main">
-          <div className="flex items-center gap-2 flex-wrap mb-2">
-            <span className="cand-hero-badge">
-              <Sparkles size={13} aria-hidden />
-              Dashboard tiến bộ cá nhân
-            </span>
-            {memory && (
-              <span className="cand-hero-pill">
-                <Target size={13} aria-hidden />
-                Mục tiêu: {label(memory.target_role)}
+      {/* 1. Hero Banner with greeting and sitting developer illustration */}
+      <section className="cand-hero" aria-label="Tổng quan tiến bộ cá nhân">
+        <div className="cand-hero-copy">
+          <h1>
+            Chào mừng trở lại,{" "}
+            <span className="whitespace-nowrap">
+              {user.name}!
+              <span className="cand-wave" aria-hidden>
+                👋
               </span>
-            )}
-          </div>
-          <h1>Chào {user.name.split(/\s+/).pop()}, cùng theo dõi bước tiến của bạn</h1>
-          <p>
-            {weakList.length > 0
-              ? `Bộ nhớ dài hạn đang ưu tiên ${weakList.length} năng lực cần cải thiện — phiên luyện tiếp theo sẽ tự động dành ít nhất 60% câu hỏi cho các phần này.`
-              : "Hoàn thành và chấm điểm các buổi luyện để hệ thống ghi nhận năng lực yếu, theo dõi tiến bộ và xây lộ trình tối ưu riêng cho bạn."}
+            </span>
+          </h1>
+          <p className="cand-hero-sub">
+            {primaryWeakName
+              ? `AI gợi ý tập trung ôn ${primaryWeakName} — cùng luyện tập thông minh, chinh phục buổi phỏng vấn mơ ước của bạn!`
+              : "Cùng luyện tập thông minh, chinh phục buổi phỏng vấn mơ ước của bạn!"}
           </p>
+          <div className="cand-hero-actions">
+            <Link
+              href={weakList.length > 0 ? "/practice?focus=weak" : "/practice"}
+              className="primary cand-hero-cta"
+            >
+              <Play size={15} fill="currentColor" aria-hidden />
+              <span>Bắt đầu luyện tập ngay</span>
+              <ArrowRight size={15} aria-hidden />
+            </Link>
+            <button
+              type="button"
+              className="cand-role-pill"
+              onClick={() => setEditing(true)}
+              title="Bấm để đổi vị trí mục tiêu hoặc năng lực ưu tiên"
+            >
+              <Target size={14} aria-hidden />
+              <span>Mục tiêu: {label(targetRole)}</span>
+              <ChevronDown size={14} aria-hidden />
+            </button>
+          </div>
         </div>
 
-        <div className="cand-hero-actions">
-          <Link
-            href={weakList.length > 0 ? "/practice?focus=weak" : "/practice"}
-            className="cand-hero-cta"
-          >
-            <Play size={16} />
-            {weakList.length > 0 ? "Luyện ngay điểm yếu" : "Bắt đầu luyện tập"}
-          </Link>
-          <Link href="/history" className="cand-hero-ghost">
-            Lịch sử phiên
-            <ArrowRight size={15} />
-          </Link>
+        <div className="cand-hero-art">
+          <img
+            src="/images/hero-candidate.jpg"
+            alt="Ứng viên đang ngồi trước máy tính xách tay chuẩn bị luyện phỏng vấn"
+            className="cand-hero-img"
+            width={1344}
+            height={756}
+          />
         </div>
       </section>
 
       {error && <p role="alert">{error}</p>}
 
+      {/* 2. 4 KPI Stat Cards */}
       <section className="cand-kpi-grid" aria-label="Chỉ số luyện tập tổng quan">
         <article className="cand-kpi-card">
-          <span className="cand-kpi-icon teal" aria-hidden>
-            <TrendingUp size={20} />
+          <span className="cand-kpi-icon indigo" aria-hidden>
+            <Play size={18} fill="currentColor" />
           </span>
-          <div>
+          <div className="cand-kpi-body">
+            <span className="cand-kpi-label">Phiên luyện tập</span>
+            <strong>{data.total_sessions}</strong>
+            <span
+              className={
+                data.sessions_this_week > 0
+                  ? "cand-kpi-sub positive"
+                  : "cand-kpi-sub"
+              }
+            >
+              {data.sessions_this_week > 0
+                ? `↑ +${data.sessions_this_week} tuần này`
+                : "Chưa có phiên tuần này"}
+            </span>
+          </div>
+          <MiniWave id="waveIndigo" stroke="#6366f1" fill="#818cf8" />
+        </article>
+
+        <article className="cand-kpi-card">
+          <span className="cand-kpi-icon emerald" aria-hidden>
+            <CheckCircle2 size={20} />
+          </span>
+          <div className="cand-kpi-body">
             <span className="cand-kpi-label">Điểm trung bình</span>
             <div className="flex items-baseline gap-2 flex-wrap">
               <strong>
@@ -278,7 +480,7 @@ export function CandidateDashboard() {
                   ? `${data.average_score.toFixed(1)} / 5`
                   : "—"}
               </strong>
-              {data.score_delta !== null && (
+              {data.graded_sessions >= 2 && data.score_delta !== null && (
                 <span
                   className={
                     data.score_delta >= 0 ? "cand-delta up" : "cand-delta down"
@@ -289,240 +491,376 @@ export function CandidateDashboard() {
                 </span>
               )}
             </div>
-            <small className="muted">Dữ liệu từ bộ nhớ dài hạn</small>
+            <span className="cand-kpi-sub">
+              {data.graded_sessions > 0
+                ? `Từ ${data.graded_sessions} phiên đã chấm`
+                : "Chưa có phiên chấm điểm"}
+            </span>
           </div>
-        </article>
-
-        <article className="cand-kpi-card">
-          <span className="cand-kpi-icon blue" aria-hidden>
-            <CalendarDays size={20} />
-          </span>
-          <div>
-            <span className="cand-kpi-label">Tổng phiên luyện</span>
-            <strong>{data.total_sessions} phiên</strong>
-            <small className="muted">{data.graded_sessions} phiên đã chấm điểm</small>
-          </div>
+          <MiniWave id="waveEmerald" stroke="#10b981" fill="#34d399" />
         </article>
 
         <article className="cand-kpi-card">
           <span className="cand-kpi-icon amber" aria-hidden>
             <Flame size={20} />
           </span>
-          <div>
-            <span className="cand-kpi-label">Tần suất tuần này</span>
-            <strong>{data.sessions_this_week} phiên</strong>
-            <small className="muted">
-              Chuỗi {data.streak_days} ngày liên tiếp
-            </small>
+          <div className="cand-kpi-body">
+            <span className="cand-kpi-label">Chuỗi luyện tập</span>
+            <strong>{data.streak_days} ngày</strong>
+            <span className="cand-kpi-sub">Kỷ lục: {longestStreak} ngày</span>
           </div>
+          <MiniWave id="waveAmber" stroke="#f59e0b" fill="#fbbf24" />
         </article>
 
         <article className="cand-kpi-card">
-          <span className="cand-kpi-icon rose" aria-hidden>
-            <Target size={20} />
+          <span className="cand-kpi-icon violet" aria-hidden>
+            <Trophy size={19} />
           </span>
-          <div>
-            <span className="cand-kpi-label">Năng lực cần ưu tiên</span>
-            <strong>{weakList.length} năng lực</strong>
-            <small className="muted">
-              {weakList.length > 0
-                ? "Tự động ưu tiên ≥ 60% phiên sau"
-                : "Chưa ghi nhận điểm yếu"}
-            </small>
+          <div className="cand-kpi-body">
+            <span className="cand-kpi-label">
+              {readiness !== null ? "Mức độ sẵn sàng" : "Ưu tiên ôn tiếp"}
+            </span>
+            {readiness !== null ? (
+              <strong>{readiness}%</strong>
+            ) : (
+              <strong
+                className="cand-kpi-focus"
+                title={primaryWeakName ?? "Chưa có điểm yếu"}
+              >
+                {primaryWeakName ?? "Chưa có"}
+              </strong>
+            )}
+            <span
+              className="cand-kpi-sub"
+              title={primaryWeakName ?? undefined}
+            >
+              {readiness !== null
+                ? primaryWeakName
+                  ? `Ôn tiếp: ${primaryWeakName}`
+                  : "Các năng lực đồng đều"
+                : weakList.length > 0
+                  ? "Ưu tiên ở phiên kế tiếp"
+                  : "Sẵn sàng khám phá"}
+            </span>
           </div>
+          {readiness !== null && (
+            <span className="cand-kpi-check" aria-hidden>
+              <Check size={20} strokeWidth={2.6} />
+            </span>
+          )}
         </article>
       </section>
 
-      <div className="cand-charts-primary">
-        <ScoreTrendChart
-          points={data.session_trend}
-          competencies={competencies}
-        />
-        <CompetencyRadarChart items={data.competency_radar} />
-      </div>
+      {/* 3. Main Analytics Unified Bento Card */}
+      <ScrollReveal>
+        <div className="cand-analytics-bento">
+          <ScoreTrendChart
+            points={data.session_trend}
+            competencies={competencies}
+          />
+          <CompetencyRadarChart
+            items={data.competency_radar}
+            targetRole={targetRole}
+            competencies={competencies}
+          />
+        </div>
+      </ScrollReveal>
 
-      <div className="cand-charts-secondary">
-        <FrequencyPanel
-          weekly={data.weekly_frequency}
-          activityDays={data.activity_days}
-          streakDays={data.streak_days}
-        />
-
-        <section className="cand-card">
-          <div className="cand-card-head">
-            <div>
-              <span className="cand-eyebrow">
-                <Sparkles size={13} aria-hidden />
-                Lộ trình đề xuất
+      {/* 4. Next Actions ("Công việc tiếp theo") */}
+      <ScrollReveal>
+        <section className="cand-actions-card" aria-label="Công việc tiếp theo">
+          <div className="cand-section-head">
+            <div className="cand-section-title">
+              <span className="cand-section-icon" aria-hidden>
+                <CalendarDays size={16} />
               </span>
-              <h2>Kế hoạch cải thiện & điểm yếu</h2>
+              <h2>Công việc tiếp theo</h2>
             </div>
-          </div>
-
-          {weakList.length > 0 && (
-            <div className="cand-weak-list">
-              {weakList.map((compId) => {
-                const stat = data.competency_radar.find(
-                  (c) => c.competency_id === compId,
-                );
-                return (
-                  <div key={compId} className="cand-weak-item">
-                    <div className="min-w-0">
-                      <strong className="block text-sm truncate">
-                        {nameOf(compId)}
-                      </strong>
-                      <span className="muted text-xs">
-                        {stat
-                          ? `Điểm gần nhất: ${stat.latest_score.toFixed(1)}/5`
-                          : "Đã đánh dấu cần ôn tập"}
-                      </span>
-                    </div>
-                    <Link
-                      href={`/practice?focus=weak`}
-                      className="cand-drill-link"
-                    >
-                      Ôn ngay
-                      <ArrowRight size={13} />
-                    </Link>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {planList.length > 0 ? (
-            <ol className="cand-plan-steps">
-              {planList.map((step, idx) => (
-                <li key={step}>
-                  <span className="cand-step-num">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <p>{step}</p>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <div className="cand-chart-empty">
-              <p>
-                Chưa có kế hoạch cải thiện. Sau khi chấm điểm một phiên luyện,
-                hệ thống sẽ đề xuất từng bước hành động cụ thể tại đây.
-              </p>
-            </div>
-          )}
-        </section>
-      </div>
-
-      <section
-        className="cand-card cand-memory-card"
-        aria-label="Quản lý bộ nhớ dài hạn"
-      >
-        <div className="cand-card-head">
-          <div>
-            <span className="cand-eyebrow">
-              <Brain size={13} aria-hidden />
-              Bộ nhớ dài hạn của bạn
-            </span>
-            <h2>Dữ liệu cá nhân hóa buổi luyện</h2>
-          </div>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => setEditing(true)}
-            >
-              <Edit3 size={15} />
-              {memory ? "Chỉnh sửa bộ nhớ" : "Tạo mục tiêu bộ nhớ"}
-            </button>
-            {memory && (
-              <button
-                type="button"
-                className="interview-end-btn"
-                onClick={() => setConfirmDelete(true)}
-              >
-                <Trash2 size={15} />
-                Xóa bộ nhớ
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="cand-privacy-strip">
-          <ShieldCheck size={16} className="shrink-0 text-teal-700" />
-          <span>
-            Chỉ lưu mã ứng viên, vị trí mục tiêu, năng lực yếu, điểm số qua các
-            phiên và kế hoạch ôn tập. <strong>Không lưu</strong> họ tên, email,
-            thuộc tính được bảo vệ hay nguyên văn CV. Tự động hết hạn sau{" "}
-            <strong>{data.retention_days} ngày</strong>.
-          </span>
-        </div>
-
-        {memory ? (
-          <div className="cand-memory-grid">
-            <div>
-              <span className="cand-mem-label">Vị trí mục tiêu</span>
-              <strong className="capitalize">{label(memory.target_role)}</strong>
-            </div>
-            <div>
-              <span className="cand-mem-label">Số phiên ghi nhận</span>
-              <strong>{memory.sessions.length} phiên</strong>
-            </div>
-            <div>
-              <span className="cand-mem-label">Cập nhật gần nhất</span>
-              <strong>{dateTime(memory.updated_at)}</strong>
-            </div>
-            <div>
-              <span className="cand-mem-label">Tự động hết hạn</span>
-              <strong>{dateTime(memory.retention_until)}</strong>
-            </div>
-          </div>
-        ) : (
-          <p className="muted">
-            Hiện chưa có bản ghi bộ nhớ dài hạn nào. Bạn có thể hoàn thành một
-            buổi luyện tập hoặc bấm <strong>Tạo mục tiêu bộ nhớ</strong> để tự
-            thiết lập vị trí và năng lực muốn ưu tiên.
-          </p>
-        )}
-      </section>
-
-      {data.recent_sessions.length > 0 && (
-        <section className="cand-card">
-          <div className="cand-card-head">
-            <div>
-              <span className="cand-eyebrow">Gần đây</span>
-              <h2>Các phiên luyện mới nhất</h2>
-            </div>
-            <Link href="/history" className="link">
+            <Link href="/quick-practice" className="link">
               Xem tất cả →
             </Link>
           </div>
-          <div className="cand-recent-list">
-            {data.recent_sessions.map((item) => (
-              <Link
-                key={item.session_id}
-                href={
-                  "/practice?session=" + encodeURIComponent(item.session_id)
-                }
-                className="cand-recent-row"
-              >
+
+          <div className="cand-actions-grid">
+            <article className="cand-action-tile indigo">
+              <div className="cand-action-left">
+                <span className="cand-action-icon" aria-hidden>
+                  <Target size={22} />
+                </span>
                 <div>
-                  <strong className="capitalize">
-                    {item.role} · {item.level}
-                  </strong>
-                  <span className="muted block text-xs">
-                    {dateTime(item.consent_at)} · {item.duration_min} phút
-                  </span>
+                  <strong>Luyện tập phỏng vấn</strong>
+                  <p>
+                    Dành 20–30 phút để luyện tập với bộ câu hỏi được cá nhân hóa
+                  </p>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="pill">
-                    {item.feedback ? "Đã có phản hồi" : item.status}
-                  </span>
-                  <ArrowRight size={15} className="text-slate-400" />
-                </div>
+              </div>
+              <Link
+                href={weakList.length > 0 ? "/practice?focus=weak" : "/practice"}
+                className="cand-action-btn indigo"
+              >
+                Bắt đầu ngay
+                <ArrowRight size={14} />
               </Link>
-            ))}
+            </article>
+
+            <article className="cand-action-tile emerald">
+              <div className="cand-action-left">
+                <span className="cand-action-icon" aria-hidden>
+                  <FileText size={22} />
+                </span>
+                <div>
+                  <strong>Phân tích CV & JD</strong>
+                  <p>
+                    Khám phá điểm mạnh, điểm yếu và định hướng cải thiện hồ sơ
+                  </p>
+                </div>
+              </div>
+              <Link href="/profiles" className="cand-action-btn emerald">
+                Phân tích ngay
+                <ArrowRight size={14} />
+              </Link>
+            </article>
           </div>
         </section>
+      </ScrollReveal>
+
+      {/* 5. Personalized Recommendations ("Gợi ý cho bạn") */}
+      <ScrollReveal>
+        <section className="cand-suggest-section" aria-label="Gợi ý cho bạn">
+          <div className="cand-section-head">
+            <div className="cand-section-title">
+              <span className="cand-section-icon amber" aria-hidden>
+                <Lightbulb size={16} />
+              </span>
+              <h2>Gợi ý cho bạn</h2>
+            </div>
+            <a href="#dashboard-insights" className="cand-scroll-cue">
+              <span>Kéo xuống để khám phá thêm</span>
+              <ArrowDown size={13} aria-hidden />
+            </a>
+          </div>
+
+          <div className="cand-suggest-grid">
+            {suggestions.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className={`cand-suggest-card ${item.tone}`}
+                >
+                  <span className="cand-suggest-icon" aria-hidden>
+                    <Icon size={20} />
+                  </span>
+                  <div className="cand-suggest-copy">
+                    <strong>{item.title}</strong>
+                    <span>{item.subtitle}</span>
+                  </div>
+                  <span className="cand-suggest-arrow" aria-hidden>
+                    <ArrowRight size={15} />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      </ScrollReveal>
+
+      {/* 6. Long-scroll Deeper Insights (Frequency, Plan, History, Privacy) */}
+      <div className="cand-scroll-divider" aria-hidden>
+        Khám phá chi tiết tiến bộ
+      </div>
+
+      <ScrollReveal id="dashboard-insights">
+        <div className="cand-charts-secondary">
+          <FrequencyPanel
+            weekly={data.weekly_frequency}
+            activityDays={data.activity_days}
+            streakDays={data.streak_days}
+          />
+
+          <section className="cand-card">
+            <div className="cand-card-head">
+              <div>
+                <span className="cand-eyebrow">
+                  <Sparkles size={13} aria-hidden />
+                  Lộ trình đề xuất
+                </span>
+                <h2>Kế hoạch cải thiện & điểm yếu</h2>
+              </div>
+            </div>
+
+            {weakList.length > 0 && (
+              <div className="cand-weak-list">
+                {weakList.map((compId) => {
+                  const stat = data.competency_radar.find(
+                    (c) => c.competency_id === compId,
+                  );
+                  return (
+                    <div key={compId} className="cand-weak-item">
+                      <div className="min-w-0">
+                        <strong className="block text-sm truncate">
+                          {nameOf(compId)}
+                        </strong>
+                        <span className="muted text-xs">
+                          {stat
+                            ? `Điểm gần nhất: ${stat.latest_score.toFixed(1)}/5`
+                            : "Đã đánh dấu cần ôn tập"}
+                        </span>
+                      </div>
+                      <Link
+                        href={`/practice?competency=${encodeURIComponent(compId)}`}
+                        className="cand-drill-link"
+                      >
+                        Ôn ngay
+                        <ArrowRight size={13} />
+                      </Link>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {planList.length > 0 ? (
+              <ol className="cand-plan-steps">
+                {planList.map((step, idx) => (
+                  <li key={step}>
+                    <span className="cand-step-num">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <p>{step}</p>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <div className="cand-chart-empty">
+                <p>
+                  Sau khi chấm điểm một phiên luyện, các bước ôn tập cụ thể cho
+                  từng mảng yếu sẽ hiển thị tại đây.
+                </p>
+              </div>
+            )}
+          </section>
+        </div>
+      </ScrollReveal>
+
+      {data.recent_sessions.length > 0 && (
+        <ScrollReveal>
+          <section className="cand-card">
+            <div className="cand-card-head">
+              <div>
+                <span className="cand-eyebrow">Gần đây</span>
+                <h2>Các phiên luyện mới nhất</h2>
+              </div>
+              <Link href="/history" className="link">
+                Xem tất cả →
+              </Link>
+            </div>
+            <div className="cand-recent-list">
+              {data.recent_sessions.map((item) => (
+                <Link
+                  key={item.session_id}
+                  href={
+                    "/practice?session=" + encodeURIComponent(item.session_id)
+                  }
+                  className="cand-recent-row"
+                >
+                  <div>
+                    <strong className="capitalize">
+                      {item.role} · {item.level}
+                    </strong>
+                    <span className="muted block text-xs">
+                      {dateTime(item.consent_at)} · {item.duration_min} phút
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="pill">
+                      {item.feedback ? "Đã có phản hồi" : item.status}
+                    </span>
+                    <ArrowRight size={15} className="text-slate-400" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </ScrollReveal>
       )}
+
+      <ScrollReveal>
+        <section
+          className="cand-card cand-memory-card"
+          aria-label="Quản lý dữ liệu cá nhân hóa"
+        >
+          <div className="cand-card-head">
+            <div>
+              <span className="cand-eyebrow">
+                <SlidersHorizontal size={13} aria-hidden />
+                Cá nhân hóa & quyền riêng tư
+              </span>
+              <h2>Hồ sơ luyện tập đã lưu</h2>
+            </div>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => setEditing(true)}
+              >
+                <Edit3 size={15} />
+                {memory ? "Chỉnh sửa mục tiêu" : "Thiết lập mục tiêu"}
+              </button>
+              {memory && (
+                <button
+                  type="button"
+                  className="interview-end-btn"
+                  onClick={() => setConfirmDelete(true)}
+                >
+                  <Trash2 size={15} />
+                  Xóa dữ liệu gợi ý
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="cand-privacy-strip">
+            <ShieldCheck size={16} className="shrink-0 text-indigo-600" />
+            <span>
+              Chỉ lưu vị trí mục tiêu, điểm năng lực qua các phiên và kế hoạch
+              ôn tập. <strong>Không lưu</strong> họ tên, email, thông tin nhạy
+              cảm hay nguyên văn CV. Tự động xóa sau{" "}
+              <strong>{data.retention_days} ngày</strong>.
+            </span>
+          </div>
+
+          {memory ? (
+            <div className="cand-memory-grid">
+              <div>
+                <span className="cand-mem-label">Vị trí mục tiêu</span>
+                <strong className="capitalize">
+                  {label(memory.target_role)}
+                </strong>
+              </div>
+              <div>
+                <span className="cand-mem-label">Phiên đã phân tích</span>
+                <strong>{memory.sessions.length} phiên</strong>
+              </div>
+              <div>
+                <span className="cand-mem-label">Cập nhật gần nhất</span>
+                <strong>{dateTime(memory.updated_at)}</strong>
+              </div>
+              <div>
+                <span className="cand-mem-label">Lưu đến ngày</span>
+                <strong>{dateTime(memory.retention_until)}</strong>
+              </div>
+            </div>
+          ) : (
+            <p className="muted">
+              Chưa có dữ liệu cá nhân hóa nào được lưu. Bạn có thể hoàn thành
+              một phiên luyện hoặc bấm <strong>Thiết lập mục tiêu</strong> để
+              chọn vị trí và năng lực muốn ưu tiên.
+            </p>
+          )}
+        </section>
+      </ScrollReveal>
 
       {editing && (
         <MemoryEditorModal
@@ -535,16 +873,16 @@ export function CandidateDashboard() {
 
       {confirmDelete && (
         <Modal
-          title="Xóa toàn bộ bộ nhớ luyện tập?"
+          title="Xóa toàn bộ dữ liệu cá nhân hóa?"
           close={() => setConfirmDelete(false)}
         >
           <div className="stack">
             <div className="interview-modal-warn">
               <AlertTriangle size={18} className="shrink-0 mt-0.5" />
               <p>
-                Hành động này sẽ xóa sạch mục tiêu vị trí, danh sách năng lực
-                yếu, biểu đồ điểm từ bộ nhớ và kế hoạch cải thiện. Phiên luyện
-                tiếp theo sẽ không còn dấu vết dữ liệu cũ.
+                Hành động này sẽ xóa sạch vị trí mục tiêu, danh sách năng lực
+                yếu, biểu đồ điểm đã lưu và kế hoạch cải thiện. Phiên luyện tiếp
+                theo sẽ bắt đầu hoàn toàn mới.
               </p>
             </div>
             <div className="flex justify-end gap-3 flex-wrap">
@@ -562,7 +900,7 @@ export function CandidateDashboard() {
                 onClick={wipeMemory}
               >
                 <Trash2 size={16} />
-                {deleting ? "Đang xóa…" : "Xác nhận xóa bộ nhớ"}
+                {deleting ? "Đang xóa…" : "Xác nhận xóa"}
               </button>
             </div>
           </div>

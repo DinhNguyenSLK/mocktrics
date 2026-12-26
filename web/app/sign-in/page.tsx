@@ -20,7 +20,9 @@ export default function SignIn() {
         Object.fromEntries(new FormData(e.currentTarget)),
       );
       const user = await api<User>("session");
-      location.replace(user.role === "admin" ? "/dashboard" : "/practice");
+      location.replace(
+        user.role === "admin" ? "/admin/operations" : "/dashboard",
+      );
     } catch (err) {
       setError(message(err));
       setBusy(false);

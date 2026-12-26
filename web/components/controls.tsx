@@ -2,21 +2,30 @@
 import { Eye, EyeOff, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-export function Brand() {
+export function Brand({ subtitle }: { subtitle?: string } = {}) {
   return (
     <span className="brand">
-      <svg viewBox="0 0 40 40" width="35" height="35" aria-hidden>
-        <rect width="40" height="40" rx="11" fill="#63e1bd" />
+      <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden>
+        <defs>
+          <linearGradient id="mocktricsBrandGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#7268f7" />
+            <stop offset="100%" stopColor="#4f46e5" />
+          </linearGradient>
+        </defs>
+        <rect width="40" height="40" rx="12" fill="url(#mocktricsBrandGrad)" />
         <path
-          d="M9 27V13l11 11 11-11v14"
-          stroke="#0b3736"
-          strokeWidth="4.4"
+          d="M10 27V13l10 10 10-10v14"
+          stroke="#ffffff"
+          strokeWidth="4"
           strokeLinecap="round"
           strokeLinejoin="round"
           fill="none"
         />
       </svg>
-      Mocktrics
+      <span className="brand-text">
+        <span>Mocktrics</span>
+        {subtitle && <small className="brand-sub">{subtitle}</small>}
+      </span>
     </span>
   );
 }

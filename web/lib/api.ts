@@ -20,6 +20,8 @@ export type Question = {
   est_minutes: number;
   text: string;
   follow_up_hints: string[];
+  topic?: string | null;
+  requires_work_exp?: boolean;
 };
 export type Catalog = {
   questions: Question[];

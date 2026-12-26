@@ -45,6 +45,12 @@ export type SectionStatus = {
   status: "pending" | "active" | "completed" | "timeout";
 };
 
+export type InterviewRound =
+  | "full_loop"
+  | "hr_behavioral"
+  | "technical_qa"
+  | "live_coding";
+
 export type Session = {
   session_id: string;
   version: number;
@@ -57,6 +63,8 @@ export type Session = {
   coding_pending?: boolean;
   coding_budget_min?: number;
   coding_difficulty?: Difficulty | null;
+  interview_round?: string;
+  max_follow_ups?: number;
   section_index?: number | null;
   question_id?: string | null;
   question_text?: string | null;
@@ -199,11 +207,13 @@ export type CompetencyPoint = {
 export type DashboardData = {
   memory: CandidateMemory | null;
   retention_days: number;
+  readiness_score?: number | null;
   total_sessions: number;
   graded_sessions: number;
   average_score: number | null;
   score_delta: number | null;
   streak_days: number;
+  longest_streak?: number;
   sessions_this_week: number;
   weekly_frequency: FrequencyBucket[];
   activity_days: ActivityDay[];
@@ -220,7 +230,70 @@ export type PracticeRecord = Pick<
   level: string;
   duration_min: number;
   personalized: boolean;
+  interview_round?: string;
+  has_coding_submission?: boolean;
   feedback: Feedback | null;
+};
+
+export type CodingSubmissionDetail = {
+  task_id: string;
+  task_title: string;
+  language: string;
+  code: string;
+  public_passed: number;
+  public_failed: number;
+  public_errors: number;
+  public_timeout: number;
+  hidden_passed: number;
+  hidden_total: number;
+  runtime_ms: number;
+};
+
+export type SessionDetail = {
+  session_id: string;
+  role: "backend" | "frontend";
+  level: "intern" | "junior";
+  duration_min: number;
+  consent_at: number;
+  status: "active" | "paused" | "ended" | "expired";
+  personalized: boolean;
+  interview_round: string;
+  transcript: Turn[];
+  coding: CodingSubmissionDetail | null;
+  feedback: Feedback | null;
+};
+
+export type AnswerMistake = {
+  session_id: string;
+  session_date: number;
+  role: "backend" | "frontend";
+  question_id: string;
+  competency_id: string;
+  competency_name: string;
+  question_text: string;
+  score: number | null;
+  missing_signals: string[];
+  sample_answer: string;
+};
+
+export type CodingMistake = {
+  source: "interview" | "drill";
+  session_id: string | null;
+  task_id: string;
+  task_title: string;
+  language: string;
+  passed: number;
+  failed: number;
+  errors: number;
+  timeout: number;
+  failed_cases: string[];
+  code: string;
+  created_at: number;
+};
+
+export type MistakesView = {
+  answer_mistakes: AnswerMistake[];
+  coding_mistakes: CodingMistake[];
 };
 
 export const dateTime = (seconds: number) =>

@@ -179,7 +179,7 @@ export function Coding({
         !view.task &&
         (view.available.length ? (
           <details open={defaultOpen}>
-            <summary className="cursor-pointer font-semibold text-teal-800">
+            <summary className="cursor-pointer font-semibold text-indigo-700">
               Chọn bài lập trình
             </summary>
             <p className="muted my-3">

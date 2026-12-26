@@ -86,7 +86,7 @@ export function Results({
                     evidence.map(({ quote, strength }, i) => (
                       <blockquote key={i}>
                         {quote}{" "}
-                        <span className="text-teal-800">
+                        <span className="text-indigo-700">
                           · {strengths[strength]}
                         </span>
                       </blockquote>

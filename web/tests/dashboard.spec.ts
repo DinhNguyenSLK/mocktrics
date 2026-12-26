@@ -59,6 +59,7 @@ test("candidate tracks dynamic score charts, edits and deletes long-term memory 
       average_score: sessions.length ? 3.5 : null,
       score_delta: sessions.length >= 2 ? 0.5 : null,
       streak_days: sessions.length ? 3 : 0,
+      longest_streak: sessions.length ? 5 : 0,
       sessions_this_week: sessions.length ? 2 : 0,
       weekly_frequency: [
         { label: "09/11", count: 0 },
@@ -164,14 +165,29 @@ test("candidate tracks dynamic score charts, edits and deletes long-term memory 
   });
 
   await page.goto("/dashboard");
-  await expect(page.getByText("Dashboard tiến bộ cá nhân")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: /Chào mừng trở lại, Nguyễn Minh!/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("img", {
+      name: /Ứng viên đang ngồi trước máy tính xách tay/,
+    }),
+  ).toBeVisible();
   await expect(
     page
       .getByRole("region", { name: "Chỉ số luyện tập tổng quan" })
       .getByText("3.5 / 5"),
   ).toBeVisible();
+  await expect(page.getByText("Kỷ lục: 5 ngày")).toBeVisible();
+  await expect(page.getByText("Tổng quan hiệu suất")).toBeVisible();
   await expect(page.getByText("Xu hướng điểm qua các phiên")).toBeVisible();
-  await expect(page.getByText("Radar năng lực")).toBeVisible();
+  await expect(page.getByText("Tiến độ học tập theo kỹ năng")).toBeVisible();
+  await expect(page.getByText("Công việc tiếp theo")).toBeVisible();
+  await expect(page.getByText("Gợi ý cho bạn")).toBeVisible();
+  await page.getByRole("button", { name: "Radar năng lực" }).click();
+  await expect(
+    page.getByRole("img", { name: "Biểu đồ radar so sánh điểm các năng lực" }),
+  ).toBeVisible();
   await expect(page.getByText("Nhịp độ 8 tuần & 35 ngày gần nhất")).toBeVisible();
 
   // Filter score trend chart by specific competency
@@ -180,13 +196,13 @@ test("candidate tracks dynamic score charts, edits and deletes long-term memory 
     page.getByRole("tab", { name: "Thiết kế API", selected: true }),
   ).toBeVisible();
 
-  // Edit long-term memory: switch target_role to Frontend
-  await page.getByRole("button", { name: "Chỉnh sửa bộ nhớ" }).click();
+  // Edit target role directly via header Mục tiêu pill
+  await page.getByRole("button", { name: /Mục tiêu: Backend/ }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Vị trí mục tiêu").selectOption("frontend");
   await dialog.getByRole("button", { name: "Thiết kế Component" }).click();
   const putReq = page.waitForRequest("**/api/practice/memory");
-  await dialog.getByRole("button", { name: "Lưu bộ nhớ" }).click();
+  await dialog.getByRole("button", { name: "Lưu thay đổi" }).click();
   expect((await putReq).postDataJSON()).toMatchObject({
     target_role: "frontend",
     weak_competencies: ["frontend.component_design"],
@@ -201,17 +217,112 @@ test("candidate tracks dynamic score charts, edits and deletes long-term memory 
     ),
   ).toBeTruthy();
 
-  // Delete memory via confirmation modal
-  await page.getByRole("button", { name: "Xóa bộ nhớ" }).click();
+  // Delete personalization data via confirmation modal
+  await page.getByRole("button", { name: "Xóa dữ liệu gợi ý" }).click();
   const delReq = page.waitForRequest(
     (req) =>
       req.url().endsWith("/api/practice/memory") && req.method() === "DELETE",
   );
-  await page.getByRole("button", { name: "Xác nhận xóa bộ nhớ" }).click();
+  await page.getByRole("button", { name: "Xác nhận xóa" }).click();
   await delReq;
   await expect(
-    page.getByText(/Hiện chưa có bản ghi bộ nhớ dài hạn nào/),
+    page.getByText(/Chưa có dữ liệu cá nhân hóa nào được lưu/),
   ).toBeVisible();
+});
+
+test("cold-start dashboard displays unlock trend guide and 5-competency role roadmap", async ({
+  page,
+}) => {
+  await page.route("**/api/session", (route) =>
+    route.fulfill({
+      json: {
+        id: "cand-cold",
+        name: "cr7",
+        email: "cr7@example.org",
+        role: "candidate",
+      },
+    }),
+  );
+  await page.route("**/api/competencies", (route) =>
+    route.fulfill({
+      json: {
+        "backend.programming_fundamentals": "Lập trình nền tảng & CTDL",
+        "backend.api_design": "Thiết kế và Phát triển API",
+        "backend.database": "Thiết kế và Tối ưu Cơ sở dữ liệu",
+        "backend.system_design": "Thiết kế hệ thống và Kiến trúc",
+        "backend.communication_collaboration": "Giao tiếp kỹ thuật & STAR",
+      },
+    }),
+  );
+  await page.route("**/api/practice/dashboard", (route) =>
+    route.fulfill({
+      json: {
+        memory: {
+          candidate_id: "cand-cold",
+          target_role: "backend",
+          weak_competencies: ["backend.programming_fundamentals"],
+          sessions: [
+            {
+              session_id: "s-1",
+              date: "2026-12-26",
+              role: "backend",
+              scores: { "backend.programming_fundamentals": 2.0 },
+            },
+          ],
+          improvement_plan: ["Ôn lại cấu trúc dữ liệu cơ bản."],
+          updated_at: 1735180000,
+          retention_until: 1742956000,
+        },
+        retention_days: 90,
+        total_sessions: 2,
+        graded_sessions: 1,
+        average_score: 2.0,
+        score_delta: null,
+        streak_days: 1,
+        longest_streak: 1,
+        sessions_this_week: 2,
+        weekly_frequency: Array.from({ length: 8 }, (_, i) => ({
+          label: `0${i + 1}/12`,
+          count: i === 7 ? 2 : 0,
+        })),
+        activity_days: Array.from({ length: 35 }, (_, i) => ({
+          date: `2026-12-${String((i % 28) + 1).padStart(2, "0")}`,
+          count: i === 34 ? 2 : 0,
+        })),
+        session_trend: [
+          {
+            session_id: "s-1",
+            date: "2026-12-26",
+            role: "backend",
+            average_score: 2.0,
+            scores: { "backend.programming_fundamentals": 2.0 },
+          },
+        ],
+        competency_radar: [
+          {
+            competency_id: "backend.programming_fundamentals",
+            name: "Lập trình nền tảng & CTDL",
+            latest_score: 2.0,
+            previous_score: null,
+            is_weak: true,
+            sessions_count: 1,
+          },
+        ],
+        recent_sessions: [],
+      },
+    }),
+  );
+
+  await page.goto("/dashboard");
+  await expect(
+    page.getByText(/AI gợi ý tập trung ôn Lập trình nền tảng & CTDL/),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Hoàn thành thêm 1 phiên nữa để mở khóa biểu đồ xu hướng"),
+  ).toBeVisible();
+  await expect(page.getByText("Lộ trình năng lực Backend")).toBeVisible();
+  await expect(page.getByText("Chưa đánh giá")).toHaveCount(4);
+  await expect(page.getByRole("link", { name: "Luyện", exact: true })).toHaveCount(4);
 });
 
 test("ended session renders grounded per-answer quotes, expected signals and STAR model answer", async ({

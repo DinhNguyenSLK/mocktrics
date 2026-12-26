@@ -13,6 +13,7 @@ import {
   CheckCircle2,
   Clock as ClockIcon,
   CodeXml,
+  Flag,
   FlagOff,
   History,
   MessageSquareText,
@@ -30,6 +31,7 @@ import {
 import { api, difficulties, message } from "@/lib/api";
 import { useWorkspace } from "@/lib/workspace";
 import { Modal } from "@/components/controls";
+import { ReportIssueModal } from "@/components/report-issue";
 import { Coding } from "./coding";
 import { Evaluation } from "./feedback";
 import { QuestionHistory } from "./history-drawer";
@@ -103,18 +105,25 @@ function Clock({
   );
 }
 
-function FollowUpDots({ count }: { count: number }) {
-  const clamped = Math.min(MAX_FOLLOW_UPS, Math.max(0, count));
+function FollowUpDots({
+  count,
+  max = MAX_FOLLOW_UPS,
+}: {
+  count: number;
+  max?: number;
+}) {
+  const limit = Math.max(1, max);
+  const clamped = Math.min(limit, Math.max(0, count));
   const label =
     clamped === 0
       ? "Câu hỏi chính"
-      : clamped >= MAX_FOLLOW_UPS
-        ? `Hỏi xoáy ${clamped}/${MAX_FOLLOW_UPS} · Lượt cuối`
-        : `Hỏi xoáy ${clamped}/${MAX_FOLLOW_UPS}`;
+      : clamped >= limit
+        ? `Hỏi xoáy ${clamped}/${limit} · Lượt cuối`
+        : `Hỏi xoáy ${clamped}/${limit}`;
   return (
     <span className="interview-depth" title="Số lượt hỏi xoáy trong câu hiện tại">
       <span className="interview-dots" aria-hidden>
-        {Array.from({ length: MAX_FOLLOW_UPS }, (_, index) => (
+        {Array.from({ length: limit }, (_, index) => (
           <i key={index} className={index < clamped ? "filled" : ""} />
         ))}
       </span>
@@ -158,7 +167,7 @@ function SoftThread({
     >
       {justAdvanced && previousIndex !== null && (
         <div className="interview-transition" role="status">
-          <CheckCircle2 size={15} className="shrink-0 text-teal-700" />
+          <CheckCircle2 size={15} className="shrink-0 text-indigo-600" />
           <span>
             Đã thu gọn{" "}
             <strong className="whitespace-nowrap">Câu {previousIndex}</strong>{" "}
@@ -378,7 +387,7 @@ function Composer({
 
       <div className="interview-composer-foot">
         <p className="interview-privacy-note">
-          <ShieldCheck size={15} className="shrink-0 text-teal-700" />
+          <ShieldCheck size={15} className="shrink-0 text-indigo-600" />
           <span>Đừng đưa thông tin cá nhân vào câu trả lời.</span>
         </p>
 
@@ -425,6 +434,7 @@ export function Interview({ id, initial }: { id: string; initial?: Session }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [confirmModal, setConfirmModal] = useState<"skip" | "end" | null>(null);
+  const [reportingQuestion, setReportingQuestion] = useState(false);
   const [codingOpen, setCodingOpen] = useState(false);
   const [expandedHistory, setExpandedHistory] = useState<Set<string>>(
     () => new Set(),
@@ -831,7 +841,23 @@ export function Interview({ id, initial }: { id: string; initial?: Session }) {
                             </span>
                           )}
                         </div>
-                        <FollowUpDots count={view.followUps} />
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <FollowUpDots
+                            count={view.followUps}
+                            max={session.max_follow_ups ?? MAX_FOLLOW_UPS}
+                          />
+                          {session.question_id && (
+                            <button
+                              type="button"
+                              className="interview-ghost-btn"
+                              title="Báo lỗi câu hỏi này cho Admin"
+                              onClick={() => setReportingQuestion(true)}
+                            >
+                              <Flag size={13} />
+                              Báo lỗi đề
+                            </button>
+                          )}
+                        </div>
                       </div>
                       <h2 className="interview-pinned-text whitespace-pre-wrap wrap-anywhere">
                         {view.pinnedQuestion}
@@ -904,6 +930,15 @@ export function Interview({ id, initial }: { id: string; initial?: Session }) {
           )}
 
           {session.status === "ended" && <Evaluation session={session} />}
+
+          {reportingQuestion && session.question_id && (
+            <ReportIssueModal
+              targetType="question"
+              targetId={session.question_id}
+              targetLabel={`Câu ${view.currentQuestionNumber} · ${topic}`}
+              close={() => setReportingQuestion(false)}
+            />
+          )}
 
           <QuestionHistory
             groups={view.previousGroups}

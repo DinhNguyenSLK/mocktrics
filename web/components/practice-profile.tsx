@@ -72,7 +72,7 @@ export function ProfileForm({
         <section className="panel stack">
           <label htmlFor="jd">Mô tả công việc (JD)</label>
           <textarea
-            className="w-full min-h-72 resize-y rounded-xl border border-slate-300 p-4 outline-teal-700"
+            className="w-full min-h-72 resize-y rounded-xl border border-indigo-100 p-4 outline-indigo-600"
             id="jd"
             name="jd"
             required
@@ -112,11 +112,11 @@ export function ProfileForm({
         </section>
         <section className="panel stack self-start">
           <label htmlFor="cv">{label}</label>
-          <div className="rounded-xl border border-dashed border-teal-600/50 bg-teal-50/50 p-5 text-center">
-            <FileText className="mx-auto mb-3 text-teal-700" size={32} />
+          <div className="rounded-xl border border-dashed border-indigo-400/60 bg-indigo-50/50 p-5 text-center">
+            <FileText className="mx-auto mb-3 text-indigo-600" size={32} />
             <input
               type="file"
-              className="file:cursor-pointer file:mr-2 file:font-semibold file:text-teal-800"
+              className="file:cursor-pointer file:mr-2 file:font-semibold file:text-indigo-700"
               id="cv"
               name="cv"
               required

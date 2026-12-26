@@ -362,6 +362,9 @@ test("candidate previews competency allocation, configures coding budget, switch
       },
     }),
   );
+  await page.route("**/api/practice/memory", (route) =>
+    route.fulfill({ json: { memory: null, retention_days: 90 } }),
+  );
   await page.route("**/api/practice/preview", (route) => {
     const body = route.request().postDataJSON();
     lastPreviewBody = body;
@@ -583,6 +586,16 @@ test("admin configures coding task difficulty and time budget", async ({
       entrypoint: "add_item",
       difficulty: "easy",
       est_minutes: 5,
+      statement: "Viết hàm add_item.",
+      starter_code: "def add_item(v, items=None):\n    return []\n",
+      driver_code: "",
+      public_tests: [{ id: "s1", input: ["a"], expected: ["a"] }],
+      hidden_tests: [],
+      reference_solution: "",
+      discussion_prompts: ["Giải thích độ phức tạp"],
+      published: true,
+      verified_at: null,
+      is_custom: false,
     },
   ];
   await page.route("**/api/session", (route) =>
@@ -608,15 +621,19 @@ test("admin configures coding task difficulty and time budget", async ({
   });
 
   await page.goto("/coding");
-  await expect(page.getByText("Quản lý bài lập trình")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Kho bài Coding & Sandbox" }),
+  ).toBeVisible();
   await page.getByLabel("Độ khó ct-01").selectOption("medium");
   await expect(page.getByLabel("Thời gian ct-01")).toHaveValue("10");
   await page.getByLabel("Thời gian ct-01").fill("12");
   const saved = page.waitForRequest("**/api/admin/coding-tasks/ct-01");
-  await page.getByRole("button", { name: "Lưu" }).click();
-  expect((await saved).postDataJSON()).toEqual({
+  await page.getByRole("button", { name: "Lưu thay đổi" }).click();
+  expect((await saved).postDataJSON()).toMatchObject({
     difficulty: "medium",
     est_minutes: 12,
   });
-  await expect(page.getByRole("button", { name: "Đã lưu" })).toBeVisible();
+  await expect(
+    page.getByText("Đã lưu cấu hình bài lập trình."),
+  ).toBeVisible();
 });

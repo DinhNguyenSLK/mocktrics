@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   ArrowRight,
@@ -21,12 +22,39 @@ import { Results, type Profile } from "../profiles/results";
 import type {
   CandidateMemory,
   Difficulty,
+  InterviewRound,
   MemoryView,
   PracticePreview,
   Session,
 } from "./types";
 
 const DURATION_PRESETS = [15, 30, 45, 60];
+const ROUND_OPTIONS: {
+  id: InterviewRound;
+  title: string;
+  desc: string;
+}[] = [
+  {
+    id: "full_loop",
+    title: "Full Loop",
+    desc: "Đầy đủ Hành vi + Kỹ thuật + Live Coding",
+  },
+  {
+    id: "hr_behavioral",
+    title: "HR / Behavioral",
+    desc: "Tình huống & hành vi theo khung STAR",
+  },
+  {
+    id: "technical_qa",
+    title: "Technical Q&A",
+    desc: "Hỏi đáp chuyên sâu kỹ thuật & hệ thống",
+  },
+  {
+    id: "live_coding",
+    title: "Live Coding",
+    desc: "Tập trung giải thuật & lập trình trực tiếp",
+  },
+];
 const DIFFICULTY_FALLBACK_MIN: Record<Difficulty, number> = {
   easy: 5,
   medium: 10,
@@ -254,12 +282,23 @@ function Configurator({
   const {
     catalog: { competencies },
   } = useWorkspace();
-  const [role, setRole] = useState<"backend" | "frontend">(
-    profile?.role === "frontend" ? "frontend" : "backend",
-  );
+  const searchParams = useSearchParams();
+  const initialComp = searchParams.get("competency");
+  const paramRole = searchParams.get("role");
+  const paramLevel = searchParams.get("level");
+  const initialRole: "backend" | "frontend" =
+    profile?.role === "frontend"
+      ? "frontend"
+      : paramRole === "frontend" || initialComp?.startsWith("frontend.")
+        ? "frontend"
+        : "backend";
+  const [role, setRole] = useState<"backend" | "frontend">(initialRole);
   const [level, setLevel] = useState<"intern" | "junior">(
-    profile?.target_level === "junior" ? "junior" : "intern",
+    profile?.target_level === "junior" || paramLevel === "junior"
+      ? "junior"
+      : "intern",
   );
+  const [round, setRound] = useState<InterviewRound>("full_loop");
   const [durationInput, setDurationInput] = useState("30");
 
   const activeRole = profile?.role ?? role;
@@ -275,26 +314,42 @@ function Configurator({
     if (profile) {
       return profile.required_competencies.map((item) => item.competency_id);
     }
+    if (
+      initialComp &&
+      initialComp.startsWith(activeRole + ".") &&
+      competencies[initialComp]
+    ) {
+      return [initialComp];
+    }
     return roleCompetencies.map(([id]) => id);
-  }, [profile, roleCompetencies]);
+  }, [profile, roleCompetencies, initialComp, activeRole, competencies]);
 
   const [selectedIds, setSelectedIds] = useState<string[]>(defaultSelection);
   const [memory, setMemory] = useState<CandidateMemory | null>(null);
-  const [customSelection, setCustomSelection] = useState(false);
+  const [customSelection, setCustomSelection] = useState(
+    Boolean(initialComp && competencies[initialComp]),
+  );
 
   useEffect(() => {
     setSelectedIds(defaultSelection);
-    setCustomSelection(false);
-  }, [defaultSelection]);
+    setCustomSelection(
+      Boolean(
+        initialComp &&
+          initialComp.startsWith(activeRole + ".") &&
+          competencies[initialComp],
+      ),
+    );
+  }, [defaultSelection, initialComp, activeRole, competencies]);
 
   useEffect(() => {
     if (profile) return;
     let alive = true;
-    api<MemoryView>("practice/memory")
+    fetch("/api/practice/memory", { cache: "no-store" })
+      .then((res) => (res.ok ? (res.json() as Promise<MemoryView>) : null))
       .then((view) => {
-        if (!alive) return;
+        if (!alive || !view?.memory) return;
         setMemory(view.memory);
-        if (view.memory && view.memory.target_role !== role) {
+        if (!initialComp && view.memory.target_role !== role) {
           setRole(view.memory.target_role);
         }
       })
@@ -401,6 +456,7 @@ function Configurator({
         const result = await api<PracticePreview>("practice/preview", "POST", {
           request: buildRequestPayload(),
           coding: buildCodingPayload(),
+          interview_round: round,
         });
         if (!alive) return;
         setPreview(result);
@@ -433,7 +489,23 @@ function Configurator({
     customMinutes,
     profile,
     memoryAutoActive,
+    round,
   ]);
+
+  function chooseRound(next: InterviewRound) {
+    setRound(next);
+    if (next === "hr_behavioral" || next === "technical_qa") {
+      setCodingEnabled(false);
+    } else if (next === "live_coding") {
+      setCodingEnabled(true);
+      const targetMins = Math.max(5, Math.min(20, Math.floor(duration * 0.65)));
+      setCustomMinutes(true);
+      setCodingMinutesInput(String(targetMins));
+    } else if (next === "full_loop") {
+      setCodingEnabled(true);
+      setCustomMinutes(false);
+    }
+  }
 
   function toggleCompetency(id: string) {
     setCustomSelection(true);
@@ -465,6 +537,7 @@ function Configurator({
         consent: form.has("consent"),
         request: buildRequestPayload(),
         coding: buildCodingPayload(),
+        interview_round: round,
       });
       onStart(session);
     } catch (err) {
@@ -491,10 +564,33 @@ function Configurator({
           <div>
             <h2>Thiết lập buổi luyện tập</h2>
             <p className="muted mt-1">
-              Chọn năng lực muốn tập trung, tổng thời lượng và tùy chọn bài lập
-              trình.
+              Chọn vòng phỏng vấn, năng lực muốn tập trung, thời lượng và tùy
+              chọn bài lập trình.
             </p>
           </div>
+
+          <section aria-label="Chọn vòng phỏng vấn">
+            <strong className="block text-sm mb-2">Vòng phỏng vấn</strong>
+            <div className="setup-round-grid">
+              {ROUND_OPTIONS.map((item) => {
+                const active = round === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    className={
+                      active ? "setup-round-btn active" : "setup-round-btn"
+                    }
+                    onClick={() => chooseRound(item.id)}
+                  >
+                    <strong>{item.title}</strong>
+                    <span>{item.desc}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
           {!profile && (
             <div className="grid sm:grid-cols-2 gap-4">
@@ -564,7 +660,7 @@ function Configurator({
           <section className="setup-comp-box" aria-label="Chọn năng lực muốn luyện">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-2">
-                <Layers size={16} className="text-teal-700" aria-hidden />
+                <Layers size={16} className="text-indigo-600" aria-hidden />
                 <strong>Năng lực muốn luyện</strong>
                 <span className="pill">
                   {selectedIds.length} / {roleCompetencies.length}
@@ -607,7 +703,7 @@ function Configurator({
             </div>
             {memoryAutoActive ? (
               <p className="setup-memory-inline">
-                <Brain size={14} className="shrink-0 text-teal-700" />
+                <Brain size={14} className="shrink-0 text-indigo-600" />
                 <span>
                   Đang tự động ưu tiên{" "}
                   <strong>{memoryWeakForRole.length} năng lực yếu</strong> từ bộ
@@ -814,7 +910,7 @@ export function Setup({ onStart }: { onStart: (session: Session) => void }) {
             aria-label={title}
             aria-pressed={mode === index}
             onClick={() => setMode(index)}
-            className="text-left flex gap-4 items-center rounded-2xl border border-slate-200 bg-white p-5 aria-pressed:border-teal-700 aria-pressed:ring-1 aria-pressed:ring-teal-700 aria-pressed:bg-teal-50"
+            className="text-left flex gap-4 items-center rounded-2xl border border-indigo-100 bg-white p-5 aria-pressed:border-indigo-600 aria-pressed:ring-1 aria-pressed:ring-indigo-600 aria-pressed:bg-indigo-50/70"
           >
             <span className="stat-icon shrink-0">
               <Icon size={23} />

@@ -82,7 +82,7 @@ function AnswerCoachingCard({
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-teal-800">
+            <p className="text-xs text-emerald-700">
               Bạn đã bao phủ đầy đủ các tín hiệu trọng tâm của câu hỏi này.
             </p>
           )}
@@ -90,7 +90,7 @@ function AnswerCoachingCard({
       </div>
 
       <details className="coach-sample">
-        <summary className="cursor-pointer font-semibold text-teal-800 flex items-center gap-2">
+        <summary className="cursor-pointer font-semibold text-indigo-700 flex items-center gap-2">
           <BookOpen size={15} />
           {item.star_sample
             ? "Xem câu trả lời mẫu tốt hơn theo khung STAR"
@@ -162,13 +162,13 @@ function Report({ data, session }: { data: Feedback; session: Session }) {
           <article key={competency} className="border-t border-slate-200 pt-4">
             <div className="flex items-center justify-between gap-4">
               <h3>{name(competency)}</h3>
-              <strong className="text-teal-800">
+              <strong className="text-indigo-700">
                 {score === null ? "Chưa đủ bằng chứng" : score + "/5"}
               </strong>
             </div>
             {score !== null && (
               <progress
-                className="w-full h-2 accent-teal-700"
+                className="w-full h-2 accent-indigo-600"
                 aria-label={name(competency)}
                 value={score}
                 max={5}
@@ -179,7 +179,7 @@ function Report({ data, session }: { data: Feedback; session: Session }) {
             )}
             {turns.map((id) => (
               <details key={id} className="mt-2">
-                <summary className="cursor-pointer text-teal-800">
+                <summary className="cursor-pointer text-indigo-700">
                   Xem câu trả lời lượt {id}
                 </summary>
                 <p>
@@ -189,7 +189,7 @@ function Report({ data, session }: { data: Feedback; session: Session }) {
               </details>
             ))}
             {data.next_questions[competency] && (
-              <p className="mt-3 rounded-xl bg-teal-50 p-4">
+              <p className="mt-3 rounded-xl bg-indigo-50 p-4">
                 <strong>Gợi ý luyện tập</strong> ·{" "}
                 {data.next_questions[competency].replace(
                   competency,

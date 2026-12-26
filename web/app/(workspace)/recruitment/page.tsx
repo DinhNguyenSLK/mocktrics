@@ -232,13 +232,13 @@ function JobPanel({
               key={a.id}
               className={
                 "w-full text-left p-3 rounded-lg hover:bg-slate-50 " +
-                (a.id === person ? "bg-teal-50 text-teal-900" : "")
+                (a.id === person ? "bg-indigo-50 text-indigo-900" : "")
               }
               onClick={() => choose(a.id)}
             >
               <strong>{a.name}</strong>
               <p className="muted text-xs">{a.email}</p>
-              <p className="mt-1 text-teal-700">{status(a)}</p>
+              <p className="mt-1 text-indigo-600">{status(a)}</p>
             </button>
           ))}
         </div>
@@ -265,7 +265,7 @@ function Profile({
     <div className="stack min-w-0">
       <section className={card + " stack"}>
         <header>
-          <p className="font-semibold text-teal-700">{status(candidate)}</p>
+          <p className="font-semibold text-indigo-600">{status(candidate)}</p>
           <h2>{candidate.name}</h2>
           <p className="muted">{candidate.email}</p>
         </header>
