@@ -4,10 +4,18 @@ Follow [workspace setup](workspace.md) before opening the app. Registration crea
 
 ## Candidate
 
-1. Open [registration](http://localhost:3000/register). Enter a name, email and password of 12 to 128 characters.
-2. Open [practice](http://localhost:3000/practice). For manual practice, select a position, level, duration and any subset of competencies. For personalization, provide a JD and upload a CV, complete [profile analysis](profiling.md), then adjust the competencies and duration. Toggle optional coding by difficulty (`easy`, `medium`, `hard`); its time budget is allocated inside the chosen total duration. Review the live plan preview (competency list, question counts and time allocation) and data processing notice before consenting.
+1. Open [registration](http://localhost:3000/register). Enter a name, email and password of 12 to 128 characters. On first sign-in, choose a target role and level. Returning candidates without a saved level confirm their existing role and choose a level.
+2. Open [practice](http://localhost:3000/practice). For manual practice (without CV/JD) or [quick practice](http://localhost:3000/quick-practice), select a position, level, duration and any subset of competencies. For personalization, provide a JD and upload a CV, review and optionally edit the JD-inferred role and level on the confirmation screen, complete [profile analysis](profiling.md), then adjust the competencies and duration. Toggle optional coding by difficulty (`easy`, `medium`, `hard`); its time budget is allocated inside the chosen total duration. Review the live plan preview (competency list, question counts and time allocation) and data processing notice before consenting.
 3. Answer the timed questions in any order by switching competencies in the session navigator. Use the coding phase when enabled (or after finishing all oral competencies). Running public examples and submitting a solution are separate actions.
 4. End the interview and choose single grading or council review. Return to [history](http://localhost:3000/history) to reopen your own sessions and feedback within the retention period. Model-based analysis and grading require a configured provider and may incur charges.
+
+## Goals and long-term memory
+
+Edit the default position and level on the [dashboard](http://localhost:3000/dashboard). Practice, quick drills, job creation and CV analysis start with these defaults. A saved job or explicit practice link takes precedence. Local changes affect only the current task. If the target is disabled for CV analysis, choose an enabled role for that analysis.
+
+`PUT /api/practice/memory` accepts only `target_role` and `target_level`. The dashboard displays the active role's plan from `improvement_plans`. Grading replaces only the plan for the practiced role. The last score below 4 out of 5 for a competency makes it a priority until a later score reaches 4 or higher. Manual question selection changes the scope of one session without editing memory.
+
+Existing plans are associated with their saved role. Both positions share the memory retention period. Deleting memory or reaching expiry clears goals, scores and plans and prompts for a new goal on the next workspace load.
 
 ## Administrator
 
