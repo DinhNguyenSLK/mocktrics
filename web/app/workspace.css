@@ -3853,3 +3853,226 @@ dialog.vault-viewer-dialog {
     padding: 16px 18px;
   }
 }
+
+/* JD target confirmation step */
+.vault-icon-badge.blocked {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+.confirm-target-card {
+  max-width: 780px;
+}
+.confirm-source-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.confirm-fields-box {
+  display: grid;
+  border: 1px solid #e4e6f6;
+  border-radius: 14px;
+  background: #fafbff;
+  overflow: hidden;
+}
+.confirm-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.confirm-row + .confirm-row {
+  border-top: 1px solid #eceef9;
+}
+.confirm-label {
+  font-size: 13px;
+  font-weight: 640;
+  color: #535b7a;
+}
+.confirm-value-wrap {
+  min-width: 0;
+}
+.confirm-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 3px 10px;
+  border-radius: 8px;
+  border: 1px solid #d5d7f5;
+  background: white;
+  color: #4338ca;
+  font-size: 12px;
+  font-weight: 600;
+}
+.confirm-edit-btn:hover {
+  background: #f1f0ff;
+  border-color: #b7b4f7;
+}
+.confirm-blocked-box {
+  border: 1px solid #fecaca;
+  border-radius: 14px;
+  background: #fef2f2;
+  padding: 16px 18px;
+}
+.confirm-warn-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  border: 1px solid #f5d08a;
+  border-radius: 13px;
+  background: #fffbeb;
+  color: #78350f;
+  padding: 13px 15px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.confirm-info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid #c7d2fe;
+  border-radius: 13px;
+  background: #eef2ff;
+  color: #312e81;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  .confirm-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+/* 3-step pipeline indicator, redacted CV viewer, and Step 3 gap/weak summary */
+.pipeline-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  list-style: none;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f5f6ff;
+  border: 1px solid #e4e6f8;
+  font-size: 12.5px;
+  color: #646c8f;
+}
+.pipeline-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 560;
+}
+.pipeline-steps li.done {
+  color: #047857;
+}
+.pipeline-steps li.active {
+  color: #4338ca;
+  font-weight: 660;
+}
+.pipeline-step-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  background: #e6e8f6;
+  color: #535b7a;
+}
+.pipeline-steps li.done .pipeline-step-dot {
+  background: #d1fae5;
+  color: #047857;
+}
+.pipeline-steps li.active .pipeline-step-dot {
+  background: #4f46e5;
+  color: white;
+}
+.confirm-redact-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 15px;
+  border-radius: 13px;
+  background: #f4fbf8;
+  border: 1px solid #bce8d5;
+}
+.redacted-cv-sheet {
+  max-height: 54vh;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  padding: 16px 18px;
+}
+.redacted-cv-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.redacted-cv-editor {
+  min-height: 280px;
+  max-height: 52vh;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  resize: vertical;
+}
+.profile-gap-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.profile-gap-col {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fafbff;
+  border: 1px solid #e8eaf8;
+}
+.profile-gap-heading {
+  font-size: 12.5px;
+  font-weight: 700;
+  display: block;
+}
+.profile-gap-heading.missing {
+  color: #b91c1c;
+}
+.profile-gap-heading.weak {
+  color: #b45309;
+}
+.profile-gap-heading.covered {
+  color: #047857;
+}
+.profile-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.profile-badge.missing {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.profile-badge.weak {
+  background: #fef3c7;
+  color: #92400e;
+}
+.profile-badge.covered {
+  background: #d1fae5;
+  color: #065f46;
+}
+@media (max-width: 760px) {
+  .profile-gap-summary {
+    grid-template-columns: 1fr;
+  }
+}

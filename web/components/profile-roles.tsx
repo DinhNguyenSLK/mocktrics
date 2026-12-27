@@ -55,8 +55,9 @@ export function ProfileRoles() {
     >
       <h2>Vị trí phân tích hồ sơ</h2>
       <p className="muted">
-        Ứng viên thấy mô tả và từ khóa khi chọn vị trí. Mỗi dòng là một từ khóa
-        hoặc cụm từ riêng biệt. Tắt cả hai vị trí sẽ dừng phân tích hồ sơ.
+        Mô tả và từ khóa dùng để nhận diện vị trí từ JD và kiểm soát các vị trí
+        được mở khi phân tích hồ sơ. Mỗi dòng là một từ khóa hoặc cụm từ riêng
+        biệt. Tắt cả hai vị trí sẽ dừng phân tích hồ sơ.
       </p>
       {error && <p role="alert">{error}</p>}
       {policy && (
