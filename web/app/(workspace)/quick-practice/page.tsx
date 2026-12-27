@@ -16,6 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { api, difficulties, message, types } from "@/lib/api";
+import { usePracticeGoal } from "@/lib/workspace";
 import { ReportIssueModal } from "@/components/report-issue";
 import type { Difficulty, Session } from "../practice/types";
 
@@ -72,15 +73,19 @@ type DrillRunResponse = {
     timeout: number;
     runtime_ms: number;
   };
-  cases: { case_id: string; status: "passed" | "failed" | "error" | "timeout" }[];
+  cases: {
+    case_id: string;
+    status: "passed" | "failed" | "error" | "timeout";
+  }[];
   attempt: CodingAttempt;
 };
 
 function TheoryDrillTab() {
+  const goal = usePracticeGoal();
   const router = useRouter();
   const [topics, setTopics] = useState<TopicSummary[]>();
-  const [role, setRole] = useState<"backend" | "frontend">("backend");
-  const [level, setLevel] = useState<"intern" | "junior">("intern");
+  const [role, setRole] = useState<"backend" | "frontend">(goal.target_role);
+  const [level, setLevel] = useState<"intern" | "junior">(goal.target_level);
   const [difficulty, setDifficulty] = useState<"all" | Difficulty>("all");
   const [qType, setQType] = useState<
     "all" | "technical" | "behavioral" | "situational"
@@ -96,8 +101,6 @@ function TheoryDrillTab() {
       .then((rows) => {
         if (!alive) return;
         setTopics(rows);
-        const first = rows.find((r) => r.role === "backend");
-        if (first) setSelected([first.competency_id]);
       })
       .catch((err) => {
         if (alive) setError(message(err));
@@ -112,11 +115,9 @@ function TheoryDrillTab() {
     [topics, role],
   );
 
-  function switchRole(next: "backend" | "frontend") {
-    setRole(next);
-    const first = (topics ?? []).find((t) => t.role === next);
-    setSelected(first ? [first.competency_id] : []);
-  }
+  useEffect(() => {
+    setSelected(roleTopics.length ? [roleTopics[0].competency_id] : []);
+  }, [roleTopics]);
 
   function toggle(cid: string) {
     setSelected((prev) =>
@@ -148,7 +149,9 @@ function TheoryDrillTab() {
         question_type: qType,
         duration_min: duration,
       });
-      router.push("/practice?session=" + encodeURIComponent(session.session_id));
+      router.push(
+        "/practice?session=" + encodeURIComponent(session.session_id),
+      );
     } catch (err) {
       setError(message(err));
       setBusy(false);
@@ -171,9 +174,7 @@ function TheoryDrillTab() {
           Vị trí
           <select
             value={role}
-            onChange={(e) =>
-              switchRole(e.target.value as "backend" | "frontend")
-            }
+            onChange={(e) => setRole(e.target.value as "backend" | "frontend")}
           >
             <option value="backend">Backend</option>
             <option value="frontend">Frontend</option>
@@ -193,7 +194,9 @@ function TheoryDrillTab() {
           Độ khó
           <select
             value={difficulty}
-            onChange={(e) => setDifficulty(e.target.value as "all" | Difficulty)}
+            onChange={(e) =>
+              setDifficulty(e.target.value as "all" | Difficulty)
+            }
           >
             <option value="all">Tất cả độ khó</option>
             <option value="easy">Dễ</option>
@@ -208,10 +211,7 @@ function TheoryDrillTab() {
             onChange={(e) =>
               setQType(
                 e.target.value as
-                  | "all"
-                  | "technical"
-                  | "behavioral"
-                  | "situational",
+                  "all" | "technical" | "behavioral" | "situational",
               )
             }
           >
@@ -412,7 +412,9 @@ function CodingDrillTab({ initialTaskId }: { initialTaskId?: string | null }) {
             aria-label="Lọc độ khó bài code"
             className="!w-auto"
             value={diffFilter}
-            onChange={(e) => setDiffFilter(e.target.value as "all" | Difficulty)}
+            onChange={(e) =>
+              setDiffFilter(e.target.value as "all" | Difficulty)
+            }
           >
             <option value="all">Mọi độ khó</option>
             <option value="easy">Dễ</option>
@@ -424,9 +426,7 @@ function CodingDrillTab({ initialTaskId }: { initialTaskId?: string | null }) {
             className="!w-auto"
             value={langFilter}
             onChange={(e) =>
-              setLangFilter(
-                e.target.value as "all" | "python" | "javascript",
-              )
+              setLangFilter(e.target.value as "all" | "python" | "javascript")
             }
           >
             <option value="all">Mọi ngôn ngữ</option>
@@ -657,7 +657,11 @@ function QuickPracticeContent() {
         </div>
       </div>
 
-      <div className="portal-tabs" role="tablist" aria-label="Chế độ luyện nhanh">
+      <div
+        className="portal-tabs"
+        role="tablist"
+        aria-label="Chế độ luyện nhanh"
+      >
         <button
           type="button"
           role="tab"

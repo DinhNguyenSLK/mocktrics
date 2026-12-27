@@ -38,6 +38,7 @@ import {
   DocumentViewerModal,
   type DocumentPreviewTarget,
 } from "@/components/document-viewer";
+import { usePracticeGoal } from "@/lib/workspace";
 import { ProfileForm } from "@/components/practice-profile";
 import { Results, type Profile } from "./results";
 import { dateTime } from "../practice/types";
@@ -51,6 +52,7 @@ function LibraryTab({
   library?: LibraryView;
   reload: () => Promise<void>;
 }) {
+  const goal = usePracticeGoal();
   const [cvTitle, setCvTitle] = useState("");
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [cvDragging, setCvDragging] = useState(false);
@@ -58,8 +60,8 @@ function LibraryTab({
 
   const [jobTitle, setJobTitle] = useState("");
   const [company, setCompany] = useState("");
-  const [jobRole, setJobRole] = useState<"backend" | "frontend">("backend");
-  const [jobLevel, setJobLevel] = useState<"intern" | "junior">("intern");
+  const [jobRole, setJobRole] = useState<"backend" | "frontend">(goal.target_role);
+  const [jobLevel, setJobLevel] = useState<"intern" | "junior">(goal.target_level);
   const [jdMode, setJdMode] = useState<"text" | "file">("text");
   const [jdText, setJdText] = useState("");
   const [jdFile, setJdFile] = useState<File | null>(null);

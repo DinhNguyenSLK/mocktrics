@@ -5,7 +5,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type FormEvent,
   type ReactNode,
 } from "react";
 import Link from "next/link";
@@ -35,26 +34,17 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { api, label, message } from "@/lib/api";
-import { useWorkspace } from "@/lib/workspace";
+import { usePracticeGoal, useWorkspace } from "@/lib/workspace";
+import { GoalForm } from "@/components/practice-goal";
 import { Modal } from "@/components/controls";
-import {
-  type CandidateMemory,
-  type DashboardData,
-  dateTime,
-} from "../practice/types";
+import { type DashboardData, dateTime } from "../practice/types";
 import {
   CompetencyRadarChart,
   FrequencyPanel,
   ScoreTrendChart,
 } from "./charts";
 
-function ScrollReveal({
-  children,
-  id,
-}: {
-  children: ReactNode;
-  id?: string;
-}) {
+function ScrollReveal({ children, id }: { children: ReactNode; id?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -98,12 +88,7 @@ function MiniWave({
   id: string;
 }) {
   return (
-    <svg
-      className="cand-kpi-wave"
-      viewBox="0 0 110 58"
-      fill="none"
-      aria-hidden
-    >
+    <svg className="cand-kpi-wave" viewBox="0 0 110 58" fill="none" aria-hidden>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={fill} stopOpacity="0.28" />
@@ -125,142 +110,6 @@ function MiniWave({
   );
 }
 
-function MemoryEditorModal({
-  memory,
-  competencies,
-  close,
-  onSaved,
-}: {
-  memory: CandidateMemory | null;
-  competencies: Record<string, string>;
-  close: () => void;
-  onSaved: () => Promise<void>;
-}) {
-  const [role, setRole] = useState<"backend" | "frontend">(
-    memory?.target_role ?? "backend",
-  );
-  const [weak, setWeak] = useState<string[]>(memory?.weak_competencies ?? []);
-  const [planText, setPlanText] = useState(
-    (memory?.improvement_plan ?? []).join("\n"),
-  );
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const roleComps = useMemo(
-    () =>
-      Object.entries(competencies).filter(([id]) => id.startsWith(role + ".")),
-    [competencies, role],
-  );
-
-  function switchRole(next: "backend" | "frontend") {
-    setRole(next);
-    setWeak((prev) => prev.filter((id) => id.startsWith(next + ".")));
-  }
-
-  function toggleWeak(id: string) {
-    setWeak((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-  }
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setError("");
-    const planLines = planText
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
-    try {
-      await api("practice/memory", "PUT", {
-        target_role: role,
-        weak_competencies: weak.filter((id) => id.startsWith(role + ".")),
-        improvement_plan: planLines,
-      });
-      await onSaved();
-      close();
-    } catch (err) {
-      setError(message(err));
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Modal title="Chỉnh sửa mục tiêu & hồ sơ luyện tập" close={close}>
-      <form className="stack" onSubmit={submit}>
-        <label>
-          Vị trí mục tiêu
-          <select
-            aria-label="Vị trí mục tiêu"
-            value={role}
-            onChange={(e) =>
-              switchRole(e.target.value as "backend" | "frontend")
-            }
-          >
-            <option value="backend">Backend</option>
-            <option value="frontend">Frontend</option>
-          </select>
-        </label>
-
-        <div>
-          <strong className="block text-sm mb-2">
-            Năng lực cần ưu tiên ôn tập ({weak.length})
-          </strong>
-          <div className="cand-modal-chips">
-            {roleComps.map(([id, text]) => {
-              const selected = weak.includes(id);
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={selected}
-                  className={
-                    selected ? "setup-comp-btn selected" : "setup-comp-btn"
-                  }
-                  onClick={() => toggleWeak(id)}
-                >
-                  <span className="setup-comp-check" aria-hidden>
-                    {selected && <Check size={12} />}
-                  </span>
-                  <span className="text-left text-xs font-medium">{text}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <label>
-          Kế hoạch cải thiện (mỗi dòng một mục tiêu)
-          <textarea
-            rows={4}
-            maxLength={1200}
-            value={planText}
-            onChange={(e) => setPlanText(e.target.value)}
-            placeholder="Ví dụ: Ôn lại idempotency, phân tích kế hoạch thực thi truy vấn…"
-            className="interview-textarea"
-          />
-        </label>
-
-        <p className="muted text-xs">
-          Hệ thống tự động loại bỏ thông tin cá nhân (PII) và thuộc tính nhạy
-          cảm trước khi lưu.
-        </p>
-
-        {error && <p role="alert">{error}</p>}
-
-        <div className="flex justify-end gap-3 flex-wrap">
-          <button type="button" className="secondary" onClick={close}>
-            Hủy
-          </button>
-          <button type="submit" className="primary" disabled={busy}>
-            {busy ? "Đang lưu…" : "Lưu thay đổi"}
-          </button>
-        </div>
-      </form>
-    </Modal>
-  );
-}
-
 type SuggestionCard = {
   id: string;
   tone: "lavender" | "mint" | "amber";
@@ -273,8 +122,10 @@ type SuggestionCard = {
 export function CandidateDashboard() {
   const {
     user,
+    setGoal,
     catalog: { competencies },
   } = useWorkspace();
+  const goal = usePracticeGoal();
   const [data, setData] = useState<DashboardData>();
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
@@ -300,7 +151,7 @@ export function CandidateDashboard() {
     try {
       await api("practice/memory", "DELETE");
       setConfirmDelete(false);
-      await load();
+      setGoal(null);
     } catch (err) {
       setError(message(err));
     } finally {
@@ -316,7 +167,7 @@ export function CandidateDashboard() {
 
   const suggestions = useMemo<SuggestionCard[]>(() => {
     const memory = data?.memory ?? null;
-    const role = memory?.target_role ?? "backend";
+    const role = goal.target_role;
     const weakList = memory?.weak_competencies ?? [];
     const cards: SuggestionCard[] = [];
     const tones: Array<"lavender" | "mint" | "amber"> = [
@@ -362,7 +213,7 @@ export function CandidateDashboard() {
     }
 
     return cards.slice(0, 3);
-  }, [data, nameOf]);
+  }, [data, nameOf, goal.target_role]);
 
   if (error && !data) {
     return (
@@ -378,9 +229,9 @@ export function CandidateDashboard() {
   if (!data) return <p role="status">Đang tải bảng theo dõi luyện tập…</p>;
 
   const memory = data.memory;
-  const targetRole = memory?.target_role ?? "backend";
+  const targetRole = goal.target_role;
   const weakList = memory?.weak_competencies ?? [];
-  const planList = memory?.improvement_plan ?? [];
+  const planList = memory?.improvement_plans?.[targetRole] ?? [];
   const primaryWeakId = weakList[0] ?? null;
   const primaryWeakName = primaryWeakId ? nameOf(primaryWeakId) : null;
   const longestStreak = Math.max(data.streak_days, data.longest_streak ?? 0);
@@ -422,10 +273,12 @@ export function CandidateDashboard() {
               type="button"
               className="cand-role-pill"
               onClick={() => setEditing(true)}
-              title="Bấm để đổi vị trí mục tiêu hoặc năng lực ưu tiên"
+              title="Đổi vị trí và cấp độ mục tiêu"
             >
               <Target size={14} aria-hidden />
-              <span>Mục tiêu: {label(targetRole)}</span>
+              <span>
+                Mục tiêu: {label(targetRole)} · {label(goal.target_level)}
+              </span>
               <ChevronDown size={14} aria-hidden />
             </button>
           </div>
@@ -445,7 +298,10 @@ export function CandidateDashboard() {
       {error && <p role="alert">{error}</p>}
 
       {/* 2. 4 KPI Stat Cards */}
-      <section className="cand-kpi-grid" aria-label="Chỉ số luyện tập tổng quan">
+      <section
+        className="cand-kpi-grid"
+        aria-label="Chỉ số luyện tập tổng quan"
+      >
         <article className="cand-kpi-card">
           <span className="cand-kpi-icon indigo" aria-hidden>
             <Play size={18} fill="currentColor" />
@@ -530,10 +386,7 @@ export function CandidateDashboard() {
                 {primaryWeakName ?? "Chưa có"}
               </strong>
             )}
-            <span
-              className="cand-kpi-sub"
-              title={primaryWeakName ?? undefined}
-            >
+            <span className="cand-kpi-sub" title={primaryWeakName ?? undefined}>
               {readiness !== null
                 ? primaryWeakName
                   ? `Ôn tiếp: ${primaryWeakName}`
@@ -595,7 +448,9 @@ export function CandidateDashboard() {
                 </div>
               </div>
               <Link
-                href={weakList.length > 0 ? "/practice?focus=weak" : "/practice"}
+                href={
+                  weakList.length > 0 ? "/practice?focus=weak" : "/practice"
+                }
                 className="cand-action-btn indigo"
               >
                 Bắt đầu ngay
@@ -824,9 +679,9 @@ export function CandidateDashboard() {
           <div className="cand-privacy-strip">
             <ShieldCheck size={16} className="shrink-0 text-indigo-600" />
             <span>
-              Chỉ lưu vị trí mục tiêu, điểm năng lực qua các phiên và kế hoạch
-              ôn tập. <strong>Không lưu</strong> họ tên, email, thông tin nhạy
-              cảm hay nguyên văn CV. Tự động xóa sau{" "}
+              Lưu vị trí, cấp độ mục tiêu, điểm năng lực qua các phiên và kế
+              hoạch ôn tập. <strong>Không lưu</strong> họ tên, email, thông tin
+              nhạy cảm hay nguyên văn CV. Tự động xóa sau{" "}
               <strong>{data.retention_days} ngày</strong>.
             </span>
           </div>
@@ -836,7 +691,7 @@ export function CandidateDashboard() {
               <div>
                 <span className="cand-mem-label">Vị trí mục tiêu</span>
                 <strong className="capitalize">
-                  {label(memory.target_role)}
+                  {label(memory.target_role)} · {label(goal.target_level)}
                 </strong>
               </div>
               <div>
@@ -856,19 +711,19 @@ export function CandidateDashboard() {
             <p className="muted">
               Chưa có dữ liệu cá nhân hóa nào được lưu. Bạn có thể hoàn thành
               một phiên luyện hoặc bấm <strong>Thiết lập mục tiêu</strong> để
-              chọn vị trí và năng lực muốn ưu tiên.
+              chọn vị trí và cấp độ.
             </p>
           )}
         </section>
       </ScrollReveal>
 
       {editing && (
-        <MemoryEditorModal
-          memory={memory}
-          competencies={competencies}
+        <Modal
+          title="Chỉnh sửa mục tiêu luyện tập"
           close={() => setEditing(false)}
-          onSaved={load}
-        />
+        >
+          <GoalForm close={() => setEditing(false)} onSaved={load} />
+        </Modal>
       )}
 
       {confirmDelete && (
@@ -880,9 +735,8 @@ export function CandidateDashboard() {
             <div className="interview-modal-warn">
               <AlertTriangle size={18} className="shrink-0 mt-0.5" />
               <p>
-                Hành động này sẽ xóa sạch vị trí mục tiêu, danh sách năng lực
-                yếu, biểu đồ điểm đã lưu và kế hoạch cải thiện. Phiên luyện tiếp
-                theo sẽ bắt đầu hoàn toàn mới.
+                Thao tác này xóa mục tiêu, điểm và kế hoạch cải thiện của cả hai
+                vị trí trong bộ nhớ. Bạn sẽ cần chọn lại mục tiêu.
               </p>
             </div>
             <div className="flex justify-end gap-3 flex-wrap">

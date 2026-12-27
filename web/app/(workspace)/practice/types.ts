@@ -175,9 +175,10 @@ export type SessionRecord = {
 export type CandidateMemory = {
   candidate_id: string;
   target_role: "backend" | "frontend";
+  target_level: "intern" | "junior" | null;
   weak_competencies: string[];
   sessions: SessionRecord[];
-  improvement_plan: string[];
+  improvement_plans: Partial<Record<"backend" | "frontend", string[]>>;
   updated_at: number;
   retention_until: number;
 };

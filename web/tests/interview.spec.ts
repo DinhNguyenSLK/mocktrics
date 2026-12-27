@@ -19,7 +19,9 @@ test("hybrid interview keeps question pinned, collapses history, supports voice,
               {
                 isFinal: true,
                 length: 1,
-                0: { transcript: "Tôi dùng idempotency key để chống trùng lặp." },
+                0: {
+                  transcript: "Tôi dùng idempotency key để chống trùng lặp.",
+                },
               },
             ],
           });
@@ -74,6 +76,11 @@ test("hybrid interview keeps question pinned, collapses history, supports voice,
     transcript: [],
   };
 
+  await page.route("**/api/practice/memory", (route) =>
+    route.fulfill({
+      json: { memory: { target_role: "backend", target_level: "intern" } },
+    }),
+  );
   await page.route("**/api/session", (route) =>
     route.fulfill({
       json: {
@@ -268,9 +275,7 @@ test("hybrid interview keeps question pinned, collapses history, supports voice,
   });
   await expect(voiceButton).toBeVisible();
   await voiceButton.click();
-  await expect(page.getByLabel("Câu trả lời")).toHaveValue(
-    /idempotency key/,
-  );
+  await expect(page.getByLabel("Câu trả lời")).toHaveValue(/idempotency key/);
 
   // Submit turn 1 -> AI probes while original question stays pinned
   await page.getByRole("button", { name: "Gửi câu trả lời" }).click();
@@ -363,7 +368,12 @@ test("candidate previews competency allocation, configures coding budget, switch
     }),
   );
   await page.route("**/api/practice/memory", (route) =>
-    route.fulfill({ json: { memory: null, retention_days: 90 } }),
+    route.fulfill({
+      json: {
+        memory: { target_role: "backend", target_level: "junior" },
+        retention_days: 90,
+      },
+    }),
   );
   await page.route("**/api/practice/preview", (route) => {
     const body = route.request().postDataJSON();
@@ -371,7 +381,10 @@ test("candidate previews competency allocation, configures coding budget, switch
     const codingEnabled = Boolean(body.coding?.enabled);
     const codingMin = codingEnabled ? (body.coding?.minutes ?? 5) : 0;
     const selected: { competency_id: string }[] =
-      body.request.required_competencies ?? [];
+      body.request.required_competencies ??
+      ["backend.api_design", "backend.database", "backend.security_basics"].map(
+        (competency_id) => ({ competency_id }),
+      );
     const oral = Math.max(0, body.request.duration_min - codingMin);
     const perSection = selected.length
       ? Math.max(1, Math.floor(oral / selected.length))
@@ -547,7 +560,9 @@ test("candidate previews competency allocation, configures coding budget, switch
   await expect(preview).not.toContainText("Bảo mật ứng dụng");
 
   // Toggle coding on -> shows 5 min coding allocated inside 30 min total (25 min oral)
-  await page.getByRole("switch", { name: "Bật hoặc tắt bài lập trình" }).click();
+  await page
+    .getByRole("switch", { name: "Bật hoặc tắt bài lập trình" })
+    .click();
   await expect(preview).toContainText("Bài lập trình · Mức Dễ");
   await expect(preview).toContainText("Hỏi đáp: 25 phút");
   await expect(preview).toContainText("Bài lập trình: 5 phút");
@@ -633,7 +648,5 @@ test("admin configures coding task difficulty and time budget", async ({
     difficulty: "medium",
     est_minutes: 12,
   });
-  await expect(
-    page.getByText("Đã lưu cấu hình bài lập trình."),
-  ).toBeVisible();
+  await expect(page.getByText("Đã lưu cấu hình bài lập trình.")).toBeVisible();
 });

@@ -9,6 +9,11 @@ const COMPETENCIES = {
 test("candidate portal exposes 3-group navigation, quick practice 2 tabs, CV/JD library and mistakes review", async ({
   page,
 }) => {
+  await page.route("**/api/practice/memory", (route) =>
+    route.fulfill({
+      json: { memory: { target_role: "backend", target_level: "junior" } },
+    }),
+  );
   await page.route("**/api/session", (route) =>
     route.fulfill({
       json: {
@@ -63,7 +68,13 @@ test("candidate portal exposes 3-group navigation, quick practice 2 tabs, CV/JD 
   await page.route("**/api/quick-practice/coding/ct-01/run", (route) =>
     route.fulfill({
       json: {
-        results: { passed: 1, failed: 0, errors: 0, timeout: 0, runtime_ms: 28 },
+        results: {
+          passed: 1,
+          failed: 0,
+          errors: 0,
+          timeout: 0,
+          runtime_ms: 28,
+        },
         cases: [{ case_id: "s1", status: "passed" }],
         attempt: {
           attempt_id: "a1",
@@ -176,6 +187,7 @@ test("candidate portal exposes 3-group navigation, quick practice 2 tabs, CV/JD 
   await expect(nav).toContainText("Hồ sơ & Phân tích");
   await expect(nav.getByRole("link")).toHaveCount(5);
 
+  await expect(page.getByLabel("Cấp bậc")).toHaveValue("junior");
   await expect(page.getByText("12 câu khả dụng")).toBeVisible();
   await page.getByRole("tab", { name: "Luyện Code (IDE)" }).click();
   await expect(page.getByText("Sample Test Cases (1)")).toBeVisible();
@@ -372,5 +384,7 @@ test("admin portal exposes 4 dedicated sections with coding verify, agent policy
   await nav.getByRole("link", { name: "Cấu hình Interview Agent" }).click();
   await page.getByLabel("Chính sách Intern Số lượt hỏi xoáy tối đa").fill("3");
   await page.getByRole("button", { name: "Lưu chính sách Agent" }).click();
-  await expect(page.getByText(/Đã lưu chính sách Interview Agent/)).toBeVisible();
+  await expect(
+    page.getByText(/Đã lưu chính sách Interview Agent/),
+  ).toBeVisible();
 });

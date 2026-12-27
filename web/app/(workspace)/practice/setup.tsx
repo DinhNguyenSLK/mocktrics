@@ -16,14 +16,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { api, difficulties, message } from "@/lib/api";
-import { useWorkspace } from "@/lib/workspace";
+import { usePracticeGoal, useWorkspace } from "@/lib/workspace";
 import { ProfileForm } from "@/components/practice-profile";
 import { Results, type Profile } from "../profiles/results";
 import type {
-  CandidateMemory,
   Difficulty,
   InterviewRound,
-  MemoryView,
   PracticePreview,
   Session,
 } from "./types";
@@ -105,9 +103,7 @@ function PlanPreviewCard({
       ) : error ? (
         <p role="alert">{error}</p>
       ) : !preview ? (
-        <div className="setup-preview-empty">
-          Đang tải kế hoạch phỏng vấn…
-        </div>
+        <div className="setup-preview-empty">Đang tải kế hoạch phỏng vấn…</div>
       ) : (
         <>
           {preview.memory_applied && (
@@ -254,7 +250,9 @@ function PlanPreviewCard({
           {preview.warnings.length > 0 && (
             <ul className="setup-warnings">
               {preview.warnings
-                .filter((w) => !w.includes("Không đủ thời gian hoặc câu hỏi riêng"))
+                .filter(
+                  (w) => !w.includes("Không đủ thời gian hoặc câu hỏi riêng"),
+                )
                 .map((warning) => (
                   <li key={warning}>{warning}</li>
                 ))}
@@ -262,9 +260,9 @@ function PlanPreviewCard({
           )}
 
           <p className="setup-preview-foot">
-            Khi vào phòng, bạn có thể <strong>chọn luyện tự do từng năng lực</strong>{" "}
-            hoặc chuyển sang bài lập trình bất cứ lúc nào thay vì bắt buộc theo
-            thứ tự.
+            Khi vào phòng, bạn có thể{" "}
+            <strong>chọn luyện tự do từng năng lực</strong> hoặc chuyển sang bài
+            lập trình bất cứ lúc nào thay vì bắt buộc theo thứ tự.
           </p>
         </>
       )}
@@ -282,21 +280,21 @@ function Configurator({
   const {
     catalog: { competencies },
   } = useWorkspace();
+  const goal = usePracticeGoal();
   const searchParams = useSearchParams();
   const initialComp = searchParams.get("competency");
   const paramRole = searchParams.get("role");
   const paramLevel = searchParams.get("level");
-  const initialRole: "backend" | "frontend" =
-    profile?.role === "frontend"
-      ? "frontend"
-      : paramRole === "frontend" || initialComp?.startsWith("frontend.")
-        ? "frontend"
-        : "backend";
-  const [role, setRole] = useState<"backend" | "frontend">(initialRole);
+  const requestedRole = paramRole ?? initialComp?.split(".")[0];
+  const [role, setRole] = useState<"backend" | "frontend">(
+    requestedRole === "backend" || requestedRole === "frontend"
+      ? requestedRole
+      : goal.target_role,
+  );
   const [level, setLevel] = useState<"intern" | "junior">(
-    profile?.target_level === "junior" || paramLevel === "junior"
-      ? "junior"
-      : "intern",
+    paramLevel === "junior" || paramLevel === "intern"
+      ? paramLevel
+      : goal.target_level,
   );
   const [round, setRound] = useState<InterviewRound>("full_loop");
   const [durationInput, setDurationInput] = useState("30");
@@ -325,7 +323,6 @@ function Configurator({
   }, [profile, roleCompetencies, initialComp, activeRole, competencies]);
 
   const [selectedIds, setSelectedIds] = useState<string[]>(defaultSelection);
-  const [memory, setMemory] = useState<CandidateMemory | null>(null);
   const [customSelection, setCustomSelection] = useState(
     Boolean(initialComp && competencies[initialComp]),
   );
@@ -335,42 +332,11 @@ function Configurator({
     setCustomSelection(
       Boolean(
         initialComp &&
-          initialComp.startsWith(activeRole + ".") &&
-          competencies[initialComp],
+        initialComp.startsWith(activeRole + ".") &&
+        competencies[initialComp],
       ),
     );
   }, [defaultSelection, initialComp, activeRole, competencies]);
-
-  useEffect(() => {
-    if (profile) return;
-    let alive = true;
-    fetch("/api/practice/memory", { cache: "no-store" })
-      .then((res) => (res.ok ? (res.json() as Promise<MemoryView>) : null))
-      .then((view) => {
-        if (!alive || !view?.memory) return;
-        setMemory(view.memory);
-        if (!initialComp && view.memory.target_role !== role) {
-          setRole(view.memory.target_role);
-        }
-      })
-      .catch(() => {
-        // Memory lookup is optional; setup still works normally if unavailable.
-      });
-    return () => {
-      alive = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile]);
-
-  const memoryWeakForRole = useMemo(() => {
-    if (!memory || memory.target_role !== activeRole) return [];
-    return memory.weak_competencies.filter((id) =>
-      id.startsWith(activeRole + "."),
-    );
-  }, [memory, activeRole]);
-
-  const memoryAutoActive =
-    !profile && !customSelection && memoryWeakForRole.length > 0;
 
   const [codingEnabled, setCodingEnabled] = useState(false);
   const [codingDifficulty, setCodingDifficulty] = useState<Difficulty>("easy");
@@ -378,6 +344,12 @@ function Configurator({
   const [customMinutes, setCustomMinutes] = useState(false);
 
   const [preview, setPreview] = useState<PracticePreview>();
+  const memoryWeakForRole =
+    preview?.role === activeRole
+      ? (preview.memory_weak_competencies ?? [])
+      : [];
+  const memoryAutoActive =
+    !profile && !customSelection && memoryWeakForRole.length > 0;
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -412,7 +384,7 @@ function Configurator({
         selected_competencies: validSelected,
       };
     }
-    if (memoryAutoActive) {
+    if (!customSelection) {
       return {
         role,
         target_level: level,
@@ -488,7 +460,7 @@ function Configurator({
     codingMinutes,
     customMinutes,
     profile,
-    memoryAutoActive,
+    customSelection,
     round,
   ]);
 
@@ -517,7 +489,9 @@ function Configurator({
   function selectDifficulty(next: Difficulty) {
     setCodingDifficulty(next);
     setCustomMinutes(false);
-    const opt = preview?.coding.options.find((item) => item.difficulty === next);
+    const opt = preview?.coding.options.find(
+      (item) => item.difficulty === next,
+    );
     setCodingMinutesInput(
       String(opt?.default_minutes ?? DIFFICULTY_FALLBACK_MIN[next]),
     );
@@ -657,7 +631,10 @@ function Configurator({
             </div>
           </div>
 
-          <section className="setup-comp-box" aria-label="Chọn năng lực muốn luyện">
+          <section
+            className="setup-comp-box"
+            aria-label="Chọn năng lực muốn luyện"
+          >
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div className="flex items-center gap-2">
                 <Layers size={16} className="text-indigo-600" aria-hidden />
@@ -667,7 +644,7 @@ function Configurator({
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                {!profile && memoryWeakForRole.length > 0 && customSelection && (
+                {!profile && customSelection && (
                   <button
                     type="button"
                     className="interview-ghost-btn"
@@ -676,7 +653,7 @@ function Configurator({
                       setSelectedIds(roleCompetencies.map(([id]) => id));
                     }}
                   >
-                    Ưu tiên theo bộ nhớ
+                    Dùng phạm vi mặc định
                   </button>
                 )}
                 <button
@@ -707,8 +684,8 @@ function Configurator({
                 <span>
                   Đang tự động ưu tiên{" "}
                   <strong>{memoryWeakForRole.length} năng lực yếu</strong> từ bộ
-                  nhớ dài hạn (≥ 60% câu hỏi). Bấm vào bất kỳ năng lực nào bên
-                  dưới nếu muốn tự chọn thủ công.
+                  nhớ dài hạn (≥ 60% câu hỏi). Thay đổi phạm vi bên dưới chỉ áp
+                  dụng cho buổi này.
                 </span>
               </p>
             ) : (
@@ -758,7 +735,10 @@ function Configurator({
             </div>
           </section>
 
-          <section className="setup-coding-box" aria-label="Tùy chọn bài lập trình">
+          <section
+            className="setup-coding-box"
+            aria-label="Tùy chọn bài lập trình"
+          >
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <span className="setup-coding-icon" aria-hidden>
@@ -832,7 +812,9 @@ function Configurator({
                   </label>
                   <p className="muted text-xs flex-1 min-w-[200px]">
                     Còn{" "}
-                    <strong>{Math.max(0, duration - codingMinutes)} phút</strong>{" "}
+                    <strong>
+                      {Math.max(0, duration - codingMinutes)} phút
+                    </strong>{" "}
                     cho phần hỏi đáp năng lực. Đề bài chỉ mở khi bạn vào phòng.
                   </p>
                 </div>

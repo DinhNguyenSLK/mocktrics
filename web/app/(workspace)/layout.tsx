@@ -24,7 +24,8 @@ import {
 import { api, User, Catalog, message } from "@/lib/api";
 import { Brand, Modal, Password } from "@/components/controls";
 
-import { Context } from "@/lib/workspace";
+import { FirstGoal } from "@/components/practice-goal";
+import { Context, type Workspace, type Goal } from "@/lib/workspace";
 
 type NavItem = {
   href: string;
@@ -122,7 +123,7 @@ function ChangePassword({ close }: { close: () => void }) {
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const [state, setState] = useState<{ user: User; catalog: Catalog }>();
+  const [state, setState] = useState<Workspace>();
   const [error, setError] = useState("");
   const [password, setPassword] = useState(false);
   const [open, setOpen] = useState(false);
@@ -134,15 +135,21 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     async function load() {
       try {
         const user = await api<User>("session");
-        const catalog =
-          user.role === "admin"
-            ? await api<Catalog>("questions")
-            : {
-                questions: [],
-                competencies:
-                  await api<Catalog["competencies"]>("competencies"),
-              };
-        if (alive) setState({ user, catalog });
+        if (user.role === "admin") {
+          const catalog = await api<Catalog>("questions");
+          if (alive) setState({ user, catalog, goal: null });
+          return;
+        }
+        const [competencies, { memory }] = await Promise.all([
+          api<Catalog["competencies"]>("competencies"),
+          api<{ memory: Goal | null }>("practice/memory"),
+        ]);
+        const goal = memory && {
+          target_role: memory.target_role,
+          target_level: memory.target_level,
+        };
+        if (alive)
+          setState({ user, catalog: { questions: [], competencies }, goal });
       } catch (err) {
         if (alive) setError(message(err));
       }
@@ -206,6 +213,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   const { user } = state;
   const admin = user.role === "admin";
+  const setGoal = (goal: Goal | null) => setState({ ...state, goal });
+  const workspace = { ...state, setGoal };
+  if (!admin && !state.goal?.target_level) {
+    return (
+      <Context.Provider value={workspace}>
+        {error && <p role="alert">{error}</p>}
+        <FirstGoal logout={logout} />
+      </Context.Provider>
+    );
+  }
   const groups = admin ? ADMIN_GROUPS : CANDIDATE_GROUPS;
   const allItems = groups.flatMap((group) => group.items);
   const activeItem = allItems.find(
@@ -226,7 +243,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const compactTopbar = !admin && path === "/dashboard";
 
   return (
-    <Context.Provider value={state}>
+    <Context.Provider value={workspace}>
       <div className={`workspace${admin ? " admin-portal" : ""}`}>
         {open && (
           <button
@@ -260,7 +277,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </div>
           )}
 
-          <nav aria-label={admin ? "Điều hướng quản trị" : "Điều hướng ứng viên"}>
+          <nav
+            aria-label={admin ? "Điều hướng quản trị" : "Điều hướng ứng viên"}
+          >
             {groups.map((group) => (
               <div key={group.caption} className="nav-group">
                 <div className="caption">{group.caption}</div>

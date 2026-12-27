@@ -6,6 +6,7 @@ test("candidate tracks dynamic score charts, edits and deletes long-term memory 
   let memory: Record<string, unknown> | null = {
     candidate_id: "cand-10",
     target_role: "backend",
+    target_level: "intern",
     weak_competencies: ["backend.api_design", "backend.database"],
     sessions: [
       {
@@ -39,10 +40,13 @@ test("candidate tracks dynamic score charts, edits and deletes long-term memory 
         },
       },
     ],
-    improvement_plan: [
-      "Ưu tiên ôn Thiết kế API: bổ sung xử lý idempotency và mã lỗi chuẩn.",
-      "Ôn Tối ưu Cơ sở dữ liệu: phân tích EXPLAIN ANALYZE cho truy vấn phức tạp.",
-    ],
+    improvement_plans: {
+      backend: [
+        "Ưu tiên ôn Thiết kế API: bổ sung xử lý idempotency và mã lỗi chuẩn.",
+        "Ôn Tối ưu Cơ sở dữ liệu: phân tích EXPLAIN ANALYZE cho truy vấn phức tạp.",
+      ],
+      frontend: ["Review state"],
+    },
     updated_at: 1735180000,
     retention_until: 1742956000,
   };
@@ -152,8 +156,8 @@ test("candidate tracks dynamic score charts, edits and deletes long-term memory 
           retention_until: 1742956000,
         }),
         target_role: body.target_role,
-        weak_competencies: body.weak_competencies,
-        improvement_plan: body.improvement_plan,
+        target_level: body.target_level,
+        weak_competencies: [],
       };
       return route.fulfill({ json: { memory, retention_days: 90 } });
     }
@@ -188,7 +192,9 @@ test("candidate tracks dynamic score charts, edits and deletes long-term memory 
   await expect(
     page.getByRole("img", { name: "Biểu đồ radar so sánh điểm các năng lực" }),
   ).toBeVisible();
-  await expect(page.getByText("Nhịp độ 8 tuần & 35 ngày gần nhất")).toBeVisible();
+  await expect(
+    page.getByText("Nhịp độ 8 tuần & 35 ngày gần nhất"),
+  ).toBeVisible();
 
   // Filter score trend chart by specific competency
   await page.getByRole("tab", { name: "Thiết kế API" }).click();
@@ -200,14 +206,16 @@ test("candidate tracks dynamic score charts, edits and deletes long-term memory 
   await page.getByRole("button", { name: /Mục tiêu: Backend/ }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Vị trí mục tiêu").selectOption("frontend");
-  await dialog.getByRole("button", { name: "Thiết kế Component" }).click();
+  await dialog.getByLabel("Cấp độ mục tiêu").selectOption("junior");
+  await expect(dialog.locator("textarea, [aria-pressed]")).toHaveCount(0);
   const putReq = page.waitForRequest("**/api/practice/memory");
   await dialog.getByRole("button", { name: "Lưu thay đổi" }).click();
-  expect((await putReq).postDataJSON()).toMatchObject({
+  expect((await putReq).postDataJSON()).toEqual({
     target_role: "frontend",
-    weak_competencies: ["frontend.component_design"],
+    target_level: "junior",
   });
-  await expect(page.getByText("Mục tiêu: Frontend")).toBeVisible();
+  await expect(page.getByText("Mục tiêu: Frontend · Junior")).toBeVisible();
+  await expect(page.getByText("Review state")).toBeVisible();
 
   // Mobile 390px responsiveness check
   await page.setViewportSize({ width: 390, height: 844 });
@@ -226,7 +234,7 @@ test("candidate tracks dynamic score charts, edits and deletes long-term memory 
   await page.getByRole("button", { name: "Xác nhận xóa" }).click();
   await delReq;
   await expect(
-    page.getByText(/Chưa có dữ liệu cá nhân hóa nào được lưu/),
+    page.getByRole("heading", { name: "Thiết lập mục tiêu luyện tập" }),
   ).toBeVisible();
 });
 
@@ -260,6 +268,7 @@ test("cold-start dashboard displays unlock trend guide and 5-competency role roa
         memory: {
           candidate_id: "cand-cold",
           target_role: "backend",
+          target_level: "intern",
           weak_competencies: ["backend.programming_fundamentals"],
           sessions: [
             {
@@ -269,7 +278,7 @@ test("cold-start dashboard displays unlock trend guide and 5-competency role roa
               scores: { "backend.programming_fundamentals": 2.0 },
             },
           ],
-          improvement_plan: ["Ôn lại cấu trúc dữ liệu cơ bản."],
+          improvement_plans: { backend: ["Ôn lại cấu trúc dữ liệu cơ bản."] },
           updated_at: 1735180000,
           retention_until: 1742956000,
         },
@@ -313,6 +322,11 @@ test("cold-start dashboard displays unlock trend guide and 5-competency role roa
     }),
   );
 
+  await page.route("**/api/practice/memory", (route) =>
+    route.fulfill({
+      json: { memory: { target_role: "backend", target_level: "intern" } },
+    }),
+  );
   await page.goto("/dashboard");
   await expect(
     page.getByText(/AI gợi ý tập trung ôn Lập trình nền tảng & CTDL/),
@@ -322,12 +336,19 @@ test("cold-start dashboard displays unlock trend guide and 5-competency role roa
   ).toBeVisible();
   await expect(page.getByText("Lộ trình năng lực Backend")).toBeVisible();
   await expect(page.getByText("Chưa đánh giá")).toHaveCount(4);
-  await expect(page.getByRole("link", { name: "Luyện", exact: true })).toHaveCount(4);
+  await expect(
+    page.getByRole("link", { name: "Luyện", exact: true }),
+  ).toHaveCount(4);
 });
 
 test("ended session renders grounded per-answer quotes, expected signals and STAR model answer", async ({
   page,
 }) => {
+  await page.route("**/api/practice/memory", (route) =>
+    route.fulfill({
+      json: { memory: { target_role: "backend", target_level: "intern" } },
+    }),
+  );
   const sid = "33333333-3333-3333-3333-333333333333";
   await page.route("**/api/session", (route) =>
     route.fulfill({
@@ -367,7 +388,8 @@ test("ended session renders grounded per-answer quotes, expected signals and STA
             competency_id: "backend.communication_collaboration",
             question_id: "beh-1",
             prompt: "Kể về lần bạn giải quyết xung đột kỹ thuật trong nhóm.",
-            answer: "Tôi viết bảng so sánh hai phương án API để cả nhóm thống nhất.",
+            answer:
+              "Tôi viết bảng so sánh hai phương án API để cả nhóm thống nhất.",
             guard: "clean",
             decision: { action: "end", reason: "completed", utterance: "..." },
           },
@@ -399,7 +421,8 @@ test("ended session renders grounded per-answer quotes, expected signals and STA
             question_id: "beh-1",
             competency_id: "backend.communication_collaboration",
             question_type: "behavioral",
-            question_text: "Kể về lần bạn giải quyết xung đột kỹ thuật trong nhóm.",
+            question_text:
+              "Kể về lần bạn giải quyết xung đột kỹ thuật trong nhóm.",
             turns: [1],
             strengths: [
               {
@@ -418,10 +441,13 @@ test("ended session renders grounded per-answer quotes, expected signals and STA
             ],
             sample_answer: "S/T/A/R mẫu",
             star_sample: {
-              situation: "Nhóm tranh luận giữa REST và GraphQL trước ngày chốt sprint.",
+              situation:
+                "Nhóm tranh luận giữa REST và GraphQL trước ngày chốt sprint.",
               task: "Cần thống nhất kiến trúc phù hợp tiến độ và dễ bảo trì.",
-              action: "Lập bảng so sánh tiêu chí, tổ chức họp 30 phút và thử nghiệm nhanh.",
-              result: "Nhóm chốt giải pháp trong ngày, hoàn thành đúng hạn không phát sinh lỗi.",
+              action:
+                "Lập bảng so sánh tiêu chí, tổ chức họp 30 phút và thử nghiệm nhanh.",
+              result:
+                "Nhóm chốt giải pháp trong ngày, hoàn thành đúng hạn không phát sinh lỗi.",
             },
           },
         ],
@@ -438,9 +464,7 @@ test("ended session renders grounded per-answer quotes, expected signals and STA
   await expect(
     page.getByText("Nêu rõ kết quả đo lường được và bài học rút ra"),
   ).toBeVisible();
-  await page
-    .getByText("Xem câu trả lời mẫu tốt hơn theo khung STAR")
-    .click();
+  await page.getByText("Xem câu trả lời mẫu tốt hơn theo khung STAR").click();
   await expect(page.getByText("Situation · Bối cảnh")).toBeVisible();
   await expect(page.getByText("Result · Kết quả")).toBeVisible();
 });
