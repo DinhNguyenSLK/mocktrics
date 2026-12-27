@@ -60,6 +60,8 @@ async def browser_boundary(request: Request, call_next):
             return JSONResponse({"detail": "Yêu cầu phải dùng JSON."}, status_code=415)
     if request.method == "POST" and request.url.path.rstrip("/") in {
         "/api/profiles",
+        "/api/profiles/infer",
+        "/api/profiles/prepare",
         "/api/profiles/cvs",
         "/api/profiles/jobs",
     }:
