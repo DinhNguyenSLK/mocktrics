@@ -234,9 +234,7 @@ def evaluate(root: Path, directory: Path) -> dict[str, bool]:
     mem3 = store.update_preferences(
         candidate_id=candidate_id,
         target_role="frontend",
-        weak_competencies=mem2.weak_competencies,
-        improvement_plan=["Chuyển mục tiêu sang luyện kiến trúc Frontend."],
-        valid_competencies=set(names),
+        target_level="junior",
         now=now + 172800,
     )
     plan3 = plan_interview(
@@ -282,10 +280,11 @@ def evaluate(root: Path, directory: Path) -> dict[str, bool]:
         "Nguyễn Văn An 27 tuổi giới tính nam đã kết hôn email an.nguyen@gmail.com SĐT 0912345678 CCCD 001200012345. Cần ôn thêm thiết kế API và cache.",
         "Nguyên văn CV: Sinh năm 1999, quê quán Hà Nội, tôn giáo không.",
     ]
-    mem5 = store.update_preferences(
+    mem5 = store.record_session(
         candidate_id=candidate_id,
-        target_role="backend",
-        weak_competencies=["backend.api_design"],
+        role="backend",
+        session_id="session-5",
+        scores={"backend.api_design": 2},
         improvement_plan=dirty_plan,
         valid_competencies=set(names),
         now=now + 250000,

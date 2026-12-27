@@ -2,9 +2,9 @@
 
 from typing import Literal
 
-from pydantic import Field, PositiveInt
+from pydantic import Field, PositiveInt, model_validator
 
-from mocktrics.knowledge.schemas import Record, Role, Text
+from mocktrics.knowledge.schemas import Level, Record, Role, Text
 
 
 class StrengthItem(Record):
@@ -55,8 +55,21 @@ class SessionRecord(Record):
 class CandidateMemory(Record):
     candidate_id: Text
     target_role: Role
+    target_level: Level | None = None
     weak_competencies: list[str] = Field(default_factory=list)
     sessions: list[SessionRecord] = Field(default_factory=list)
-    improvement_plan: list[str] = Field(default_factory=list)
+    improvement_plans: dict[Role, list[str]] = Field(default_factory=dict)
     updated_at: float
     retention_until: float
+
+    @model_validator(mode="before")
+    @classmethod
+    def migrate_plan(cls, data: object) -> object:
+        if not isinstance(data, dict) or "improvement_plan" not in data:
+            return data
+        values = data.copy()
+        plan = values.pop("improvement_plan")
+        role = values.get("target_role")
+        if role and plan:
+            values.setdefault("improvement_plans", {role: plan})
+        return values

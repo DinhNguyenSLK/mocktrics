@@ -14,7 +14,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StrictBool, ValidationError
 
 from mocktrics.coaching.feedback import build_coaching_feedback
-from mocktrics.coaching.memory import MemoryStore, retention_days
+from mocktrics.coaching.memory import MemoryStore, retention_days, weak_for_role
 from mocktrics.coaching.models import AnswerFeedback, CandidateMemory
 from mocktrics.coding.settings import apply_settings, difficulty_defaults
 from mocktrics.config import ModelSettings, Runtime
@@ -209,8 +209,7 @@ class MemoryView(BaseModel):
 
 class UpdateMemory(Input):
     target_role: Role
-    weak_competencies: list[str] = Field(default_factory=list)
-    improvement_plan: list[str] = Field(default_factory=list)
+    target_level: Level
 
 
 class FrequencyBucket(BaseModel):
@@ -299,13 +298,7 @@ def _weak_from_memory(
     memory = MemoryStore(Runtime().mocktrics_runtime_dir).read(
         user_id, interviews.time()
     )
-    if not memory or memory.target_role != request.role:
-        return []
-    return [
-        comp
-        for comp in memory.weak_competencies
-        if comp.startswith(f"{request.role}.")
-    ]
+    return weak_for_role(request.role, memory.sessions) if memory else []
 
 
 def _difficulty_order(level: Level) -> list[Difficulty] | None:
@@ -616,23 +609,11 @@ def read_memory(user: User) -> MemoryView:
 
 @router.put("/practice/memory")
 def edit_memory(body: UpdateMemory, user: User) -> MemoryView:
-    comp_names = questions.catalog().competencies
-    invalid = [
-        comp
-        for comp in body.weak_competencies
-        if comp not in comp_names or not comp.startswith(f"{body.target_role}.")
-    ]
-    if invalid:
-        raise HTTPException(
-            422, "Danh sách năng lực yếu phải thuộc vị trí mục tiêu đã chọn."
-        )
     store = MemoryStore(Runtime().mocktrics_runtime_dir)
     updated = store.update_preferences(
         candidate_id=user.id,
         target_role=body.target_role,
-        weak_competencies=body.weak_competencies,
-        improvement_plan=body.improvement_plan,
-        valid_competencies=set(comp_names),
+        target_level=body.target_level,
         now=interviews.time(),
         days=_memory_retention(),
     )

@@ -10,8 +10,8 @@ from pathlib import Path
 from uuid import UUID
 
 from mocktrics.core import pii_patterns as patterns
-from mocktrics.core.privacy import redact_fields, redact_pii
-from mocktrics.knowledge.schemas import Role
+from mocktrics.core.privacy import redact_pii
+from mocktrics.knowledge.schemas import Level, Role
 
 from .models import CandidateMemory, SessionRecord
 
@@ -34,9 +34,10 @@ _ALLOWED_MEMORY_KEYS = frozenset(
     {
         "candidate_id",
         "target_role",
+        "target_level",
         "weak_competencies",
         "sessions",
-        "improvement_plan",
+        "improvement_plans",
         "updated_at",
         "retention_until",
         "session_id",
@@ -111,31 +112,21 @@ def find_pii_violations(payload: dict) -> list[str]:
     return violations
 
 
-def sanitize_memory(
-    memory: CandidateMemory, valid_competencies: set[str] | None = None
-) -> CandidateMemory:
-    """Enforce role alignment, protected-key stripping and zero PII before saving."""
-    raw = redact_fields(memory.model_dump(mode="json"))
-    assert isinstance(raw, dict)
-    role_prefix = f"{memory.target_role}."
-
-    weak: list[str] = []
-    for comp in memory.weak_competencies:
-        if not comp.startswith(role_prefix):
-            continue
-        if valid_competencies is not None and comp not in valid_competencies:
-            continue
-        if comp not in weak:
-            weak.append(comp)
-
+def _clean_plan(items: list[str]) -> list[str]:
     plan: list[str] = []
-    for item in memory.improvement_plan:
+    for item in items:
         safe = sanitize_plan_item(item)
         if safe and safe not in plan:
             plan.append(safe)
         if len(plan) >= MAX_PLAN_ITEMS:
             break
+    return plan
 
+
+def sanitize_memory(
+    memory: CandidateMemory, valid_competencies: set[str] | None = None
+) -> CandidateMemory:
+    """Derive priorities exclusively from role-aligned scores."""
     sessions: list[SessionRecord] = []
     for entry in memory.sessions:
         clean_scores = {
@@ -156,23 +147,25 @@ def sanitize_memory(
     cleaned = CandidateMemory(
         candidate_id=memory.candidate_id,
         target_role=memory.target_role,
-        weak_competencies=weak,
+        target_level=memory.target_level,
+        weak_competencies=weak_for_role(memory.target_role, sessions),
         sessions=sessions,
-        improvement_plan=plan,
+        improvement_plans={
+            role: _clean_plan(items) for role, items in memory.improvement_plans.items()
+        },
         updated_at=memory.updated_at,
         retention_until=memory.retention_until,
     )
     violations = find_pii_violations(cleaned.model_dump(mode="json"))
     if violations:
         # Never persist unverified text if any PII rule still triggers.
-        cleaned = cleaned.model_copy(update={"improvement_plan": []})
+        cleaned = cleaned.model_copy(update={"improvement_plans": {}})
     return cleaned
 
 
-def _compute_weak(
+def weak_for_role(
     role: Role,
     sessions: list[SessionRecord],
-    valid_competencies: set[str] | None = None,
 ) -> list[str]:
     latest: dict[str, float] = {}
     prefix = f"{role}."
@@ -182,13 +175,9 @@ def _compute_weak(
         for comp, val in entry.scores.items():
             if not comp.startswith(prefix):
                 continue
-            if valid_competencies is not None and comp not in valid_competencies:
-                continue
             latest[comp] = val
     weak_pairs = [
-        (comp, score)
-        for comp, score in latest.items()
-        if score < WEAK_SCORE_THRESHOLD
+        (comp, score) for comp, score in latest.items() if score < WEAK_SCORE_THRESHOLD
     ]
     weak_pairs.sort(key=lambda pair: (pair[1], pair[0]))
     return [comp for comp, _ in weak_pairs]
@@ -221,7 +210,10 @@ class MemoryStore:
             ).fetchone()
         if row is None:
             return None
-        return CandidateMemory.model_validate_json(row[0])
+        memory = CandidateMemory.model_validate_json(row[0])
+        # Discard priorities manually selected by older clients.
+        memory.weak_competencies = weak_for_role(memory.target_role, memory.sessions)
+        return memory
 
     def save(
         self,
@@ -292,14 +284,15 @@ class MemoryStore:
         if not replaced:
             sessions.append(entry)
 
-        weak = _compute_weak(role, sessions, valid_competencies)
+        plans = dict(existing.improvement_plans) if existing else {}
+        plans[role] = improvement_plan
         keep_days = days if days is not None else retention_days()
         memory = CandidateMemory(
             candidate_id=str(candidate_id),
-            target_role=role,
-            weak_competencies=weak,
+            target_role=existing.target_role if existing else role,
+            target_level=existing.target_level if existing else None,
             sessions=sessions,
-            improvement_plan=improvement_plan,
+            improvement_plans=plans,
             updated_at=now,
             retention_until=now + keep_days * 86400,
         )
@@ -310,31 +303,19 @@ class MemoryStore:
         *,
         candidate_id: UUID | str,
         target_role: Role,
-        weak_competencies: list[str],
-        improvement_plan: list[str],
-        valid_competencies: set[str],
+        target_level: Level,
         now: float,
         days: int | None = None,
     ) -> CandidateMemory:
         existing = self.read(candidate_id, now)
-        sessions = list(existing.sessions) if existing else []
-        role_changed = existing is not None and existing.target_role != target_role
-        # When switching target_role, drop old-role weak competencies cleanly.
-        filtered_weak = [
-            comp
-            for comp in weak_competencies
-            if comp.startswith(f"{target_role}.") and comp in valid_competencies
-        ]
-        if role_changed and not filtered_weak:
-            filtered_weak = _compute_weak(target_role, sessions, valid_competencies)
         keep_days = days if days is not None else retention_days()
         memory = CandidateMemory(
             candidate_id=str(candidate_id),
             target_role=target_role,
-            weak_competencies=filtered_weak,
-            sessions=sessions,
-            improvement_plan=improvement_plan,
+            target_level=target_level,
+            sessions=existing.sessions if existing else [],
+            improvement_plans=existing.improvement_plans if existing else {},
             updated_at=now,
             retention_until=now + keep_days * 86400,
         )
-        return self.save(memory, now, valid_competencies)
+        return self.save(memory, now)

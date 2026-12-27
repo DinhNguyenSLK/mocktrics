@@ -1,5 +1,7 @@
 """Acceptance tests for coaching feedback, candidate memory, dashboard and evals."""
 
+import json
+import sqlite3
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
@@ -68,38 +70,68 @@ def test_memory_crud_expiry_and_pii_blocking(client):
     assert len(dash0["weekly_frequency"]) == 8
     assert len(dash0["activity_days"]) == 35
 
-    # Rejects foreign-role weak competencies.
+    # Only the target can be edited, even for same-role competencies.
     assert (
         session.put(
             "/api/practice/memory",
             json={
-                "target_role": "frontend",
+                "target_role": "backend",
+                "target_level": "junior",
                 "weak_competencies": ["backend.api_design"],
-                "improvement_plan": ["Ôn lại React state"],
             },
         ).status_code
         == 422
     )
 
-    # Saves valid memory while scrubbing PII and protected traits.
-    saved = session.put(
-        "/api/practice/memory",
-        json={
-            "target_role": "backend",
-            "weak_competencies": ["backend.api_design", "backend.database"],
-            "improvement_plan": [
-                "Trần Văn Bình 25 tuổi email binh@test.com SĐT 0987654321. Ôn kỹ idempotency và composite index."
-            ],
-        },
+    target = {"target_role": "backend", "target_level": "junior"}
+    assert (
+        session.put("/api/practice/memory", json={"target_role": "backend"}).status_code
+        == 422
     )
+    assert (
+        session.put(
+            "/api/practice/memory", json=target | {"improvement_plan": []}
+        ).status_code
+        == 422
+    )
+    saved = session.put("/api/practice/memory", json=target)
     assert saved.status_code == 200
     memory = saved.json()["memory"]
-    assert memory["target_role"] == "backend"
+    assert memory["target_level"] == "junior"
+    assert memory["weak_competencies"] == []
+    store = MemoryStore(tmp_path)
+    skills = {"backend.api_design", "backend.database", "frontend.component_design"}
+
+    def record(role, scores, plan):
+        return store.record_session(
+            candidate_id=owner.id,
+            role=role,
+            session_id=role,
+            scores=scores,
+            improvement_plan=plan,
+            valid_competencies=skills,
+            now=now[0],
+        )
+
+    record(
+        "backend",
+        {"backend.api_design": 2, "backend.database": 3},
+        ["Review SQL", "email binh@test.com"],
+    )
+    record("frontend", {"frontend.component_design": 1}, ["Review components"])
+    memory = session.get("/api/practice/memory").json()["memory"]
+    assert memory["target_role"] == "backend" and memory["target_level"] == "junior"
     assert memory["weak_competencies"] == ["backend.api_design", "backend.database"]
     assert find_pii_violations(memory) == []
-    assert "binh@test.com" not in saved.text
-    assert "0987654321" not in saved.text
-    assert "25 tuổi" not in saved.text
+    assert "binh@test.com" not in str(memory)
+    assert memory["improvement_plans"]["backend"] == ["Review SQL"]
+    assert memory["improvement_plans"]["frontend"] == ["Review components"]
+    other = session.put(
+        "/api/practice/memory",
+        json={"target_role": "frontend", "target_level": "intern"},
+    ).json()["memory"]
+    assert other["weak_competencies"] == ["frontend.component_design"]
+    assert other["improvement_plans"] == memory["improvement_plans"]
 
     # Preview automatically applies >= 60% weak competency focus without reminding.
     preview = session.post(
@@ -125,18 +157,39 @@ def test_memory_crud_expiry_and_pii_blocking(client):
     now[0] += 91 * 86400
     assert session.get("/api/practice/memory").json()["memory"] is None
 
-    # Recreate then explicitly delete via DELETE /api/practice/memory.
-    session.put(
-        "/api/practice/memory",
-        json={
-            "target_role": "backend",
-            "weak_competencies": ["backend.api_design"],
-            "improvement_plan": ["Ôn tập thiết kế API."],
-        },
-    )
+    session.put("/api/practice/memory", json=target)
     assert session.delete("/api/practice/memory").status_code == 204
     assert session.get("/api/practice/memory").json()["memory"] is None
     assert MemoryStore(tmp_path).read(owner.id, now[0]) is None
+
+
+def test_existing_memory_keeps_scores_and_plan_when_adding_level(client):
+    session, owner, now, root = client
+    store = MemoryStore(root)
+    record = store.record_session(
+        candidate_id=owner.id,
+        role="backend",
+        session_id="old",
+        scores={"backend.database": 2},
+        improvement_plan=[],
+        valid_competencies={"backend.database"},
+        now=now[0],
+    )
+    legacy = record.model_dump(exclude={"target_level", "improvement_plans"})
+    legacy["weak_competencies"] = ["backend.api_design"]
+    legacy["improvement_plan"] = ["Review SQL"]
+    with sqlite3.connect(store.path) as db:
+        db.execute("UPDATE candidate_memory SET payload=?", (json.dumps(legacy),))
+    loaded = session.get("/api/practice/memory").json()["memory"]
+    assert loaded["target_level"] is None
+    assert loaded["weak_competencies"] == ["backend.database"]
+    saved = session.put(
+        "/api/practice/memory",
+        json={"target_role": "frontend", "target_level": "intern"},
+    ).json()["memory"]
+    assert saved["sessions"] == legacy["sessions"]
+    assert saved["improvement_plans"] == {"backend": ["Review SQL"]}
+    assert saved["weak_competencies"] == []
 
 
 def test_grading_populates_grounded_feedback_and_dashboard_memory(
@@ -194,9 +247,7 @@ def test_grading_populates_grounded_feedback_and_dashboard_memory(
                         )
                     ],
                     signals_found=[
-                        SignalRef(
-                            question_id=qid, signal_id=key.expected_signals[0].id
-                        )
+                        SignalRef(question_id=qid, signal_id=key.expected_signals[0].id)
                     ],
                     signals_missing=[
                         SignalRef(question_id=qid, signal_id=sig.id)
