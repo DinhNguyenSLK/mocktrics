@@ -1,4 +1,5 @@
 "use client";
+import { ProfileRoles } from "@/components/profile-roles";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Save, SlidersHorizontal } from "lucide-react";
 import { api, message } from "@/lib/api";
@@ -320,6 +321,7 @@ export default function AdminAgentPolicyPage() {
           </section>
         </>
       )}
+      <ProfileRoles />
     </>
   );
 }

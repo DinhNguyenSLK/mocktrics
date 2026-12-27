@@ -15,7 +15,6 @@ import {
   LogOut,
   Menu,
   MessagesSquare,
-  Plus,
   Shield,
   SlidersHorizontal,
   X,
@@ -254,20 +253,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             </button>
           </div>
 
-          {admin ? (
+          {admin && (
             <div className="admin-portal-badge">
               <Shield size={14} aria-hidden />
               <span>Admin Portal</span>
             </div>
-          ) : (
-            <Link
-              href="/practice"
-              className="side-cta"
-              onClick={() => setOpen(false)}
-            >
-              <Plus size={16} aria-hidden />
-              Bắt đầu phiên mới
-            </Link>
           )}
 
           <nav aria-label={admin ? "Điều hướng quản trị" : "Điều hướng ứng viên"}>

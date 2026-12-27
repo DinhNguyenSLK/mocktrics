@@ -1,9 +1,11 @@
 """Acceptance tests for Candidate & Admin portal features, policies, library and ops."""
 
+import base64
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 
+import pymupdf as pdf
 import pytest
 from fastapi.testclient import TestClient
 
@@ -123,20 +125,76 @@ def test_agent_policy_validation_and_runtime_enforcement(env, public_knowledge):
         assert state.question.question_id != first_qid
 
 
+def _make_sample_pdf(text: str) -> bytes:
+    with pdf.open() as doc:
+        page = doc.new_page()
+        page.insert_text((36, 54), text)
+        return doc.tobytes()
+
+
 def test_candidate_cv_jd_library_and_owner_isolation(env):
-    client, user, _ = env
+    client, user, tmp_path = env
+    cv_bytes = _make_sample_pdf(
+        "Backend Engineer: Python FastAPI, PostgreSQL index, REST API design, Redis cache."
+    )
+    jd_pdf_bytes = _make_sample_pdf(
+        "Backend Junior: Build REST APIs with FastAPI, PostgreSQL indexing, automated tests."
+    )
+
+    # Only PDF is accepted for CV vault storage
+    assert (
+        client.post(
+            "/api/profiles/cvs",
+            json={
+                "title": "Legacy text CV",
+                "format": "text",
+                "content_text": "Python FastAPI",
+            },
+            headers=ORIGIN,
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/api/profiles/cvs",
+            json={
+                "title": "Broken PDF",
+                "filename": "broken.pdf",
+                "format": "pdf",
+                "cv_b64": base64.b64encode(b"not-a-pdf").decode(),
+            },
+            headers=ORIGIN,
+        ).status_code
+        == 422
+    )
+
     cv_res = client.post(
         "/api/profiles/cvs",
         json={
             "title": "CV Backend 2026",
-            "format": "text",
-            "content_text": "Kinh nghiệm Python FastAPI, PostgreSQL index, REST API design và Redis cache.",
+            "filename": "CV Nguyễn Minh.pdf",
+            "format": "pdf",
+            "cv_b64": base64.b64encode(cv_bytes).decode(),
         },
         headers=ORIGIN,
     )
     assert cv_res.status_code == 201
-    cv_id = cv_res.json()["cv_id"]
+    cv = cv_res.json()
+    cv_id = cv["cv_id"]
+    assert cv["format"] == "pdf"
+    assert cv["has_file"] is True
+    assert cv["size_bytes"] == len(cv_bytes)
 
+    cv_disk_path = tmp_path / "profile_files" / str(user.id) / "cvs" / f"{cv_id}.pdf"
+    assert cv_disk_path.is_file()
+    assert cv_disk_path.read_bytes() == cv_bytes
+
+    cv_stream = client.get(f"/api/profiles/cvs/{cv_id}/file")
+    assert cv_stream.status_code == 200
+    assert cv_stream.headers["content-type"].startswith("application/pdf")
+    assert cv_stream.content == cv_bytes
+
+    # Save text JD (stored as physical .txt file, no match scoring)
     job_res = client.post(
         "/api/profiles/jobs",
         json={
@@ -144,47 +202,87 @@ def test_candidate_cv_jd_library_and_owner_isolation(env):
             "company": "Acme Tech",
             "role": "backend",
             "target_level": "intern",
+            "format": "txt",
             "jd_text": "Thiết kế REST API với FastAPI, tối ưu truy vấn SQL PostgreSQL và viết unit test.",
-            "cv_id": cv_id,
         },
         headers=ORIGIN,
     )
     assert job_res.status_code == 201
     job = job_res.json()
-    assert job["match"] is not None
-    assert 0 <= job["match"]["score"] <= 100
+    assert "match" not in job
+    assert "cv_id" not in job
+    assert job["format"] == "txt"
+    assert job["has_file"] is True
+    job_disk_path = (
+        tmp_path / "profile_files" / str(user.id) / "jds" / f"{job['job_id']}.txt"
+    )
+    assert job_disk_path.is_file()
+    assert "FastAPI" in job_disk_path.read_text(encoding="utf-8")
 
-    note_res = client.post(
-        "/api/profiles/notes",
+    # Save PDF JD (stored as physical .pdf file with extracted jd_text)
+    pdf_job_res = client.post(
+        "/api/profiles/jobs",
         json={
-            "title": "Order Service",
-            "tech_stack": ["Python", "FastAPI", "PostgreSQL"],
-            "summary": "Xây dựng dịch vụ xử lý đơn hàng chịu tải cao.",
-            "highlights": ["Giảm p95 latency 40% nhờ composite index"],
+            "title": "Backend Junior PDF",
+            "company": "Beta Labs",
+            "role": "backend",
+            "target_level": "junior",
+            "format": "pdf",
+            "filename": "backend-jd.pdf",
+            "file_b64": base64.b64encode(jd_pdf_bytes).decode(),
         },
         headers=ORIGIN,
     )
-    assert note_res.status_code == 201
-    note_id = note_res.json()["note_id"]
+    assert pdf_job_res.status_code == 201
+    pdf_job = pdf_job_res.json()
+    assert pdf_job["format"] == "pdf"
+    assert "FastAPI" in pdf_job["jd_text"]
+    pdf_job_stream = client.get(f"/api/profiles/jobs/{pdf_job['job_id']}/file")
+    assert pdf_job_stream.status_code == 200
+    assert pdf_job_stream.headers["content-type"].startswith("application/pdf")
+    assert pdf_job_stream.content == jd_pdf_bytes
+
+    # Legacy heuristic match endpoint is removed
+    assert (
+        client.post(
+            f"/api/profiles/jobs/{job['job_id']}/match",
+            json={"cv_id": cv_id},
+            headers=ORIGIN,
+        ).status_code
+        == 404
+    )
 
     lib = client.get("/api/profiles/library").json()
     assert len(lib["cvs"]) == 1
-    assert len(lib["jobs"]) == 1
-    assert len(lib["project_notes"]) == 1
+    assert len(lib["jobs"]) == 2
+    assert "project_notes" not in lib
+    assert client.post("/api/profiles/notes", json={}, headers=ORIGIN).status_code == 404
 
-    # Another candidate sees an empty library and cannot delete user 1's records
+    # Another candidate sees an empty library and cannot read or delete user 1's files
     first_owner = user.id
     user.id = uuid4()
     other_lib = client.get("/api/profiles/library").json()
     assert other_lib["cvs"] == []
     assert other_lib["jobs"] == []
+    assert client.get(f"/api/profiles/cvs/{cv_id}/file").status_code == 404
+    assert client.get(f"/api/profiles/jobs/{job['job_id']}/file").status_code == 404
     assert client.delete(f"/api/profiles/cvs/{cv_id}", headers=ORIGIN).status_code == 404
-    assert client.delete(f"/api/profiles/notes/{note_id}", headers=ORIGIN).status_code == 404
 
+    # Deleting removes both SQLite rows and physical disk files
     user.id = first_owner
-    assert client.delete(f"/api/profiles/jobs/{job['job_id']}", headers=ORIGIN).status_code == 204
+    assert (
+        client.delete(f"/api/profiles/jobs/{job['job_id']}", headers=ORIGIN).status_code
+        == 204
+    )
+    assert (
+        client.delete(
+            f"/api/profiles/jobs/{pdf_job['job_id']}", headers=ORIGIN
+        ).status_code
+        == 204
+    )
     assert client.delete(f"/api/profiles/cvs/{cv_id}", headers=ORIGIN).status_code == 204
-    assert client.delete(f"/api/profiles/notes/{note_id}", headers=ORIGIN).status_code == 204
+    assert not cv_disk_path.exists()
+    assert not job_disk_path.exists()
 
 
 def test_quick_practice_hides_raw_questions_and_runs_coding_drill(env, monkeypatch):
@@ -414,3 +512,74 @@ def test_level_policy_model_constraints():
                 coding_budget_min=10,
             ),
         )
+
+
+def test_operations_overview_handles_council_and_grading_scores(
+    tmp_path, public_knowledge
+):
+    from mocktrics.council.models import Consensus, CouncilReport
+    from mocktrics.grading.models import CompetencyScore, Report
+    from mocktrics.interview.store import InterviewStore
+    from mocktrics.operations.store import OperationsStore
+
+    names = {k: c.name_vi for k, c in public_knowledge.competencies.items()}
+    plan = plan_interview(
+        ManualRequest(role="backend", target_level="intern", duration_min=15),
+        names,
+        list(public_knowledge.questions.values()),
+        lambda q: list(public_knowledge.questions),
+    )
+    store = InterviewStore(tmp_path)
+    owner = uuid4()
+    comp_id = plan.sections[0].competency_id
+
+    s1 = start(plan, public_knowledge.questions, 1000.0)
+    s1.council = CouncilReport(
+        scores=[
+            Consensus(
+                competency_id=comp_id,
+                score=4.0,
+                initial_spread=0,
+                final_spread=0,
+                votes=["r1"],
+                needs_human_review=False,
+                reason="agreement",
+            ),
+            Consensus(
+                competency_id="backend.api_design",
+                score="insufficient_evidence",
+                initial_spread=None,
+                final_spread=None,
+                votes=[],
+                needs_human_review=True,
+                reason="insufficient_evidence",
+            ),
+        ],
+        trace=[],
+        elapsed_ms=100,
+        agreement_rate=1.0,
+        initial_agreement_rate=1.0,
+        cost_usd=0.01,
+    )
+    store.create(uuid4(), owner, s1, 90)
+
+    s2 = start(plan, public_knowledge.questions, 1100.0)
+    s2.grading = Report(
+        scores=[
+            CompetencyScore(
+                competency_id=comp_id,
+                score=3,
+                confidence=0.8,
+                rubric_version="v1.0",
+                explanation="Good fundamentals",
+            )
+        ]
+    )
+    store.create(uuid4(), owner, s2, 90)
+
+    overview = OperationsStore(tmp_path).overview(1200.0)
+    assert overview.total_sessions == 2
+    assert overview.graded_sessions == 2
+    assert overview.average_score == 3.5
+    assert overview.score_distribution["4"] == 1
+    assert overview.score_distribution["3"] == 1

@@ -58,11 +58,15 @@ async def browser_boundary(request: Request, call_next):
             != "application/json"
         ):
             return JSONResponse({"detail": "Yêu cầu phải dùng JSON."}, status_code=415)
-    if request.url.path.rstrip("/") in {"/api/profiles", "/api/profiles/cvs"}:
+    if request.method == "POST" and request.url.path.rstrip("/") in {
+        "/api/profiles",
+        "/api/profiles/cvs",
+        "/api/profiles/jobs",
+    }:
         size = request.headers.get("content-length", "")
         if not size.isdecimal() or len(size) > 8 or int(size) > 8 * 1024 * 1024:
             return JSONResponse(
-                {"detail": "CV vượt giới hạn tải lên."}, status_code=413
+                {"detail": "Tệp vượt giới hạn tải lên."}, status_code=413
             )
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"

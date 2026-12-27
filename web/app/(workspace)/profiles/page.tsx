@@ -1,85 +1,48 @@
 "use client";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type DragEvent,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   BriefcaseBusiness,
+  Download,
+  Eye,
   FileText,
-  FolderGit2,
+  FolderOpen,
   Plus,
-  RefreshCw,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
+  X,
 } from "lucide-react";
 import { api, label, message } from "@/lib/api";
-import { useWorkspace } from "@/lib/workspace";
+import {
+  cvFileUrl,
+  downloadVaultFile,
+  encodeFileBase64,
+  formatFileSize,
+  jobFileUrl,
+  stemFromFilename,
+  type LibraryView,
+  type SavedCV,
+  type SavedJob,
+} from "@/lib/profile-library";
+import {
+  DocumentViewerModal,
+  type DocumentPreviewTarget,
+} from "@/components/document-viewer";
 import { ProfileForm } from "@/components/practice-profile";
 import { Results, type Profile } from "./results";
 import { dateTime } from "../practice/types";
 
-type SavedCV = {
-  cv_id: string;
-  title: string;
-  filename: string | null;
-  format: "pdf" | "docx" | "text";
-  content_text: string;
-  char_count: number;
-  created_at: number;
-  updated_at: number;
-};
-
-type MatchBreakdown = {
-  score: number;
-  matched_competencies: string[];
-  missing_competencies: string[];
-  matched_keywords: string[];
-  missing_keywords: string[];
-  source: "heuristic" | "ai_profile";
-  summary: string;
-};
-
-type SavedJob = {
-  job_id: string;
-  title: string;
-  company: string;
-  role: "backend" | "frontend";
-  target_level: "intern" | "junior";
-  jd_text: string;
-  cv_id: string | null;
-  match: MatchBreakdown | null;
-  created_at: number;
-  updated_at: number;
-};
-
-type ProjectNote = {
-  note_id: string;
-  title: string;
-  tech_stack: string[];
-  summary: string;
-  highlights: string[];
-  updated_at: number;
-};
-
-type LibraryView = {
-  cvs: SavedCV[];
-  jobs: SavedJob[];
-  project_notes: ProjectNote[];
-  retention_days: number;
-};
-
-function toBase64(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Không thể đọc tệp CV."));
-    reader.onload = () => {
-      const value = String(reader.result ?? "");
-      const idx = value.indexOf(",");
-      resolve(idx >= 0 ? value.slice(idx + 1) : value);
-    };
-    reader.readAsDataURL(file);
-  });
-}
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 function LibraryTab({
   library,
@@ -88,49 +51,103 @@ function LibraryTab({
   library?: LibraryView;
   reload: () => Promise<void>;
 }) {
-  const {
-    catalog: { competencies },
-  } = useWorkspace();
   const [cvTitle, setCvTitle] = useState("");
-  const [cvText, setCvText] = useState("");
   const [cvFile, setCvFile] = useState<File | null>(null);
+  const [cvDragging, setCvDragging] = useState(false);
+  const cvInputRef = useRef<HTMLInputElement>(null);
+
   const [jobTitle, setJobTitle] = useState("");
   const [company, setCompany] = useState("");
   const [jobRole, setJobRole] = useState<"backend" | "frontend">("backend");
   const [jobLevel, setJobLevel] = useState<"intern" | "junior">("intern");
+  const [jdMode, setJdMode] = useState<"text" | "file">("text");
   const [jdText, setJdText] = useState("");
-  const [selectedCvId, setSelectedCvId] = useState("");
+  const [jdFile, setJdFile] = useState<File | null>(null);
+  const [jdDragging, setJdDragging] = useState(false);
+  const jdInputRef = useRef<HTMLInputElement>(null);
+
+  const [preview, setPreview] = useState<DocumentPreviewTarget | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  function selectCvFile(file: File | null) {
+    setError("");
+    if (!file) {
+      setCvFile(null);
+      return;
+    }
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith(".pdf")) {
+      setError("Kho CV chỉ hỗ trợ lưu tệp PDF để hiển thị bản gốc.");
+      return;
+    }
+    if (!file.size || file.size > MAX_FILE_BYTES) {
+      setError("Tệp CV PDF không hợp lệ hoặc vượt quá 5 MB.");
+      return;
+    }
+    setCvFile(file);
+    if (!cvTitle.trim()) {
+      setCvTitle(stemFromFilename(file.name));
+    }
+  }
+
+  function selectJdFile(file: File | null) {
+    setError("");
+    if (!file) {
+      setJdFile(null);
+      return;
+    }
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith(".pdf") && !lower.endsWith(".txt")) {
+      setError("Tệp JD chỉ hỗ trợ định dạng PDF hoặc TXT.");
+      return;
+    }
+    if (!file.size || file.size > MAX_FILE_BYTES) {
+      setError("Tệp JD không hợp lệ hoặc vượt quá 5 MB.");
+      return;
+    }
+    setJdFile(file);
+    if (!jobTitle.trim()) {
+      setJobTitle(stemFromFilename(file.name));
+    }
+  }
+
+  function onCvDrop(e: DragEvent<HTMLLabelElement>) {
+    e.preventDefault();
+    setCvDragging(false);
+    if (busy) return;
+    selectCvFile(e.dataTransfer.files?.[0] ?? null);
+  }
+
+  function onJdDrop(e: DragEvent<HTMLLabelElement>) {
+    e.preventDefault();
+    setJdDragging(false);
+    if (busy) return;
+    selectJdFile(e.dataTransfer.files?.[0] ?? null);
+  }
+
   async function addCV(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!cvFile) {
+      setError("Vui lòng chọn tệp CV dạng PDF để lưu.");
+      return;
+    }
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      if (cvFile) {
-        const lower = cvFile.name.toLowerCase();
-        const fmt = lower.endsWith(".docx") ? "docx" : "pdf";
-        const cv_b64 = await toBase64(cvFile);
-        await api("profiles/cvs", "POST", {
-          title: cvTitle.trim() || cvFile.name,
-          filename: cvFile.name,
-          format: fmt,
-          cv_b64,
-        });
-      } else {
-        await api("profiles/cvs", "POST", {
-          title: cvTitle.trim(),
-          format: "text",
-          content_text: cvText.trim(),
-        });
-      }
+      const cv_b64 = await encodeFileBase64(cvFile);
+      await api("profiles/cvs", "POST", {
+        title: cvTitle.trim() || stemFromFilename(cvFile.name) || cvFile.name,
+        filename: cvFile.name,
+        format: "pdf",
+        cv_b64,
+      });
       setCvTitle("");
-      setCvText("");
       setCvFile(null);
-      setNotice("Đã lưu bản CV vào thư viện cá nhân.");
+      if (cvInputRef.current) cvInputRef.current.value = "";
+      setNotice("Đã lưu tệp CV PDF vào kho cá nhân.");
       await reload();
     } catch (err) {
       setError(message(err));
@@ -141,22 +158,52 @@ function LibraryTab({
 
   async function addJob(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const trimmedTitle = jobTitle.trim();
+    if (!trimmedTitle) {
+      setError("Vui lòng nhập tên vị trí cho JD.");
+      return;
+    }
+    if (jdMode === "file" && !jdFile) {
+      setError("Vui lòng chọn tệp JD dạng PDF hoặc TXT.");
+      return;
+    }
+    if (jdMode === "text" && !jdText.trim()) {
+      setError("Vui lòng dán nội dung mô tả công việc (JD).");
+      return;
+    }
+
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      await api("profiles/jobs", "POST", {
-        title: jobTitle.trim(),
-        company: company.trim(),
-        role: jobRole,
-        target_level: jobLevel,
-        jd_text: jdText.trim(),
-        cv_id: selectedCvId || null,
-      });
+      if (jdMode === "file" && jdFile) {
+        const isPdf = jdFile.name.toLowerCase().endsWith(".pdf");
+        const file_b64 = await encodeFileBase64(jdFile);
+        await api("profiles/jobs", "POST", {
+          title: trimmedTitle,
+          company: company.trim(),
+          role: jobRole,
+          target_level: jobLevel,
+          format: isPdf ? "pdf" : "txt",
+          filename: jdFile.name,
+          file_b64,
+        });
+      } else {
+        await api("profiles/jobs", "POST", {
+          title: trimmedTitle,
+          company: company.trim(),
+          role: jobRole,
+          target_level: jobLevel,
+          format: "txt",
+          jd_text: jdText.trim(),
+        });
+      }
       setJobTitle("");
       setCompany("");
       setJdText("");
-      setNotice("Đã lưu JD mục tiêu và tính điểm độ khớp.");
+      setJdFile(null);
+      if (jdInputRef.current) jdInputRef.current.value = "";
+      setNotice("Đã lưu tệp JD vào kho cá nhân.");
       await reload();
     } catch (err) {
       setError(message(err));
@@ -165,96 +212,188 @@ function LibraryTab({
     }
   }
 
-  async function rematch(jobId: string, cvId: string) {
-    if (!cvId) return;
-    setBusy(true);
+  async function deleteCV(cv: SavedCV) {
+    if (!confirm(`Xóa tệp CV "${cv.title}" khỏi kho lưu trữ?`)) return;
+    setError("");
+    setNotice("");
+    try {
+      await api(`profiles/cvs/${encodeURIComponent(cv.cv_id)}`, "DELETE");
+      if (preview?.kind === "cv" && preview.cv.cv_id === cv.cv_id) {
+        setPreview(null);
+      }
+      await reload();
+    } catch (err) {
+      setError(message(err));
+    }
+  }
+
+  async function deleteJob(job: SavedJob) {
+    if (!confirm(`Xóa tệp JD "${job.title}" khỏi kho lưu trữ?`)) return;
+    setError("");
+    setNotice("");
+    try {
+      await api(`profiles/jobs/${encodeURIComponent(job.job_id)}`, "DELETE");
+      if (preview?.kind === "job" && preview.job.job_id === job.job_id) {
+        setPreview(null);
+      }
+      await reload();
+    } catch (err) {
+      setError(message(err));
+    }
+  }
+
+  async function handleDownload(url: string, filename: string) {
     setError("");
     try {
-      await api(`profiles/jobs/${encodeURIComponent(jobId)}/match`, "POST", {
-        cv_id: cvId,
-      });
-      await reload();
+      await downloadVaultFile(url, filename);
     } catch (err) {
       setError(message(err));
-    } finally {
-      setBusy(false);
     }
   }
 
-  async function deleteCV(cvId: string) {
-    if (!confirm("Xóa bản CV này khỏi thư viện?")) return;
-    await api(`profiles/cvs/${encodeURIComponent(cvId)}`, "DELETE");
-    await reload();
-  }
-
-  async function deleteJob(jobId: string) {
-    if (!confirm("Xóa JD mục tiêu này?")) return;
-    await api(`profiles/jobs/${encodeURIComponent(jobId)}`, "DELETE");
-    await reload();
-  }
-
-  const nameOf = (id: string) => competencies[id] ?? id;
+  const cvs = library?.cvs ?? [];
+  const jobs = library?.jobs ?? [];
 
   return (
     <div className="stack">
       {notice && (
-        <p className="notice" role="status">
+        <p className="notice !mb-0" role="status">
           {notice}
         </p>
       )}
       {error && <p role="alert">{error}</p>}
 
-      <div className="grid lg:grid-cols-2 gap-5 items-start">
-        <form className="panel stack" onSubmit={addCV}>
-          <div className="flex items-center gap-2">
-            <FileText size={18} className="text-indigo-600" />
-            <h2>Lưu bản CV mới</h2>
+      <div className="grid lg:grid-cols-2 gap-5 items-stretch">
+        <form
+          className="panel flex flex-col gap-4"
+          onSubmit={addCV}
+          aria-label="Tải lên tệp CV PDF"
+        >
+          <div className="vault-card-head">
+            <span className="vault-icon-badge pdf" aria-hidden>
+              <FileText size={18} />
+            </span>
+            <div>
+              <h2>Lưu tệp CV (PDF)</h2>
+              <p className="muted text-xs mt-0.5">
+                Lưu bản CV PDF để xem trực tiếp và chọn nhanh khi phỏng vấn thử
+                AI.
+              </p>
+            </div>
           </div>
+
           <label>
-            Tên gợi nhớ phiên bản CV
+            Tên gợi nhớ CV
             <input
-              required={!cvFile}
               value={cvTitle}
               onChange={(e) => setCvTitle(e.target.value)}
               placeholder="Ví dụ: CV Backend Intern Q2/2026"
+              maxLength={160}
             />
           </label>
-          <label>
-            Tải lên tệp PDF/DOCX (tùy chọn)
-            <input
-              type="file"
-              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              onChange={(e) => setCvFile(e.target.files?.[0] ?? null)}
-            />
-          </label>
-          {!cvFile && (
-            <label>
-              Hoặc dán nội dung văn bản CV
-              <textarea
-                required
-                rows={4}
-                value={cvText}
-                onChange={(e) => setCvText(e.target.value)}
-                placeholder="Dán tóm tắt kỹ năng, dự án, kinh nghiệm từ CV…"
-                className="interview-textarea"
+
+          <div className="flex flex-col gap-2 flex-1">
+            <span className="text-sm font-semibold">Tệp CV định dạng PDF</span>
+            <label
+              htmlFor="vault-cv-file"
+              className={`vault-dropzone flex-1 ${cvDragging ? "dragging" : ""}`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                if (!busy) setCvDragging(true);
+              }}
+              onDragLeave={() => setCvDragging(false)}
+              onDrop={onCvDrop}
+            >
+              <input
+                ref={cvInputRef}
+                id="vault-cv-file"
+                type="file"
+                className="vault-file-input"
+                accept=".pdf,application/pdf"
+                disabled={busy}
+                onChange={(e) => selectCvFile(e.target.files?.[0] ?? null)}
               />
+              {cvFile ? (
+                <div className="vault-dropzone-picked">
+                  <span className="vault-format-badge pdf">PDF</span>
+                  <div className="min-w-0 text-left flex-1">
+                    <strong className="block truncate text-sm">
+                      {cvFile.name}
+                    </strong>
+                    <span className="muted text-xs">
+                      {formatFileSize(cvFile.size)} · Nhấn để đổi tệp PDF
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="icon"
+                    aria-label="Bỏ tệp CV đã chọn"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setCvFile(null);
+                      if (cvInputRef.current) cvInputRef.current.value = "";
+                    }}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <span className="vault-dropzone-icon" aria-hidden>
+                    <Upload size={20} />
+                  </span>
+                  <strong className="text-sm">
+                    Kéo thả hoặc nhấn để chọn tệp PDF
+                  </strong>
+                  <span className="muted text-xs">
+                    Chỉ nhận PDF có lớp văn bản · Tối đa 5 MB, 20 trang
+                  </span>
+                </>
+              )}
             </label>
-          )}
-          <p className="muted text-xs">
-            CV lưu riêng theo tài khoản của bạn (tự động xóa sau{" "}
-            {library?.retention_days ?? 90} ngày) và có thể xóa bất cứ lúc nào.
-          </p>
-          <button type="submit" className="primary" disabled={busy}>
+          </div>
+
+          <div className="vault-info-strip">
+            <ShieldCheck
+              size={16}
+              className="text-indigo-600 shrink-0 mt-0.5"
+              aria-hidden
+            />
+            <span>
+              Lưu riêng theo tài khoản của bạn (tự động xóa sau{" "}
+              {library?.retention_days ?? 90} ngày) và có thể xóa bất cứ lúc
+              nào.
+            </span>
+          </div>
+
+          <button
+            type="submit"
+            className="primary w-full mt-auto"
+            disabled={busy || !cvFile}
+          >
             <Upload size={15} />
-            Lưu CV
+            {busy ? "Đang lưu…" : "Lưu tệp CV"}
           </button>
         </form>
 
-        <form className="panel stack" onSubmit={addJob}>
-          <div className="flex items-center gap-2">
-            <BriefcaseBusiness size={18} className="text-indigo-600" />
-            <h2>Thêm JD đang nhắm tới</h2>
+        <form
+          className="panel flex flex-col gap-4"
+          onSubmit={addJob}
+          aria-label="Lưu tệp JD mục tiêu"
+        >
+          <div className="vault-card-head">
+            <span className="vault-icon-badge jd" aria-hidden>
+              <BriefcaseBusiness size={18} />
+            </span>
+            <div>
+              <h2>Lưu tệp JD mục tiêu</h2>
+              <p className="muted text-xs mt-0.5">
+                Lưu mô tả công việc dạng văn bản hoặc tệp PDF/TXT để xem lại và
+                dùng cho phỏng vấn thử AI.
+              </p>
+            </div>
           </div>
+
           <div className="grid sm:grid-cols-2 gap-3">
             <label>
               Tên vị trí
@@ -263,6 +402,7 @@ function LibraryTab({
                 value={jobTitle}
                 onChange={(e) => setJobTitle(e.target.value)}
                 placeholder="Ví dụ: Backend Intern"
+                maxLength={160}
               />
             </label>
             <label>
@@ -271,10 +411,12 @@ function LibraryTab({
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 placeholder="Ví dụ: TechCorp"
+                maxLength={120}
               />
             </label>
           </div>
-          <div className="grid sm:grid-cols-3 gap-3">
+
+          <div className="grid sm:grid-cols-2 gap-3">
             <label>
               Chuyên môn
               <select
@@ -299,344 +441,361 @@ function LibraryTab({
                 <option value="junior">Junior</option>
               </select>
             </label>
-            <label>
-              So khớp với CV
-              <select
-                value={selectedCvId}
-                onChange={(e) => setSelectedCvId(e.target.value)}
-              >
-                <option value="">Chọn sau</option>
-                {(library?.cvs ?? []).map((cv) => (
-                  <option key={cv.cv_id} value={cv.cv_id}>
-                    {cv.title}
-                  </option>
-                ))}
-              </select>
-            </label>
           </div>
-          <label>
-            Nội dung JD
-            <textarea
-              required
-              rows={4}
-              value={jdText}
-              onChange={(e) => setJdText(e.target.value)}
-              placeholder="Dán mô tả công việc (JD) cần ứng tuyển…"
-              className="interview-textarea"
-            />
-          </label>
-          <button type="submit" className="primary" disabled={busy}>
+
+          <div className="flex flex-col gap-2 flex-1">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-sm font-semibold">Nội dung JD</span>
+              <div
+                className="vault-seg-sm"
+                role="tablist"
+                aria-label="Cách nhập JD"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={jdMode === "text"}
+                  className={jdMode === "text" ? "active" : ""}
+                  onClick={() => setJdMode("text")}
+                >
+                  Dán văn bản
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={jdMode === "file"}
+                  className={jdMode === "file" ? "active" : ""}
+                  onClick={() => setJdMode("file")}
+                >
+                  Tải tệp PDF / TXT
+                </button>
+              </div>
+            </div>
+
+            {jdMode === "text" ? (
+              <div className="flex flex-col gap-1 flex-1">
+                <textarea
+                  aria-label="Nội dung JD"
+                  required
+                  rows={5}
+                  maxLength={20000}
+                  value={jdText}
+                  onChange={(e) => setJdText(e.target.value)}
+                  placeholder="Dán mô tả công việc, yêu cầu kỹ năng, trách nhiệm của vị trí cần ứng tuyển…"
+                  className="vault-textarea flex-1 min-h-36"
+                />
+                <span className="muted text-xs text-right">
+                  {jdText.length.toLocaleString("vi-VN")} / 20.000 ký tự · Lưu
+                  thành tệp .TXT
+                </span>
+              </div>
+            ) : (
+              <label
+                htmlFor="vault-jd-file"
+                className={`vault-dropzone flex-1 ${jdDragging ? "dragging" : ""}`}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (!busy) setJdDragging(true);
+                }}
+                onDragLeave={() => setJdDragging(false)}
+                onDrop={onJdDrop}
+              >
+                <input
+                  ref={jdInputRef}
+                  id="vault-jd-file"
+                  type="file"
+                  className="vault-file-input"
+                  accept=".pdf,.txt,application/pdf,text/plain"
+                  disabled={busy}
+                  onChange={(e) => selectJdFile(e.target.files?.[0] ?? null)}
+                />
+                {jdFile ? (
+                  <div className="vault-dropzone-picked">
+                    <span
+                      className={`vault-format-badge ${jdFile.name.toLowerCase().endsWith(".pdf") ? "pdf" : "txt"}`}
+                    >
+                      {jdFile.name.toLowerCase().endsWith(".pdf")
+                        ? "PDF"
+                        : "TXT"}
+                    </span>
+                    <div className="min-w-0 text-left flex-1">
+                      <strong className="block truncate text-sm">
+                        {jdFile.name}
+                      </strong>
+                      <span className="muted text-xs">
+                        {formatFileSize(jdFile.size)} · Nhấn để đổi tệp
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="icon"
+                      aria-label="Bỏ tệp JD đã chọn"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setJdFile(null);
+                        if (jdInputRef.current) jdInputRef.current.value = "";
+                      }}
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <span className="vault-dropzone-icon" aria-hidden>
+                      <Upload size={20} />
+                    </span>
+                    <strong className="text-sm">
+                      Kéo thả hoặc nhấn để chọn tệp JD
+                    </strong>
+                    <span className="muted text-xs">
+                      Hỗ trợ PDF có văn bản hoặc TXT (UTF-8) · Tối đa 5 MB
+                    </span>
+                  </>
+                )}
+              </label>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            className="primary w-full mt-auto"
+            disabled={busy || (jdMode === "file" && !jdFile)}
+          >
             <Plus size={15} />
-            Lưu JD & Chấm độ khớp
+            {busy ? "Đang lưu…" : "Lưu tệp JD"}
           </button>
         </form>
       </div>
 
       <section className="panel stack">
-        <h2>Các bản CV đã lưu ({library?.cvs.length ?? 0})</h2>
-        {!library?.cvs.length ? (
-          <p className="muted">Chưa có bản CV nào được lưu.</p>
+        <div className="vault-section-head">
+          <div className="vault-card-head">
+            <span className="vault-icon-badge pdf" aria-hidden>
+              <FileText size={18} />
+            </span>
+            <div>
+              <h2>Kho CV đã lưu ({cvs.length})</h2>
+              <p className="muted text-xs mt-0.5">
+                Xem trực tiếp bản PDF gốc, tải xuống hoặc dùng ngay cho buổi
+                phỏng vấn thử AI.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {!cvs.length ? (
+          <div className="vault-empty">
+            <FileText size={26} className="mx-auto text-indigo-400 mb-2" />
+            <p className="font-medium text-slate-700">
+              Chưa có tệp CV PDF nào được lưu
+            </p>
+            <p className="muted text-xs mt-1">
+              Tải lên CV PDF ở biểu mẫu phía trên để xem trực tiếp và sử dụng
+              cho phỏng vấn thử AI.
+            </p>
+          </div>
         ) : (
-          <div className="grid md:grid-cols-2 gap-3.5">
-            {library.cvs.map((cv) => (
-              <article
-                key={cv.cv_id}
-                className="rounded-xl border border-slate-200 p-4 flex flex-col gap-2 bg-slate-50/50"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <strong>{cv.title}</strong>
-                    <div className="muted text-xs">
-                      {cv.format.toUpperCase()} ·{" "}
-                      {cv.char_count.toLocaleString("vi-VN")} ký tự ·{" "}
-                      {dateTime(cv.updated_at)}
+          <div className="grid md:grid-cols-2 gap-4">
+            {cvs.map((cv) => {
+              const canViewPdf = cv.format === "pdf" && cv.has_file;
+              return (
+                <article key={cv.cv_id} className="vault-file-card">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <span
+                        className={`vault-format-badge shrink-0 mt-0.5 ${cv.format === "pdf" ? "pdf" : "txt"}`}
+                      >
+                        {cv.format.toUpperCase()}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-semibold truncate">
+                          {cv.title}
+                        </h3>
+                        <p className="muted text-xs mt-0.5 truncate">
+                          {cv.filename ?? "CV văn bản"} ·{" "}
+                          {cv.size_bytes > 0
+                            ? formatFileSize(cv.size_bytes)
+                            : `${cv.char_count.toLocaleString("vi-VN")} ký tự`}{" "}
+                          · {dateTime(cv.updated_at)}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    className="icon text-red-700"
-                    aria-label={`Xóa CV ${cv.title}`}
-                    onClick={() => deleteCV(cv.cv_id)}
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-                <p className="text-xs text-slate-600 line-clamp-3 whitespace-pre-wrap">
-                  {cv.content_text}
-                </p>
-              </article>
-            ))}
+
+                  <div className="vault-card-actions">
+                    <button
+                      type="button"
+                      className="secondary vault-btn-sm"
+                      onClick={() => setPreview({ kind: "cv", cv })}
+                    >
+                      <Eye size={14} />
+                      {canViewPdf ? "Xem PDF" : "Xem nội dung"}
+                    </button>
+                    {cv.has_file && (
+                      <Link
+                        href={`/practice?mode=profile&cv_id=${encodeURIComponent(cv.cv_id)}`}
+                        className="vault-link-btn"
+                      >
+                        Phỏng vấn thử
+                        <ArrowRight size={13} />
+                      </Link>
+                    )}
+                    <div className="flex items-center gap-1 ml-auto">
+                      {cv.has_file && (
+                        <button
+                          type="button"
+                          className="icon"
+                          aria-label={`Tải xuống CV ${cv.title}`}
+                          title="Tải xuống"
+                          onClick={() =>
+                            handleDownload(
+                              cvFileUrl(cv.cv_id),
+                              cv.filename ?? `${cv.title}.pdf`,
+                            )
+                          }
+                        >
+                          <Download size={15} />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="icon text-red-700"
+                        aria-label={`Xóa CV ${cv.title}`}
+                        title="Xóa CV"
+                        onClick={() => deleteCV(cv)}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
 
       <section className="panel stack">
-        <h2>Danh sách JD mục tiêu ({library?.jobs.length ?? 0})</h2>
-        {!library?.jobs.length ? (
-          <p className="muted">
-            Chưa có JD mục tiêu nào. Thêm JD ở trên để chấm độ khớp với CV của
-            bạn.
-          </p>
+        <div className="vault-section-head">
+          <div className="vault-card-head">
+            <span className="vault-icon-badge jd" aria-hidden>
+              <BriefcaseBusiness size={18} />
+            </span>
+            <div>
+              <h2>Kho JD đã lưu ({jobs.length})</h2>
+              <p className="muted text-xs mt-0.5">
+                Mở xem đầy đủ mô tả công việc (JD) và chọn nhanh khi luyện phỏng
+                vấn thử AI.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {!jobs.length ? (
+          <div className="vault-empty">
+            <BriefcaseBusiness
+              size={26}
+              className="mx-auto text-indigo-400 mb-2"
+            />
+            <p className="font-medium text-slate-700">
+              Chưa có tệp JD nào được lưu
+            </p>
+            <p className="muted text-xs mt-1">
+              Dán nội dung hoặc tải lên tệp JD (PDF/TXT) ở trên để lưu lại và
+              dùng cho phỏng vấn thử AI.
+            </p>
+          </div>
         ) : (
-          <div className="stack">
-            {library.jobs.map((job) => (
-              <article
-                key={job.job_id}
-                className="rounded-xl border border-slate-200 p-4 stack !gap-3"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+          <div className="grid md:grid-cols-2 gap-4">
+            {jobs.map((job) => (
+              <article key={job.job_id} className="vault-file-card">
+                <div className="flex items-start gap-3 min-w-0">
+                  <span
+                    className={`vault-format-badge shrink-0 mt-0.5 ${job.format === "pdf" ? "pdf" : "txt"}`}
+                  >
+                    {job.format.toUpperCase()}
+                  </span>
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-base">{job.title}</h3>
+                      <h3 className="text-sm font-semibold">{job.title}</h3>
                       {job.company && (
-                        <span className="muted text-sm">· {job.company}</span>
+                        <span className="muted text-xs">· {job.company}</span>
                       )}
-                      <span className="tag">{label(job.role)}</span>
-                      <span className="pill">{label(job.target_level)}</span>
                     </div>
-                    <p className="muted text-xs mt-1">
-                      Lưu ngày {dateTime(job.created_at)}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {job.match && (
-                      <span className="qp-match-badge">
-                        Độ khớp: {job.match.score}%
+                    <div className="flex items-center gap-1.5 flex-wrap mt-1.5">
+                      <span className="tag !py-0.5 !px-2 text-[11px]">
+                        {label(job.role)}
                       </span>
-                    )}
-                    <Link
-                      href={`/practice?role=${job.role}&level=${job.target_level}`}
-                      className="secondary !min-h-9 !py-1.5 !px-3 text-xs"
+                      <span className="pill !py-0.5 !px-2 text-[11px]">
+                        {label(job.target_level)}
+                      </span>
+                      <span className="muted text-xs">
+                        · {formatFileSize(job.size_bytes)} ·{" "}
+                        {dateTime(job.updated_at)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="vault-card-snippet">
+                  <p>{job.jd_text}</p>
+                </div>
+
+                <div className="vault-card-actions">
+                  <button
+                    type="button"
+                    className="secondary vault-btn-sm"
+                    onClick={() => setPreview({ kind: "job", job })}
+                  >
+                    <Eye size={14} />
+                    Xem JD
+                  </button>
+                  <Link
+                    href={`/practice?mode=profile&job_id=${encodeURIComponent(job.job_id)}&role=${job.role}&level=${job.target_level}`}
+                    className="vault-link-btn"
+                  >
+                    Phỏng vấn thử
+                    <ArrowRight size={13} />
+                  </Link>
+                  <div className="flex items-center gap-1 ml-auto">
+                    <button
+                      type="button"
+                      className="icon"
+                      aria-label={`Tải xuống JD ${job.title}`}
+                      title="Tải xuống"
+                      onClick={() =>
+                        handleDownload(jobFileUrl(job.job_id), job.filename)
+                      }
                     >
-                      Luyện phỏng vấn
-                      <ArrowRight size={13} />
-                    </Link>
+                      <Download size={15} />
+                    </button>
                     <button
                       type="button"
                       className="icon text-red-700"
                       aria-label={`Xóa JD ${job.title}`}
-                      onClick={() => deleteJob(job.job_id)}
+                      title="Xóa JD"
+                      onClick={() => deleteJob(job)}
                     >
-                      <Trash2 size={16} />
+                      <Trash2 size={15} />
                     </button>
                   </div>
                 </div>
-
-                {job.match && (
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs space-y-2">
-                    <p className="text-slate-700">{job.match.summary}</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {job.match.matched_competencies.map((cid) => (
-                        <span key={cid} className="pill !py-0.5 !px-2 text-xs">
-                          ✓ {nameOf(cid)}
-                        </span>
-                      ))}
-                      {job.match.missing_competencies.map((cid) => (
-                        <span
-                          key={cid}
-                          className="tag locked !py-0.5 !px-2 text-xs"
-                        >
-                          Thiếu: {nameOf(cid)}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {(library?.cvs.length ?? 0) > 0 && (
-                  <div className="flex items-center gap-2 flex-wrap text-xs">
-                    <span className="muted">Chấm khớp với CV:</span>
-                    <select
-                      aria-label={`Chọn CV so khớp cho ${job.title}`}
-                      className="!w-auto !py-1.5 text-xs"
-                      defaultValue={job.cv_id ?? ""}
-                      onChange={(e) => rematch(job.job_id, e.target.value)}
-                    >
-                      <option value="">Chọn CV…</option>
-                      {library.cvs.map((cv) => (
-                        <option key={cv.cv_id} value={cv.cv_id}>
-                          {cv.title}
-                        </option>
-                      ))}
-                    </select>
-                    {job.cv_id && (
-                      <button
-                        type="button"
-                        className="interview-ghost-btn"
-                        disabled={busy}
-                        onClick={() => rematch(job.job_id, job.cv_id!)}
-                      >
-                        <RefreshCw size={12} />
-                        Tính lại
-                      </button>
-                    )}
-                  </div>
-                )}
               </article>
             ))}
           </div>
         )}
       </section>
-    </div>
-  );
-}
 
-function NotesTab({
-  notes,
-  reload,
-}: {
-  notes: ProjectNote[];
-  reload: () => Promise<void>;
-}) {
-  const [title, setTitle] = useState("");
-  const [stackInput, setStackInput] = useState("");
-  const [summary, setSummary] = useState("");
-  const [highlightsInput, setHighlightsInput] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  async function save(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      await api("profiles/notes", "POST", {
-        title: title.trim(),
-        tech_stack: stackInput
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        summary: summary.trim(),
-        highlights: highlightsInput
-          .split("\n")
-          .map((s) => s.trim())
-          .filter(Boolean),
-      });
-      setTitle("");
-      setStackInput("");
-      setSummary("");
-      setHighlightsInput("");
-      await reload();
-    } catch (err) {
-      setError(message(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function remove(noteId: string) {
-    if (!confirm("Xóa ghi chú dự án này?")) return;
-    await api(`profiles/notes/${encodeURIComponent(noteId)}`, "DELETE");
-    await reload();
-  }
-
-  return (
-    <div className="stack">
-      <form className="panel stack" onSubmit={save}>
-        <div className="flex items-center gap-2">
-          <FolderGit2 size={18} className="text-indigo-600" />
-          <h2>Thêm ghi chú dự án cá nhân</h2>
-        </div>
-        <p className="muted text-sm">
-          Chuẩn bị trước số liệu, kiến trúc và bài học STAR của từng dự án để
-          trả lời mạch lạc trong buổi phỏng vấn.
-        </p>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <label>
-            Tên dự án
-            <input
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Ví dụ: Hệ thống đặt lịch khám trực tuyến"
-            />
-          </label>
-          <label>
-            Công nghệ sử dụng (phân cách bằng dấu phẩy)
-            <input
-              value={stackInput}
-              onChange={(e) => setStackInput(e.target.value)}
-              placeholder="Python, FastAPI, PostgreSQL, Redis"
-            />
-          </label>
-        </div>
-        <label>
-          Tóm tắt vai trò & kiến trúc
-          <textarea
-            required
-            rows={3}
-            value={summary}
-            onChange={(e) => setSummary(e.target.value)}
-            placeholder="Mô tả bài toán, vai trò của bạn và các quyết định kỹ thuật chính…"
-            className="interview-textarea"
-          />
-        </label>
-        <label>
-          Điểm nhấn / Kết quả đo lường được (mỗi dòng 1 ý STAR)
-          <textarea
-            rows={3}
-            value={highlightsInput}
-            onChange={(e) => setHighlightsInput(e.target.value)}
-            placeholder="Giảm thời gian truy vấn báo cáo từ 1.8s xuống 180ms nhờ composite index"
-            className="interview-textarea"
-          />
-        </label>
-        {error && <p role="alert">{error}</p>}
-        <div className="flex justify-end">
-          <button type="submit" className="primary" disabled={busy}>
-            <Plus size={15} />
-            Lưu ghi chú dự án
-          </button>
-        </div>
-      </form>
-
-      <div className="grid md:grid-cols-2 gap-4">
-        {notes.map((note) => (
-          <article key={note.note_id} className="panel stack !gap-3">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3>{note.title}</h3>
-                <span className="muted text-xs">
-                  Cập nhật {dateTime(note.updated_at)}
-                </span>
-              </div>
-              <button
-                type="button"
-                className="icon text-red-700"
-                aria-label={`Xóa ghi chú ${note.title}`}
-                onClick={() => remove(note.note_id)}
-              >
-                <Trash2 size={16} />
-              </button>
-            </div>
-            {note.tech_stack.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {note.tech_stack.map((tech) => (
-                  <span key={tech} className="tag !py-0.5 !px-2 text-xs">
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            )}
-            <p className="text-sm text-slate-700 whitespace-pre-wrap">
-              {note.summary}
-            </p>
-            {note.highlights.length > 0 && (
-              <ul className="list-disc pl-5 text-xs text-slate-600 space-y-1">
-                {note.highlights.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
-            )}
-          </article>
-        ))}
-      </div>
+      <DocumentViewerModal
+        target={preview}
+        onClose={() => setPreview(null)}
+      />
     </div>
   );
 }
 
 export default function Profiles() {
-  const [tab, setTab] = useState<"analyze" | "library" | "notes">("analyze");
+  const [tab, setTab] = useState<"analyze" | "library">("analyze");
   const [result, setResult] = useState<Profile>();
   const [library, setLibrary] = useState<LibraryView>();
 
@@ -657,10 +816,10 @@ export default function Profiles() {
     <>
       <div className="heading flex-wrap">
         <div>
-          <h1>Hồ sơ & Mục tiêu (CV & Jobs)</h1>
+          <h1>Hồ sơ & Mục tiêu</h1>
           <p>
-            Quản lý các bản CV, danh sách JD mục tiêu, chấm độ khớp CV – JD và
-            ghi chú dự án cá nhân.
+            Lưu trữ tệp CV PDF và mô tả công việc (JD) để xem lại trực tiếp, đối
+            chiếu năng lực và sử dụng cho phỏng vấn thử AI.
           </p>
         </div>
       </div>
@@ -683,26 +842,11 @@ export default function Profiles() {
           className={tab === "library" ? "portal-tab active" : "portal-tab"}
           onClick={() => setTab("library")}
         >
-          <BriefcaseBusiness size={15} />
-          Kho CV & JD mục tiêu
+          <FolderOpen size={15} />
+          Kho CV & JD
           {library && (
             <span className="portal-tab-count">
               {library.cvs.length + library.jobs.length}
-            </span>
-          )}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === "notes"}
-          className={tab === "notes" ? "portal-tab active" : "portal-tab"}
-          onClick={() => setTab("notes")}
-        >
-          <FolderGit2 size={15} />
-          Ghi chú dự án
-          {library && (
-            <span className="portal-tab-count">
-              {library.project_notes.length}
             </span>
           )}
         </button>
@@ -712,13 +856,10 @@ export default function Profiles() {
         (result ? (
           <Results profile={result} clear={() => setResult(undefined)} />
         ) : (
-          <ProfileForm onProfile={setResult} />
+          <ProfileForm onProfile={setResult} library={library} />
         ))}
       {tab === "library" && (
         <LibraryTab library={library} reload={loadLibrary} />
-      )}
-      {tab === "notes" && (
-        <NotesTab notes={library?.project_notes ?? []} reload={loadLibrary} />
       )}
     </>
   );

@@ -9,7 +9,7 @@ The enterprise track covers UC-01 through UC-08. Phases 1 through 11 are impleme
 | 01 | Knowledge base | Filtered catalog, validated links, public access tests and offline CLI |
 | 02 | Application foundation | 9Router structured output, redaction, tool permissions, JSONL traces, SQLite audit and offline evaluation |
 | 03 | Retrieval | [Hybrid search](retrieval.md), filtered results and isolated PostgreSQL readers |
-| 04 | [UC-01 profiling](profiling.md) | Redacted JD and CV profile grounded in evidence |
+| 04 | [UC-01 profiling](profiling.md) | Evidence from the JD and masked CV for a candidate-selected role and level |
 | 05 | [UC-02 planning](architecture.md#phase-5-interview-planning) | Time-bounded plan referencing approved questions and reporting coverage gaps |
 | 06 | [UC-03 interviewing](interview.md) | Consent before recording, bounded follow-ups and structured transcripts |
 | 07 | [UC-07 sessions](interview.md#uc-07-session-controls) | Pause, resume, compaction, retention and deletion tests |

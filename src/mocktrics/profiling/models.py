@@ -18,7 +18,7 @@ class Evidence(Record):
 
 
 class Requirements(Record):
-    required_competencies: list[Requirement] = Field(min_length=1, max_length=50)
+    required_competencies: list[Requirement] = Field(max_length=50)
 
 
 class Findings(Record):
@@ -26,6 +26,7 @@ class Findings(Record):
 
 
 class CompetencyProfile(Requirements, Findings):
+    required_competencies: list[Requirement] = Field(min_length=1, max_length=50)
     role: Role
     target_level: Level
     gaps_to_probe: list[str]

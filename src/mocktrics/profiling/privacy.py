@@ -74,16 +74,21 @@ def _entities(text):
         raise PrivacyUnavailable from error
 
 
-def sanitize(document: Document) -> tuple[RedactedText, bool]:
+def filter_instructions(text: str) -> tuple[str, bool]:
     visible = []
-    suspicious = document.hidden
-    for line in unicodedata.normalize("NFKC", document.text).splitlines():
+    suspicious = False
+    for line in unicodedata.normalize("NFKC", text).splitlines():
         line = "".join(c for c in line if unicodedata.category(c) != "Cf")
         if INSTRUCTION.search(" ".join(line.split())):
             suspicious = True
         else:
             visible.append(line)
-    safe = redact_pii("\n".join(visible))
+    return "\n".join(visible), suspicious
+
+
+def sanitize(document: Document) -> tuple[RedactedText, bool]:
+    visible, suspicious = filter_instructions(document.text)
+    safe = redact_pii(visible)
     fields = set(safe.fields)
     text = safe.text
     for entity in reversed(_entities(text)):
@@ -91,4 +96,4 @@ def sanitize(document: Document) -> tuple[RedactedText, bool]:
         if kind and entity["score"] >= 0.85:
             fields.add(kind)
             text = text[: entity["start"]] + f"[{kind.upper()}]" + text[entity["end"] :]
-    return RedactedText(text.strip(), tuple(sorted(fields))), suspicious
+    return RedactedText(text.strip(), tuple(sorted(fields))), suspicious or document.hidden

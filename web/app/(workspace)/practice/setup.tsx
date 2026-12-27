@@ -879,13 +879,20 @@ const modes = [
   },
   {
     title: "Theo JD và CV",
-    description: "Đối chiếu kinh nghiệm của bạn rồi tùy chỉnh kế hoạch luyện.",
+    description:
+      "Chọn CV & JD đã lưu trong kho hoặc tải mới để cá nhân hóa buổi phỏng vấn.",
     icon: FileSearch,
   },
 ];
 
 export function Setup({ onStart }: { onStart: (session: Session) => void }) {
-  const [mode, setMode] = useState(0);
+  const searchParams = useSearchParams();
+  const initialCvId = searchParams.get("cv_id");
+  const initialJobId = searchParams.get("job_id");
+  const startInProfileMode =
+    searchParams.get("mode") === "profile" ||
+    Boolean(initialCvId || initialJobId);
+  const [mode, setMode] = useState(startInProfileMode ? 1 : 0);
   const [profile, setProfile] = useState<Profile>();
   return (
     <>
@@ -936,7 +943,12 @@ export function Setup({ onStart }: { onStart: (session: Session) => void }) {
           )}
         </>
       ) : (
-        <ProfileForm onProfile={setProfile} label="CV của bạn" />
+        <ProfileForm
+          onProfile={setProfile}
+          label="CV của bạn"
+          initialCvId={initialCvId}
+          initialJobId={initialJobId}
+        />
       )}
     </>
   );

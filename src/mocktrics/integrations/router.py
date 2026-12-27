@@ -71,12 +71,23 @@ class Router:
     def generate[T: BaseModel](
         self, run: Run, text: str, schema: type[T], *, task: str = ""
     ) -> T:
-        started = perf_counter()
         safe = redact_pii(text)
+        return self._generate(run, safe.text, schema, task, safe.fields)
+
+    def generate_jd[T: BaseModel](
+        self, run: Run, text: str, schema: type[T], *, task: str
+    ) -> T:
+        """Send only the job description without candidate PII processing."""
+        return self._generate(run, text, schema, task, ())
+
+    def _generate[T: BaseModel](
+        self, run: Run, text: str, schema: type[T], task: str, fields: tuple[str, ...]
+    ) -> T:
+        started = perf_counter()
         usage = None
         status = "error"
         try:
-            completion = self._request(safe.text, schema, task)
+            completion = self._request(text, schema, task)
             usage = completion.usage
             output = schema.model_validate_json(
                 completion.choices[0].message.content, strict=True
@@ -98,7 +109,7 @@ class Router:
                 "model",
                 status,
                 started,
-                fields=safe.fields,
+                fields=fields,
                 prompt_tokens=usage.prompt_tokens if usage else None,
                 completion_tokens=usage.completion_tokens if usage else None,
                 cost_usd=self.settings.cost_usd(

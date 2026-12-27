@@ -29,24 +29,8 @@ aside .brand {
   color: #1e243d;
   margin: 0 4px;
 }
-.side-cta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 18px 2px 6px;
-  padding: 11px 14px;
-  border-radius: 13px;
-  background: linear-gradient(135deg, #6c63f6 0%, #4f46e5 100%);
-  color: white;
-  font-size: 13.5px;
-  font-weight: 640;
-  box-shadow: 0 8px 18px -8px rgba(79, 70, 229, 0.55);
-}
-.side-cta:hover {
-  background: linear-gradient(135deg, #5e55ec 0%, #4338ca 100%);
-  color: white;
-  box-shadow: 0 10px 22px -8px rgba(79, 70, 229, 0.65);
+aside nav {
+  margin-top: 10px;
 }
 .caption {
   margin: 16px 10px 6px;
@@ -2032,7 +2016,7 @@ fieldset:disabled .interview-send-btn:disabled {
    ========================================================================== */
 .cand-dash {
   display: grid;
-  gap: 26px;
+  gap: 20px;
 }
 
 /* Scroll-reveal progressive appearance (kept above opacity 0 for accessibility) */
@@ -2052,28 +2036,28 @@ fieldset:disabled .interview-send-btn:disabled {
 .cand-hero {
   position: relative;
   overflow: hidden;
-  border-radius: 26px;
+  border-radius: 22px;
   background:
-    radial-gradient(ellipse 52% 95% at 8% 12%, rgba(212, 206, 255, 0.72), transparent 68%),
-    linear-gradient(108deg, #e7e5ff 0%, #edeefe 42%, #eef0fd 62%, #eef0fd 100%);
-  border: 1px solid #e2e4f8;
-  box-shadow: 0 18px 46px -28px rgba(79, 70, 229, 0.24);
+    radial-gradient(ellipse 46% 90% at 8% 12%, rgba(212, 206, 255, 0.55), transparent 68%),
+    linear-gradient(105deg, #e5e6fb 0%, #e6e9fc 48%, #e8f1fc 100%);
+  border: 1px solid #dfe2f8;
+  box-shadow: 0 14px 36px -24px rgba(79, 70, 229, 0.22);
   display: grid;
-  grid-template-columns: minmax(0, 1.28fr) minmax(320px, 0.86fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
   align-items: center;
-  min-height: 238px;
+  min-height: 204px;
 }
 .cand-hero-copy {
   position: relative;
   z-index: 2;
-  padding: 32px 14px 32px 36px;
+  padding: 24px 16px 24px clamp(26px, 3.2vw, 44px);
   display: grid;
-  gap: 12px;
+  gap: 9px;
   align-content: center;
 }
 .cand-hero-copy h1 {
-  font-size: clamp(23px, 2.15vw, 31px);
-  line-height: 1.22;
+  font-size: clamp(23px, 2vw, 30px);
+  line-height: 1.2;
   letter-spacing: -0.03em;
   color: #1c223c;
   font-weight: 760;
@@ -2085,42 +2069,42 @@ fieldset:disabled .interview-send-btn:disabled {
   transform-origin: 70% 70%;
 }
 .cand-hero-sub {
-  font-size: 15px;
-  color: #535b7c;
-  line-height: 1.58;
+  font-size: 14.5px;
+  color: #50587a;
+  line-height: 1.52;
   max-width: 560px;
 }
 .cand-hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  margin-top: 6px;
+  gap: 11px;
+  margin-top: 5px;
 }
 .cand-hero-cta {
   border-radius: 999px;
-  padding: 12px 24px;
-  min-height: 46px;
-  font-size: 14.5px;
+  padding: 10px 22px;
+  min-height: 42px;
+  font-size: 14px;
   font-weight: 650;
   background: linear-gradient(135deg, #6d63f7 0%, #5046e5 100%);
   color: white;
-  box-shadow: 0 12px 24px -10px rgba(79, 70, 229, 0.6);
+  box-shadow: 0 10px 22px -10px rgba(79, 70, 229, 0.6);
 }
 .cand-hero-cta:hover {
   background: linear-gradient(135deg, #5e54ec 0%, #4338ca 100%);
   transform: translateY(-1px);
-  box-shadow: 0 14px 28px -10px rgba(79, 70, 229, 0.72);
+  box-shadow: 0 12px 24px -10px rgba(79, 70, 229, 0.72);
 }
 .cand-role-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 9px 14px;
+  padding: 8px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(8px);
-  border: 1px solid #d9dcf6;
+  border: 1px solid #d7daf6;
   color: #31375c;
   font-size: 13px;
   font-weight: 620;
@@ -2133,25 +2117,21 @@ fieldset:disabled .interview-send-btn:disabled {
 }
 .cand-hero-art {
   position: relative;
-  height: 100%;
-  min-height: 238px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
+  height: 204px;
   overflow: hidden;
 }
 .cand-hero-img {
-  width: 122%;
+  position: absolute;
+  right: clamp(14px, 3.8vw, 68px);
+  bottom: 0;
+  height: 242px;
+  width: auto;
   max-width: none;
-  height: 100%;
-  min-height: 238px;
-  object-fit: cover;
-  object-position: 86% 56%;
   display: block;
   user-select: none;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 28%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 28%, #000 94%, transparent 100%);
 }
 
 /* 4 Pastel KPI Cards */
@@ -3221,20 +3201,20 @@ fieldset:disabled .interview-send-btn:disabled {
     grid-template-columns: 1fr;
   }
   .cand-hero-copy {
-    padding: 26px 22px 12px;
+    padding: 20px 20px 8px;
   }
   .cand-hero-art {
-    min-height: 204px;
-    justify-content: flex-start;
+    height: 190px;
   }
   .cand-hero-img {
-    width: 152%;
+    position: absolute;
+    left: 50%;
+    right: auto;
+    bottom: 0;
+    transform: translateX(-63%);
+    height: 222px;
+    width: auto;
     max-width: none;
-    height: 218px;
-    min-height: 204px;
-    margin-left: -48%;
-    object-fit: cover;
-    object-position: 100% 54%;
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 100%);
     mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 100%);
   }
@@ -3483,5 +3463,393 @@ fieldset:disabled .interview-send-btn:disabled {
   .setup-round-grid,
   .qp-topic-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   CV & JD File Vault + Document Viewer
+   ========================================================================== */
+
+.vault-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+.vault-card-head label {
+  display: block;
+  font-size: 18px;
+  font-weight: 640;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+}
+.vault-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.vault-icon-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.vault-icon-badge.pdf {
+  background: #fef1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+.vault-icon-badge.jd {
+  background: #eeedff;
+  color: #4f46e5;
+  border: 1px solid #dcdafd;
+}
+.vault-format-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.vault-format-badge.pdf {
+  background: #fef1f2;
+  color: #be123c;
+  border: 1px solid #fecdd3;
+}
+.vault-format-badge.txt {
+  background: #eef6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.vault-textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d9ddef;
+  border-radius: 12px;
+  background: #fcfdff;
+  padding: 12px 14px;
+  font: inherit;
+  line-height: 1.6;
+  color: var(--ink);
+  resize: vertical;
+  transition:
+    border-color 0.14s ease,
+    box-shadow 0.14s ease,
+    background 0.14s ease;
+}
+.vault-textarea::placeholder {
+  color: #8f96b2;
+}
+.vault-textarea:focus {
+  outline: none;
+  background: white;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(91, 92, 230, 0.14);
+}
+
+.vault-dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 146px;
+  padding: 20px 18px;
+  border-radius: 14px;
+  border: 1.5px dashed #c7c9f5;
+  background: #f8f8ff;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+input[type="file"].vault-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.vault-btn-sm.primary,
+.vault-btn-sm.secondary {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  border-radius: 10px;
+  gap: 6px;
+}
+.vault-dropzone:hover,
+.vault-dropzone.dragging {
+  border-color: var(--accent);
+  background: #f1f0ff;
+}
+.vault-dropzone:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(91, 92, 230, 0.16);
+}
+.vault-dropzone.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.vault-dropzone-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: white;
+  border: 1px solid #e1e2fa;
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px -6px rgba(79, 70, 229, 0.28);
+}
+.vault-dropzone-picked {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: white;
+  border: 1px solid #d9d8fc;
+}
+
+.vault-selected-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 15px;
+  border-radius: 13px;
+  background: #f6f6ff;
+  border: 1px solid #d5d4fb;
+}
+.vault-picker-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: #f6f7fe;
+  border: 1px solid #e4e6f6;
+}
+.vault-picker-bar select {
+  min-height: 34px;
+  padding: 4px 8px;
+  border-color: transparent;
+  background: transparent;
+  font-size: 13px;
+}
+.vault-picker-bar select:focus {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.vault-info-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #f7f7ff;
+  border: 1px solid #e6e6fa;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #4a5172;
+}
+
+.vault-seg-sm {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #eff0fa;
+  border: 1px solid #e4e6f6;
+}
+.vault-seg-sm button {
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 560;
+  color: #535b7a;
+}
+.vault-seg-sm button.active {
+  background: white;
+  color: var(--accent);
+  font-weight: 640;
+  box-shadow: 0 1px 4px rgba(79, 70, 229, 0.14);
+}
+
+.vault-empty {
+  border: 1.5px dashed #dfe2f5;
+  border-radius: 14px;
+  background: #fafbff;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.vault-file-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 15px;
+  border: 1px solid #e4e6f6;
+  background: #fcfcff;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+.vault-file-card:hover {
+  border-color: #c8c6fa;
+  background: white;
+  box-shadow: 0 10px 24px -18px rgba(79, 70, 229, 0.25);
+}
+.vault-card-snippet {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #555d7c;
+  background: #f6f7fe;
+  border: 1px solid #eceef9;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.vault-card-snippet p {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-wrap;
+}
+.vault-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid #eef0fa;
+}
+.vault-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 620;
+  background: #eeedff;
+  color: #4338ca;
+  border: 1px solid #dad8fd;
+}
+.vault-link-btn:hover {
+  background: #e2e0ff;
+  border-color: #c2befc;
+}
+
+/* Document Viewer Dialog */
+dialog.vault-viewer-dialog {
+  width: min(980px, 94vw);
+  height: min(88dvh, 860px);
+  max-height: 92dvh;
+  padding: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: white;
+}
+.vault-viewer-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.vault-viewer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-bottom: 1px solid #e7e9f6;
+  background: #fbfbff;
+  flex-wrap: wrap;
+}
+.vault-viewer-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px 22px;
+  background: #f4f5fc;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.vault-viewer-state {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+  text-align: center;
+}
+.vault-pdf-frame {
+  width: 100%;
+  flex: 1;
+  min-height: 460px;
+  border: 1px solid #dfe2f4;
+  border-radius: 12px;
+  background: white;
+}
+.vault-text-sheet {
+  background: white;
+  border: 1px solid #e4e6f6;
+  border-radius: 14px;
+  padding: 24px 28px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 14px;
+  line-height: 1.72;
+  color: #242a46;
+  box-shadow: 0 6px 20px -16px rgba(30, 36, 61, 0.25);
+}
+.vault-viewer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 22px;
+  border-top: 1px solid #e7e9f6;
+  background: white;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  dialog.vault-viewer-dialog {
+    width: 96vw;
+    height: 92dvh;
+  }
+  .vault-viewer-head,
+  .vault-viewer-body,
+  .vault-viewer-foot {
+    padding: 14px 16px;
+  }
+  .vault-text-sheet {
+    padding: 16px 18px;
   }
 }

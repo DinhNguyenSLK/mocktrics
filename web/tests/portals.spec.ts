@@ -82,6 +82,11 @@ test("candidate portal exposes 3-group navigation, quick practice 2 tabs, CV/JD 
       },
     }),
   );
+  await page.route("**/api/profiles/roles", (route) =>
+    route.fulfill({
+      json: { backend: { enabled: true, description: "API", keywords: [] } },
+    }),
+  );
   await page.route("**/api/profiles/library", (route) =>
     route.fulfill({
       json: {
@@ -89,8 +94,10 @@ test("candidate portal exposes 3-group navigation, quick practice 2 tabs, CV/JD 
           {
             cv_id: "cv1",
             title: "CV Backend 2026",
-            filename: null,
-            format: "text",
+            filename: "cv-backend-2026.pdf",
+            format: "pdf",
+            size_bytes: 12480,
+            has_file: true,
             content_text: "Python FastAPI PostgreSQL",
             char_count: 25,
             created_at: 1766700000,
@@ -104,33 +111,24 @@ test("candidate portal exposes 3-group navigation, quick practice 2 tabs, CV/JD 
             company: "TechCorp",
             role: "backend",
             target_level: "intern",
-            jd_text: "FastAPI REST API",
-            cv_id: "cv1",
-            match: {
-              score: 84,
-              matched_competencies: ["backend.api_design"],
-              missing_competencies: [],
-              matched_keywords: ["fastapi", "api"],
-              missing_keywords: [],
-              source: "heuristic",
-              summary: "CV khớp 84% với JD.",
-            },
+            filename: "backend-intern.txt",
+            format: "txt",
+            size_bytes: 48,
+            has_file: true,
+            jd_text: "FastAPI REST API & PostgreSQL indexing",
             created_at: 1766700000,
-            updated_at: 1766700000,
-          },
-        ],
-        project_notes: [
-          {
-            note_id: "n1",
-            title: "Order Engine",
-            tech_stack: ["FastAPI", "PostgreSQL"],
-            summary: "Hệ thống xử lý đơn hàng",
-            highlights: ["Giảm latency 40%"],
             updated_at: 1766700000,
           },
         ],
         retention_days: 90,
       },
+    }),
+  );
+  await page.route("**/api/profiles/cvs/cv1/file", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/pdf",
+      body: Buffer.from("%PDF-1.4\n%mock\n"),
     }),
   );
   await page.route("**/api/practice", (route) => route.fulfill({ json: [] }));
@@ -185,10 +183,24 @@ test("candidate portal exposes 3-group navigation, quick practice 2 tabs, CV/JD 
   await expect(page.getByText(/1 đạt · 0 sai/)).toBeVisible();
 
   await nav.getByRole("link", { name: "Hồ sơ & Mục tiêu" }).click();
-  await page.getByRole("tab", { name: /Kho CV & JD mục tiêu/ }).click();
-  await expect(page.getByText("Độ khớp: 84%")).toBeVisible();
-  await page.getByRole("tab", { name: /Ghi chú dự án/ }).click();
-  await expect(page.getByText("Order Engine")).toBeVisible();
+  await page.getByRole("tab", { name: /Kho CV & JD/ }).click();
+  const profileTabs = page.getByRole("tablist", { name: "Mục hồ sơ" });
+  await expect(profileTabs.getByRole("tab")).toHaveCount(2);
+  await expect(page.getByText(/Lưu JD & Chấm độ khớp/)).toHaveCount(0);
+  await expect(page.getByText(/Độ khớp:/)).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Xem PDF" }).click();
+  const viewer = page.locator("dialog.vault-viewer-dialog");
+  await expect(viewer).toBeVisible();
+  await expect(viewer.locator("iframe.vault-pdf-frame")).toBeVisible();
+  await viewer.getByRole("button", { name: "Đóng trình xem" }).click();
+
+  await page.getByRole("button", { name: "Xem JD" }).click();
+  await expect(viewer).toBeVisible();
+  await expect(
+    viewer.getByText("FastAPI REST API & PostgreSQL indexing"),
+  ).toBeVisible();
+  await viewer.getByRole("button", { name: "Đóng trình xem" }).click();
 
   await nav.getByRole("link", { name: "Lịch sử & Báo cáo" }).click();
   await page.getByRole("tab", { name: "Lỗi cần ôn lại" }).click();

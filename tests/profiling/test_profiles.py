@@ -1,6 +1,7 @@
 import base64
 from io import BytesIO
 from types import SimpleNamespace
+from uuid import uuid4
 from zipfile import ZipFile
 
 import httpx
@@ -17,7 +18,7 @@ from mocktrics.integrations.router import InvalidOutput, ModelError, Router
 from mocktrics.profiling import privacy
 from mocktrics.profiling.analysis import analyze
 from mocktrics.profiling.documents import Document, InvalidDocument, extract
-from mocktrics.profiling.target import Target, UnsupportedTarget, resolve
+from mocktrics.profiling.target import InvalidJob, Target
 
 JD = "Backend Junior REST API"
 CV = "Built REST API"
@@ -65,23 +66,28 @@ def test_docx_hidden_and_page_limit():
         extract(build(20), "docx")
 
 
-def test_clarify_without_downgrading():
-    assert resolve("Backend", Target()).target_level is None
-    assert (
-        resolve("Backend Frontend", Target(role="frontend", target_level="intern")).role
-        == "frontend"
-    )
-    assert resolve(JD, Target(role="frontend")).role == "backend"
-    for level in ["Middle", "Senior"]:
-        with pytest.raises(UnsupportedTarget):
-            resolve("Backend " + level, Target(target_level="junior"))
+def test_nonsense_jd_stops_before_cv_model(offline):
+    calls = []
+
+    def answer(request):
+        calls.append(request)
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": '{"required_competencies":[]}'}}]
+            },
+        )
+
+    with pytest.raises(InvalidJob):
+        offline(Document(CV), [], answer, jd="asdfgh")
+    assert len(calls) == 1
 
 
 @pytest.fixture
 def offline(monkeypatch, tmp_path):
     monkeypatch.setattr(privacy, "_entities", lambda text: [])
 
-    def run(doc, items, answers=None):
+    def run(doc, items, answers=None, jd=JD):
         calls = []
 
         def respond(request):
@@ -103,11 +109,26 @@ def offline(monkeypatch, tmp_path):
         )
         with httpx.Client(transport=httpx.MockTransport(respond)) as client:
             result = analyze(
-                resolve(JD, Target()), JD, doc, Router(config, client), Run(tmp_path)
+                Target(role="backend", target_level="junior"),
+                jd,
+                doc,
+                Router(config, client),
+                Run(tmp_path),
             )
         return result, calls
 
     return run
+
+
+def test_only_cv_is_redacted(offline, monkeypatch):
+    inspected = []
+    monkeypatch.setattr(privacy, "_entities", lambda text: inspected.append(text) or [])
+    _, calls = offline(
+        Document(CV + " person@example.org"), [MATCH], jd=JD + " hiring@example.org"
+    )
+    assert "hiring@example.org" in calls[0]
+    assert "person@example.org" not in calls[1]
+    assert len(inspected) == 1 and CV in inspected[0]
 
 
 def test_grounded_and_hidden_injection(offline, tmp_path):
@@ -169,6 +190,8 @@ def test_api_fail_closed(offline, monkeypatch):
     client = TestClient(app, headers={"origin": "http://localhost:3000"})
     body = {
         "jd": JD,
+        "role": "backend",
+        "target_level": "junior",
         "format": "pdf",
         "cv": base64.b64encode(make_pdf((20, 40, CV, {}))).decode(),
     }
@@ -178,11 +201,12 @@ def test_api_fail_closed(offline, monkeypatch):
         require_user,
         lambda: SimpleNamespace(role="candidate"),
     )
-    assert client.post("/api/profiles/target", json={"jd": "Backend"}).json() == {
-        "role": "backend",
-        "target_level": None,
-    }
-    for update in [{"format": "exe"}, {"jd": "Backend"}, {"cv": "private_marker"}]:
+    for update in [
+        {"format": "exe"},
+        {"target_level": None},
+        {"role": None},
+        {"cv": "private_marker"},
+    ]:
         response = client.post("/api/profiles", json=body | update)
         assert response.status_code == 422 and "private_marker" not in response.text
     result, _ = offline(Document(CV), [MATCH])
@@ -207,6 +231,100 @@ def test_api_fail_closed(offline, monkeypatch):
     assert client.post("/api/profiles", json=body).status_code == 503
     monkeypatch.setattr(profiles, "analyze", lambda *args: result)
     assert client.post("/api/profiles", json=body).json() == result.model_dump()
+
+
+def test_api_profile_accepts_saved_vault_cv_and_jd(offline, monkeypatch, tmp_path):
+    monkeypatch.setenv("APP_PASSWORD", "test-only")
+    monkeypatch.setenv("APP_WEB_ORIGIN", "http://localhost:3000")
+    monkeypatch.setenv("MOCKTRICS_RUNTIME_DIR", str(tmp_path))
+    client = TestClient(app, headers={"origin": "http://localhost:3000"})
+
+    owner = SimpleNamespace(id=uuid4(), role="candidate")
+    monkeypatch.setitem(app.dependency_overrides, require_user, lambda: owner)
+
+    cv_bytes = make_pdf((20, 40, CV, {}))
+    cv_id = client.post(
+        "/api/profiles/cvs",
+        json={
+            "title": "Saved CV",
+            "filename": "saved.pdf",
+            "format": "pdf",
+            "cv_b64": base64.b64encode(cv_bytes).decode(),
+        },
+    ).json()["cv_id"]
+    job_id = client.post(
+        "/api/profiles/jobs",
+        json={
+            "title": "Backend Junior",
+            "company": "Acme",
+            "role": "backend",
+            "target_level": "junior",
+            "format": "txt",
+            "jd_text": JD,
+        },
+    ).json()["job_id"]
+
+    result, _ = offline(Document(CV), [MATCH])
+    captured = {}
+
+    def fake_analyze(selection, jd, document, router, run):
+        captured["jd"] = jd
+        captured["cv_text"] = document.text
+        return result
+
+    monkeypatch.setattr(
+        profiles,
+        "ModelSettings",
+        lambda: ModelSettings(
+            _env_file=None,
+            openai_base_url="http://localhost",
+            openai_api_key="test",
+            flight_model="test",
+        ),
+    )
+    monkeypatch.setattr(profiles, "analyze", fake_analyze)
+
+    res = client.post(
+        "/api/profiles",
+        json={
+            "role": "backend",
+            "target_level": "junior",
+            "cv_id": cv_id,
+            "job_id": job_id,
+        },
+    )
+    assert res.status_code == 200
+    assert res.json() == result.model_dump()
+    assert captured["jd"] == JD
+    assert CV in captured["cv_text"]
+
+    # Another candidate cannot analyze using user 1's saved CV or JD
+    owner.id = uuid4()
+    assert (
+        client.post(
+            "/api/profiles",
+            json={
+                "role": "backend",
+                "target_level": "junior",
+                "cv_id": cv_id,
+                "jd": JD,
+            },
+        ).status_code
+        == 404
+    )
+    assert (
+        client.post(
+            "/api/profiles",
+            json={
+                "role": "backend",
+                "target_level": "junior",
+                "cv": base64.b64encode(cv_bytes).decode(),
+                "format": "pdf",
+                "job_id": job_id,
+            },
+        ).status_code
+        == 404
+    )
 
 
 def test_overlap_and_ner(monkeypatch):

@@ -1,13 +1,17 @@
-"""UC-01 profiling and owner-scoped candidate CV, JD and project notes library."""
+"""UC-01 profiling and owner-scoped candidate CV and JD file vault."""
 
 from base64 import b64decode
 from binascii import Error
 from threading import Lock
 from time import time
 from typing import Literal
+from unicodedata import normalize
+from urllib.parse import quote
+from uuid import UUID
 
 import httpx
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import Response
 from pydantic import Field, ValidationError
 
 from mocktrics.config import ModelSettings, Runtime
@@ -15,91 +19,129 @@ from mocktrics.core.trace import Run
 from mocktrics.integrations.router import InvalidOutput, ModelError, Router
 from mocktrics.knowledge.schemas import Level, Role
 from mocktrics.profiling.analysis import analyze
-from mocktrics.profiling.documents import MAX_BYTES, InvalidDocument, extract
+from mocktrics.profiling.documents import MAX_BYTES, Document, InvalidDocument, extract
 from mocktrics.profiling.library import (
-    MatchBreakdown,
+    JobFormat,
     ProfileLibraryStore,
     ProfileLibraryView,
-    ProjectNote,
     SavedCV,
     SavedJob,
-    compute_match,
 )
 from mocktrics.profiling.models import CompetencyProfile
 from mocktrics.profiling.privacy import PrivacyUnavailable
-from mocktrics.profiling.target import Target, UnsupportedTarget, resolve
+from mocktrics.profiling.roles import RoleRule, RoleStore
+from mocktrics.profiling.target import InvalidJob, Target, job_content
 
 from . import interviews
 from .accounts import Input, User
 
 router = APIRouter()
 processing = Lock()
+MAX_JD_CHARS = 20000
+MAX_B64_CHARS = 4 * ((MAX_BYTES + 2) // 3)
 
 
-class Job(Target):
-    jd: str = Field(min_length=1, max_length=20000, pattern=r"\S")
-
-
-class Upload(Job):
-    format: Literal["pdf", "docx"]
-    cv: str = Field(min_length=1, max_length=4 * ((MAX_BYTES + 2) // 3))
+class Upload(Target):
+    jd: str | None = Field(
+        default=None, min_length=1, max_length=MAX_JD_CHARS, pattern=r"\S"
+    )
+    job_id: str | None = Field(default=None, min_length=1, max_length=64)
+    format: Literal["pdf", "docx"] | None = None
+    cv: str | None = Field(default=None, min_length=1, max_length=MAX_B64_CHARS)
+    cv_id: str | None = Field(default=None, min_length=1, max_length=64)
 
 
 class SaveCVRequest(Input):
-    title: str = Field(min_length=1, max_length=160)
+    title: str = Field(min_length=1, max_length=160, pattern=r"\S")
     filename: str | None = Field(default=None, max_length=200)
-    format: Literal["pdf", "docx", "text"]
-    cv_b64: str | None = Field(default=None, max_length=4 * ((MAX_BYTES + 2) // 3))
-    content_text: str | None = Field(default=None, max_length=60000)
+    format: Literal["pdf"] = "pdf"
+    cv_b64: str = Field(min_length=1, max_length=MAX_B64_CHARS)
 
 
 class SaveJobRequest(Input):
-    title: str = Field(min_length=1, max_length=160)
+    title: str = Field(min_length=1, max_length=160, pattern=r"\S")
     company: str = Field(default="", max_length=120)
     role: Role
     target_level: Level
-    jd_text: str = Field(min_length=1, max_length=20000, pattern=r"\S")
-    cv_id: str | None = None
-    profile: CompetencyProfile | None = None
-
-
-class MatchJobRequest(Input):
-    cv_id: str | None = None
-    profile: CompetencyProfile | None = None
-
-
-class SaveNoteRequest(Input):
-    title: str = Field(min_length=1, max_length=160)
-    tech_stack: list[str] = Field(default_factory=list, max_length=20)
-    summary: str = Field(min_length=1, max_length=4000)
-    highlights: list[str] = Field(default_factory=list, max_length=12)
+    format: JobFormat = "txt"
+    filename: str | None = Field(default=None, max_length=200)
+    jd_text: str | None = Field(default=None, max_length=MAX_JD_CHARS)
+    file_b64: str | None = Field(default=None, max_length=MAX_B64_CHARS)
 
 
 def _retention_days() -> int:
     return interviews.knowledge().data_retention.interviews.retention_days
 
 
-@router.post("/profiles/target")
-def target(body: Job) -> Target:
-    try:
-        return resolve(body.jd, body)
-    except UnsupportedTarget:
-        raise HTTPException(
-            422, "JD có cấp độ ngoài phạm vi Intern và Junior."
-        ) from None
+def _store() -> ProfileLibraryStore:
+    return ProfileLibraryStore(Runtime().mocktrics_runtime_dir)
 
 
-def _profile(body, selection):
+def _decode_b64(encoded: str) -> bytes:
     try:
-        binary = b64decode(body.cv, validate=True)
+        return b64decode(encoded, validate=True)
     except (Error, ValueError):
         raise InvalidDocument from None
-    document = extract(binary, body.format)
+
+
+def _inline_disposition(filename: str) -> str:
+    ascii_name = (
+        normalize("NFKD", filename)
+        .encode("ascii", "ignore")
+        .decode("ascii")
+        .replace('"', "")
+        .replace("\\", "")
+        .strip()
+        or "document"
+    )
+    return f"inline; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename)}"
+
+
+def _user_id(user: User) -> UUID | None:
+    return getattr(user, "id", None)
+
+
+@router.get("/profiles/roles")
+def available_roles() -> dict[Role, RoleRule]:
+    return RoleStore(Runtime().mocktrics_runtime_dir).read().active()
+
+
+def _resolve_jd(body: Upload, user: User, now: float) -> str:
+    if body.jd is not None:
+        return body.jd
+    if body.job_id:
+        owner = _user_id(user)
+        if owner is None:
+            raise HTTPException(404, "Không tìm thấy tệp JD đã lưu.")
+        saved = _store().get_job(owner, body.job_id, now)
+        if saved is None:
+            raise HTTPException(404, "Không tìm thấy tệp JD đã lưu.")
+        return saved.jd_text
+    raise HTTPException(422, "Vui lòng nhập hoặc chọn mô tả công việc (JD).")
+
+
+def _resolve_cv(body: Upload, user: User, now: float) -> Document:
+    if body.cv is not None:
+        if body.format is None:
+            raise InvalidDocument
+        return extract(_decode_b64(body.cv), body.format)
+    if body.cv_id:
+        owner = _user_id(user)
+        if owner is None:
+            raise HTTPException(404, "Không tìm thấy tệp CV đã lưu.")
+        stored = _store().read_cv_file(owner, body.cv_id, now)
+        if stored is None or stored.fmt not in {"pdf", "docx"}:
+            raise HTTPException(404, "Không tìm thấy tệp CV đã lưu.")
+        return extract(stored.content, stored.fmt)
+    raise HTTPException(422, "Vui lòng tải lên hoặc chọn tệp CV.")
+
+
+def _profile(jd: str, document: Document, selection: Target) -> CompetencyProfile:
     settings = ModelSettings()
     with httpx.Client(trust_env=False) as client:
         return analyze(
             selection,
-            body.jd,
+            jd,
             document,
             Router(settings, client),
             Run(settings.mocktrics_runtime_dir),
@@ -107,14 +149,23 @@ def _profile(body, selection):
 
 
 @router.post("/profiles")
-def profile(body: Upload) -> CompetencyProfile:
-    selection = target(body)
-    if not selection.role or not selection.target_level:
-        raise HTTPException(422, "Hãy xác nhận vị trí và cấp độ còn thiếu.")
+def profile(body: Upload, user: User) -> CompetencyProfile:
+    if body.role not in available_roles():
+        raise HTTPException(422, "Vị trí đã chọn không còn được hỗ trợ.")
+    selection = Target(role=body.role, target_level=body.target_level)
+    now = time()
+    jd = _resolve_jd(body, user, now)
     if not processing.acquire(blocking=False):
         raise HTTPException(503, "Đang xử lý hồ sơ khác. Vui lòng thử lại.")
     try:
-        return _profile(body, selection)
+        job_content(jd)
+        document = _resolve_cv(body, user, now)
+        return _profile(jd, document, selection)
+    except InvalidJob:
+        raise HTTPException(
+            422,
+            "JD không có yêu cầu công việc phù hợp với vị trí đã chọn. Vui lòng kiểm tra lại JD.",
+        ) from None
     except InvalidDocument:
         raise HTTPException(
             422,
@@ -137,169 +188,120 @@ def profile(body: Upload) -> CompetencyProfile:
 
 @router.get("/profiles/library")
 def read_library(user: User) -> ProfileLibraryView:
-    store = ProfileLibraryStore(Runtime().mocktrics_runtime_dir)
-    return store.list_all(user.id, time(), _retention_days())
+    return _store().list_all(user.id, time(), _retention_days())
 
 
 @router.post("/profiles/cvs", status_code=201)
 def save_cv(body: SaveCVRequest, user: User) -> SavedCV:
-    raw_b64: str | None = None
-    if body.format in {"pdf", "docx"}:
-        if not body.cv_b64:
-            raise HTTPException(422, "Thiếu dữ liệu tệp CV PDF/DOCX.")
-        try:
-            binary = b64decode(body.cv_b64, validate=True)
-            doc = extract(binary, body.format)
-        except (Error, ValueError, InvalidDocument):
-            raise HTTPException(
-                422,
-                "Không đọc được nội dung CV. Kiểm tra tệp PDF/DOCX hợp lệ (tối đa 5 MB, 20 trang).",
-            ) from None
-        content_text = doc.text
-        raw_b64 = body.cv_b64
-    else:
-        if not body.content_text or not body.content_text.strip():
-            raise HTTPException(422, "Vui lòng nhập nội dung CV.")
-        content_text = body.content_text.strip()
+    try:
+        binary = _decode_b64(body.cv_b64)
+        doc = extract(binary, "pdf")
+    except InvalidDocument:
+        raise HTTPException(
+            422,
+            "Không đọc được tệp PDF. Kiểm tra CV dạng PDF có văn bản, tối đa 5 MB, 20 trang.",
+        ) from None
 
-    store = ProfileLibraryStore(Runtime().mocktrics_runtime_dir)
-    return store.create_cv(
+    return _store().create_cv(
         user.id,
         title=body.title.strip(),
         filename=body.filename,
-        fmt=body.format,
-        content_text=content_text,
-        raw_b64=raw_b64,
+        content_text=doc.text,
+        file_bytes=binary,
         now=time(),
         retention_days=_retention_days(),
+    )
+
+
+@router.get("/profiles/cvs/{cv_id}/file")
+def read_cv_file(cv_id: str, user: User) -> Response:
+    stored = _store().read_cv_file(user.id, cv_id, time())
+    if stored is None:
+        raise HTTPException(404, "Không tìm thấy tệp CV.")
+    return Response(
+        content=stored.content,
+        media_type=stored.media_type,
+        headers={"Content-Disposition": _inline_disposition(stored.filename)},
     )
 
 
 @router.delete("/profiles/cvs/{cv_id}", status_code=204)
 def remove_cv(cv_id: str, user: User) -> None:
-    store = ProfileLibraryStore(Runtime().mocktrics_runtime_dir)
-    if not store.delete_cv(user.id, cv_id, time()):
-        raise HTTPException(404, "Không tìm thấy CV.")
+    if not _store().delete_cv(user.id, cv_id, time()):
+        raise HTTPException(404, "Không tìm thấy tệp CV.")
 
 
 @router.post("/profiles/jobs", status_code=201)
 def save_job(body: SaveJobRequest, user: User) -> SavedJob:
-    now = time()
-    store = ProfileLibraryStore(Runtime().mocktrics_runtime_dir)
-    match: MatchBreakdown | None = None
-    cv_id = body.cv_id
-    if body.profile is not None:
-        match = compute_match(
-            body.jd_text,
-            "",
-            body.role,
-            interviews.knowledge().competencies,
-            profile=body.profile,
-        )
-    elif cv_id:
-        found = store.get_cv(user.id, cv_id, now)
-        if found is None:
-            raise HTTPException(404, "Không tìm thấy CV đã chọn.")
-        saved_cv, _ = found
-        match = compute_match(
-            body.jd_text,
-            saved_cv.content_text,
-            body.role,
-            interviews.knowledge().competencies,
-        )
-    return store.create_job(
+    if body.format == "pdf":
+        if not body.file_b64:
+            raise HTTPException(422, "Vui lòng chọn tệp JD dạng PDF.")
+        try:
+            binary = _decode_b64(body.file_b64)
+            doc = extract(binary, "pdf")
+        except InvalidDocument:
+            raise HTTPException(
+                422,
+                "Không đọc được tệp JD PDF. Kiểm tra PDF có văn bản, tối đa 5 MB, 20 trang.",
+            ) from None
+        jd_text = doc.text.strip()
+        if not jd_text or len(jd_text) > MAX_JD_CHARS:
+            raise HTTPException(
+                422,
+                f"Nội dung JD trích xuất phải từ 1 đến {MAX_JD_CHARS:,} ký tự.",
+            )
+        file_bytes = binary
+    else:
+        if body.file_b64:
+            try:
+                binary = _decode_b64(body.file_b64)
+            except InvalidDocument:
+                raise HTTPException(422, "Tệp JD TXT không hợp lệ.") from None
+            if not 0 < len(binary) <= MAX_BYTES:
+                raise HTTPException(422, "Tệp JD TXT vượt giới hạn 5 MB.")
+            try:
+                jd_text = binary.decode("utf-8-sig").strip()
+            except UnicodeDecodeError:
+                raise HTTPException(
+                    422, "Tệp JD TXT phải dùng mã hóa văn bản UTF-8."
+                ) from None
+        else:
+            jd_text = (body.jd_text or "").strip()
+        if not jd_text or len(jd_text) > MAX_JD_CHARS:
+            raise HTTPException(
+                422,
+                f"Vui lòng nhập nội dung JD (tối đa {MAX_JD_CHARS:,} ký tự).",
+            )
+        file_bytes = jd_text.encode("utf-8")
+
+    return _store().create_job(
         user.id,
         title=body.title.strip(),
         company=body.company.strip(),
         role=body.role,
         target_level=body.target_level,
-        jd_text=body.jd_text.strip(),
-        cv_id=cv_id,
-        match=match,
-        now=now,
+        filename=body.filename,
+        fmt=body.format,
+        jd_text=jd_text,
+        file_bytes=file_bytes,
+        now=time(),
         retention_days=_retention_days(),
     )
 
 
-@router.post("/profiles/jobs/{job_id}/match")
-def match_job(job_id: str, body: MatchJobRequest, user: User) -> SavedJob:
-    now = time()
-    store = ProfileLibraryStore(Runtime().mocktrics_runtime_dir)
-    job = store.get_job(user.id, job_id, now)
-    if job is None:
-        raise HTTPException(404, "Không tìm thấy JD mục tiêu.")
-    if body.profile is not None:
-        match = compute_match(
-            job.jd_text,
-            "",
-            job.role,
-            interviews.knowledge().competencies,
-            profile=body.profile,
-        )
-        updated = store.update_job_match(
-            user.id, job_id, cv_id=body.cv_id or job.cv_id, match=match, now=now
-        )
-    else:
-        target_cv_id = body.cv_id or job.cv_id
-        if not target_cv_id:
-            raise HTTPException(422, "Vui lòng chọn một CV để chấm độ khớp.")
-        found = store.get_cv(user.id, target_cv_id, now)
-        if found is None:
-            raise HTTPException(404, "Không tìm thấy CV đã chọn.")
-        saved_cv, _ = found
-        match = compute_match(
-            job.jd_text,
-            saved_cv.content_text,
-            job.role,
-            interviews.knowledge().competencies,
-        )
-        updated = store.update_job_match(
-            user.id, job_id, cv_id=target_cv_id, match=match, now=now
-        )
-    if updated is None:
-        raise HTTPException(404, "Không tìm thấy JD mục tiêu.")
-    return updated
+@router.get("/profiles/jobs/{job_id}/file")
+def read_job_file(job_id: str, user: User) -> Response:
+    stored = _store().read_job_file(user.id, job_id, time())
+    if stored is None:
+        raise HTTPException(404, "Không tìm thấy tệp JD.")
+    return Response(
+        content=stored.content,
+        media_type=stored.media_type,
+        headers={"Content-Disposition": _inline_disposition(stored.filename)},
+    )
 
 
 @router.delete("/profiles/jobs/{job_id}", status_code=204)
 def remove_job(job_id: str, user: User) -> None:
-    store = ProfileLibraryStore(Runtime().mocktrics_runtime_dir)
-    if not store.delete_job(user.id, job_id, time()):
-        raise HTTPException(404, "Không tìm thấy JD mục tiêu.")
-
-
-@router.post("/profiles/notes", status_code=201)
-def create_note(body: SaveNoteRequest, user: User) -> ProjectNote:
-    store = ProfileLibraryStore(Runtime().mocktrics_runtime_dir)
-    return store.upsert_note(
-        user.id,
-        note_id=None,
-        title=body.title.strip(),
-        tech_stack=[t.strip() for t in body.tech_stack if t.strip()],
-        summary=body.summary.strip(),
-        highlights=[h.strip() for h in body.highlights if h.strip()],
-        now=time(),
-        retention_days=_retention_days(),
-    )
-
-
-@router.put("/profiles/notes/{note_id}")
-def update_note(note_id: str, body: SaveNoteRequest, user: User) -> ProjectNote:
-    store = ProfileLibraryStore(Runtime().mocktrics_runtime_dir)
-    return store.upsert_note(
-        user.id,
-        note_id=note_id,
-        title=body.title.strip(),
-        tech_stack=[t.strip() for t in body.tech_stack if t.strip()],
-        summary=body.summary.strip(),
-        highlights=[h.strip() for h in body.highlights if h.strip()],
-        now=time(),
-        retention_days=_retention_days(),
-    )
-
-
-@router.delete("/profiles/notes/{note_id}", status_code=204)
-def remove_note(note_id: str, user: User) -> None:
-    store = ProfileLibraryStore(Runtime().mocktrics_runtime_dir)
-    if not store.delete_note(user.id, note_id, time()):
-        raise HTTPException(404, "Không tìm thấy ghi chú dự án.")
+    if not _store().delete_job(user.id, job_id, time()):
+        raise HTTPException(404, "Không tìm thấy tệp JD.")

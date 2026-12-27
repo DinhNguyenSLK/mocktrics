@@ -371,14 +371,14 @@ class OperationsStore:
                 if state.council:
                     session_scores = [
                         float(c.score)
-                        for c in state.council.competencies
-                        if c.score is not None
+                        for c in state.council.scores
+                        if isinstance(c.score, (int, float))
                     ]
                 elif state.grading:
                     session_scores = [
                         float(c.score)
-                        for c in state.grading.competencies
-                        if c.score is not None
+                        for c in state.grading.scores
+                        if isinstance(c.score, (int, float))
                     ]
                 avg = round(mean(session_scores), 2) if session_scores else None
                 if avg is not None:

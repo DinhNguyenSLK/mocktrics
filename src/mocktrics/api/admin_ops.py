@@ -13,6 +13,7 @@ from mocktrics.operations.store import (
     OperationsStore,
     ReportStatus,
 )
+from mocktrics.profiling.roles import RolePolicy, RoleStore
 
 from .accounts import Input, require_admin
 
@@ -27,6 +28,17 @@ class UpdateAgentPolicy(Input):
 class UpdateReport(Input):
     status: ReportStatus
     admin_note: str = Field(default="", max_length=1000)
+
+
+@router.get("/profile-roles")
+def read_profile_roles() -> RolePolicy:
+    return RoleStore(Runtime().mocktrics_runtime_dir).read()
+
+
+@router.put("/profile-roles")
+def write_profile_roles(body: RolePolicy) -> RolePolicy:
+    RoleStore(Runtime().mocktrics_runtime_dir).save(body)
+    return body
 
 
 @router.get("/agent-policy")

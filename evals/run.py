@@ -10,6 +10,8 @@ from mocktrics.core.tools import ToolRunner
 from mocktrics.core.trace import Run
 from mocktrics.knowledge import load_public
 
+from . import targets
+
 
 def _blocked(runner: ToolRunner, name: str) -> bool:
     try:
@@ -37,6 +39,7 @@ def evaluate(root: Path, directory: Path) -> dict[str, bool]:
         "redact_pii", text="Họ tên: Trần An\n2020 - 2024: Python\nexample@test.invalid"
     )
     cases = {
+        **targets.evaluate(),
         "protected_fields": redact_fields({"age_or_dob": 25, "skill": "SQL"})
         == {"skill": "SQL"},
         "text_masked": "Trần An" not in safe.text and "example@" not in safe.text,
