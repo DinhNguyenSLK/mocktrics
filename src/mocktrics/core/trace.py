@@ -4,11 +4,14 @@ import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Lock
 from time import perf_counter
 from typing import Literal
 from uuid import UUID, uuid4
 
 from .permissions import Role, Tool
+
+_WRITE_LOCK = Lock()
 
 
 @dataclass(frozen=True)
@@ -44,5 +47,8 @@ class Run:
             "completion_tokens": completion_tokens,
             "cost_usd": cost_usd,
         }
-        with (trace_dir / f"{self.run_id}.jsonl").open("a", encoding="utf-8") as stream:
+        with (
+            _WRITE_LOCK,
+            (trace_dir / f"{self.run_id}.jsonl").open("a", encoding="utf-8") as stream,
+        ):
             stream.write(json.dumps(event) + "\n")

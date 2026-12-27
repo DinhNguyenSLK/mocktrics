@@ -30,6 +30,8 @@ class CompetencyProfile(Requirements, Findings):
     role: Role
     target_level: Level
     gaps_to_probe: list[str]
+    missing_competencies: list[str] = Field(default_factory=list)
+    weak_competencies: list[str] = Field(default_factory=list)
     red_flags: list[str]
     redacted_fields: list[str]
     injection_detected: bool
