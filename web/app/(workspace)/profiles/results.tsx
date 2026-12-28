@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { useWorkspace } from "@/lib/workspace";
 
 const strengths = { weak: "Yếu", moderate: "Trung bình", strong: "Mạnh" };
@@ -37,9 +38,11 @@ const levelTitles: Record<string, string> = {
 export function Results({
   profile,
   clear,
+  onBackToConfirm,
 }: {
   profile: Profile;
   clear: () => void;
+  onBackToConfirm?: () => void;
 }) {
   const { catalog } = useWorkspace();
   const notices = [...profile.red_flags, ...profile.warnings];
@@ -89,9 +92,25 @@ export function Results({
             yếu · {profile.redacted_fields.length} loại thông tin đã che
           </p>
         </div>
-        <button className="secondary" onClick={clear}>
-          Phân tích hồ sơ khác
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {onBackToConfirm && (
+            <button
+              type="button"
+              className="secondary vault-btn-sm"
+              onClick={onBackToConfirm}
+            >
+              <ArrowLeft size={14} />
+              Quay lại xác nhận &amp; PII
+            </button>
+          )}
+          <button
+            type="button"
+            className={onBackToConfirm ? "practice-btn-ghost" : "secondary"}
+            onClick={clear}
+          >
+            Phân tích hồ sơ khác
+          </button>
+        </div>
       </div>
 
       <section

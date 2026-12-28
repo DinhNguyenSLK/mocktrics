@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   Brain,
   BriefcaseBusiness,
@@ -273,9 +274,11 @@ function PlanPreviewCard({
 function Configurator({
   profile,
   onStart,
+  onBack,
 }: {
   profile?: Profile;
   onStart: (session: Session) => void;
+  onBack?: () => void;
 }) {
   const {
     catalog: { competencies },
@@ -835,10 +838,25 @@ function Configurator({
 
           {error && <p role="alert">{error}</p>}
 
-          <button className="primary" disabled={cannotStart}>
-            {busy ? "Đang chuẩn bị câu hỏi…" : "Bắt đầu phỏng vấn"}
-            <ArrowRight size={17} />
-          </button>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {onBack ? (
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={onBack}
+              >
+                <ArrowLeft size={15} />
+                Quay lại bước 2
+              </button>
+            ) : (
+              <span />
+            )}
+            <button className="primary" disabled={cannotStart}>
+              {busy ? "Đang chuẩn bị câu hỏi…" : "Bắt đầu phỏng vấn"}
+              <ArrowRight size={17} />
+            </button>
+          </div>
         </fieldset>
       </form>
 
@@ -875,7 +893,6 @@ export function Setup({ onStart }: { onStart: (session: Session) => void }) {
     searchParams.get("mode") === "profile" ||
     Boolean(initialCvId || initialJobId);
   const [mode, setMode] = useState(startInProfileMode ? 1 : 0);
-  const [profile, setProfile] = useState<Profile>();
   return (
     <>
       <div className="heading flex-wrap">
@@ -913,23 +930,32 @@ export function Setup({ onStart }: { onStart: (session: Session) => void }) {
       </div>
       {mode === 0 ? (
         <Configurator onStart={onStart} />
-      ) : profile ? (
-        <>
-          <Results profile={profile} clear={() => setProfile(undefined)} />
-          {profile.injection_detected ? (
-            <p role="alert">
-              Vui lòng kiểm tra lại JD và CV, sau đó phân tích hồ sơ khác.
-            </p>
-          ) : (
-            <Configurator profile={profile} onStart={onStart} />
-          )}
-        </>
       ) : (
         <ProfileForm
-          onProfile={setProfile}
           label="CV của bạn"
           initialCvId={initialCvId}
           initialJobId={initialJobId}
+          finalStepLabel="Thiết lập & Phỏng vấn"
+          renderResult={({ profile, backToConfirm, resetAll }) => (
+            <div className="stack">
+              <Results
+                profile={profile}
+                clear={resetAll}
+                onBackToConfirm={backToConfirm}
+              />
+              {profile.injection_detected ? (
+                <p role="alert">
+                  Vui lòng kiểm tra lại JD và CV, sau đó phân tích hồ sơ khác.
+                </p>
+              ) : (
+                <Configurator
+                  profile={profile}
+                  onStart={onStart}
+                  onBack={backToConfirm}
+                />
+              )}
+            </div>
+          )}
         />
       )}
     </>

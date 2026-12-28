@@ -6,6 +6,7 @@ import {
   useState,
   type DragEvent,
   type FormEvent,
+  type ReactNode,
 } from "react";
 import {
   AlertTriangle,
@@ -14,6 +15,7 @@ import {
   Ban,
   Check,
   CheckCircle2,
+  ChevronRight,
   Eye,
   EyeOff,
   FileText,
@@ -112,19 +114,125 @@ function piiFieldLabel(key: string): string {
   return PII_FIELD_LABELS[key] ?? key.replaceAll("_", " ");
 }
 
+type StepNumber = 1 | 2 | 3;
+
+export type ProfileResultContext = {
+  profile: Profile;
+  backToConfirm: () => void;
+  backToInput: () => void;
+  resetAll: () => void;
+};
+
+function PipelineSteps({
+  currentStep,
+  finalStepLabel,
+  canVisitStep2,
+  canVisitStep3,
+  disabled,
+  onSelectStep,
+}: {
+  currentStep: StepNumber;
+  finalStepLabel: string;
+  canVisitStep2: boolean;
+  canVisitStep3: boolean;
+  disabled: boolean;
+  onSelectStep: (step: StepNumber) => void;
+}) {
+  const items: {
+    step: StepNumber;
+    title: string;
+    done: boolean;
+    reachable: boolean;
+  }[] = [
+    {
+      step: 1,
+      title: "Tải JD & CV",
+      done: currentStep > 1 || canVisitStep2,
+      reachable: currentStep !== 1,
+    },
+    {
+      step: 2,
+      title: "Xác nhận mục tiêu & PII",
+      done: currentStep > 2 || canVisitStep3,
+      reachable: currentStep !== 2 && canVisitStep2,
+    },
+    {
+      step: 3,
+      title: finalStepLabel,
+      done: canVisitStep3 && currentStep < 3,
+      reachable: currentStep !== 3 && canVisitStep3,
+    },
+  ];
+
+  return (
+    <nav className="pipeline-stepper-wrap" aria-label="Tiến trình phân tích hồ sơ">
+      <ol className="pipeline-steps">
+        {items.map((item, idx) => {
+          const isActive = currentStep === item.step;
+          const isDone = item.done && !isActive;
+          const stateClass = isActive ? "active" : isDone ? "done" : "";
+          const dot = (
+            <span className="pipeline-step-dot" aria-hidden>
+              {isDone ? <Check size={12} strokeWidth={2.6} /> : item.step}
+            </span>
+          );
+
+          return (
+            <li
+              key={item.step}
+              className={stateClass}
+              aria-current={isActive ? "step" : undefined}
+            >
+              {item.reachable ? (
+                <button
+                  type="button"
+                  className="pipeline-step-btn"
+                  disabled={disabled}
+                  title={`Chuyển đến bước ${item.step}: ${item.title}`}
+                  onClick={() => onSelectStep(item.step)}
+                >
+                  {dot}
+                  <span>{item.title}</span>
+                </button>
+              ) : (
+                <span className="pipeline-step-static">
+                  {dot}
+                  <span>{item.title}</span>
+                </span>
+              )}
+              {idx < items.length - 1 && (
+                <ChevronRight
+                  size={14}
+                  className="pipeline-step-sep"
+                  aria-hidden
+                />
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
 export function ProfileForm({
   onProfile,
+  renderResult,
   label = "CV ứng viên",
   library: externalLibrary,
   initialCvId,
   initialJobId,
+  finalStepLabel = "Hồ sơ năng lực",
 }: {
-  onProfile: (profile: Profile) => void;
+  onProfile?: (profile: Profile) => void;
+  renderResult?: (ctx: ProfileResultContext) => ReactNode;
   label?: string;
   library?: LibraryView;
   initialCvId?: string | null;
   initialJobId?: string | null;
+  finalStepLabel?: string;
 }) {
+  const [step, setStep] = useState<StepNumber>(1);
   const [jdText, setJdText] = useState("");
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -136,6 +244,13 @@ export function ProfileForm({
     useState<DocumentPreviewTarget | null>(null);
 
   const [prepared, setPrepared] = useState<PreparedProfile | null>(null);
+  const [prepareConsumed, setPrepareConsumed] = useState(false);
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [analyzedSnapshot, setAnalyzedSnapshot] = useState<{
+    role: RoleId;
+    level: LevelId;
+    redactedCv: string;
+  } | null>(null);
   const [initialRedactedCv, setInitialRedactedCv] = useState("");
   const [draftRedactedCv, setDraftRedactedCv] = useState("");
   const [savingCv, setSavingCv] = useState(false);
@@ -211,7 +326,35 @@ export function ProfileForm({
     }
   }, [library, initialJobId, initialCvId, selectableCvs]);
 
+  function discardUnconsumedPrepare() {
+    if (!prepareConsumed && prepared?.prepare_id) {
+      const staleId = prepared.prepare_id;
+      void api(`profiles/prepare/${encodeURIComponent(staleId)}`, "DELETE").catch(
+        () => {
+          // Best-effort cleanup; TTL expires the temporary staging entry otherwise.
+        },
+      );
+    }
+  }
+
+  function invalidateDownstream() {
+    if (!prepared && !profile) return;
+    discardUnconsumedPrepare();
+    setPrepared(null);
+    setPrepareConsumed(false);
+    setProfile(null);
+    setAnalyzedSnapshot(null);
+    setInitialRedactedCv("");
+    setDraftRedactedCv("");
+    setConfirmedRole("");
+    setConfirmedLevel("");
+    setEditingRole(false);
+    setEditingLevel(false);
+    setViewingRedactedCv(false);
+  }
+
   function handlePickSavedJob(jobId: string) {
+    invalidateDownstream();
     setSelectedJobId(jobId);
     setError("");
     if (!jobId) return;
@@ -221,6 +364,7 @@ export function ProfileForm({
   }
 
   function handlePickSavedCv(cvId: string) {
+    invalidateDownstream();
     setSelectedCvId(cvId);
     setError("");
     if (cvId) {
@@ -232,6 +376,7 @@ export function ProfileForm({
   function handleFileSelected(file: File | null) {
     setError("");
     if (!file) {
+      invalidateDownstream();
       setUploadedFile(null);
       return;
     }
@@ -244,6 +389,7 @@ export function ProfileForm({
       setError("Hãy chọn CV dạng PDF hoặc DOCX tối đa 5 MB.");
       return;
     }
+    invalidateDownstream();
     setSelectedCvId("");
     setUploadedFile(file);
   }
@@ -256,41 +402,54 @@ export function ProfileForm({
     if (file) handleFileSelected(file);
   }
 
-  async function prepareStep(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
+  async function buildPreparePayload(
+    form?: HTMLFormElement,
+  ): Promise<Record<string, unknown> | null> {
     const trimmedJd = jdText.trim();
     if (!trimmedJd) {
       setError("Vui lòng nhập hoặc chọn mô tả công việc (JD).");
-      return;
+      return null;
     }
 
-    let payload: Record<string, unknown>;
     if (selectedCv) {
-      payload = {
+      return {
         jd: trimmedJd,
         cv_id: selectedCv.cv_id,
       };
-    } else {
-      const inputFile =
-        uploadedFile ?? ((new FormData(form).get("cv") as File | null) ?? null);
-      const format = inputFile?.name.split(".").pop()?.toLowerCase();
-      if (
-        !inputFile ||
-        !inputFile.size ||
-        inputFile.size > 5 * 1024 * 1024 ||
-        !["pdf", "docx"].includes(format ?? "")
-      ) {
-        setError("Hãy chọn CV dạng PDF hoặc DOCX tối đa 5 MB.");
-        return;
-      }
-      if (!uploadedFile) setUploadedFile(inputFile);
-      payload = {
-        jd: trimmedJd,
-        format,
-        cv: await encodeFileBase64(inputFile),
-      };
     }
+
+    const inputFile =
+      uploadedFile ??
+      (form ? ((new FormData(form).get("cv") as File | null) ?? null) : null);
+    const format = inputFile?.name.split(".").pop()?.toLowerCase();
+    if (
+      !inputFile ||
+      !inputFile.size ||
+      inputFile.size > 5 * 1024 * 1024 ||
+      !["pdf", "docx"].includes(format ?? "")
+    ) {
+      setError("Hãy chọn CV dạng PDF hoặc DOCX tối đa 5 MB.");
+      return null;
+    }
+    if (!uploadedFile) setUploadedFile(inputFile);
+    return {
+      jd: trimmedJd,
+      format,
+      cv: await encodeFileBase64(inputFile),
+    };
+  }
+
+  async function prepareStep(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    // Reuse prepared state when returning from Step 2/3 without modifying JD or CV.
+    if (prepared) {
+      setError("");
+      setStep(2);
+      return;
+    }
+
+    const payload = await buildPreparePayload(event.currentTarget);
+    if (!payload) return;
 
     setError("");
     setBusy(true);
@@ -301,6 +460,9 @@ export function ProfileForm({
         payload,
       );
       setPrepared(result);
+      setPrepareConsumed(false);
+      setProfile(null);
+      setAnalyzedSnapshot(null);
       setInitialRedactedCv(result.redacted_cv_text ?? "");
       setDraftRedactedCv(result.redacted_cv_text ?? "");
       setCvModalError("");
@@ -310,6 +472,7 @@ export function ProfileForm({
       setEditingRole(false);
       setEditingLevel(!result.target.level);
       setViewingRedactedCv(false);
+      setStep(2);
     } catch (err) {
       setError(message(err));
     } finally {
@@ -331,28 +494,93 @@ export function ProfileForm({
       return;
     }
 
+    const currentRedactedCv = prepared.redacted_cv_text ?? "";
+    const unchanged = Boolean(
+      profile &&
+        analyzedSnapshot &&
+        confirmedRole === analyzedSnapshot.role &&
+        confirmedLevel === analyzedSnapshot.level &&
+        currentRedactedCv === analyzedSnapshot.redactedCv,
+    );
+    if (unchanged && renderResult) {
+      setError("");
+      setStep(3);
+      return;
+    }
+
     setError("");
     setBusy(true);
     try {
-      const profile = await api<Profile>("profiles", "POST", {
-        prepare_id: prepared.prepare_id,
+      let activePrepareId = prepareConsumed ? null : prepared.prepare_id;
+
+      // Single-use prepare_id was already consumed on backend; re-stage seamlessly from retained JD & CV.
+      if (!activePrepareId) {
+        const payload = await buildPreparePayload();
+        if (!payload) {
+          setBusy(false);
+          return;
+        }
+        const fresh = await api<PreparedProfile>(
+          "profiles/prepare",
+          "POST",
+          payload,
+        );
+        if (!fresh.prepare_id) {
+          setError(
+            "Không thể chuẩn bị lại hồ sơ từ JD/CV hiện tại. Vui lòng quay lại Bước 1.",
+          );
+          setBusy(false);
+          return;
+        }
+        activePrepareId = fresh.prepare_id;
+        if (currentRedactedCv && currentRedactedCv !== initialRedactedCv) {
+          await api<UpdatedPreparedCV>(
+            `profiles/prepare/${encodeURIComponent(activePrepareId)}`,
+            "PATCH",
+            { redacted_cv: currentRedactedCv },
+          );
+        }
+        setPrepared((prev) =>
+          prev ? { ...prev, prepare_id: activePrepareId } : prev,
+        );
+      }
+
+      const nextProfile = await api<Profile>("profiles", "POST", {
+        prepare_id: activePrepareId,
         role: confirmedRole,
         target_level: confirmedLevel,
       });
-      onProfile(profile);
-      setPrepared(null);
-      setInitialRedactedCv("");
-      setDraftRedactedCv("");
-      setConfirmedRole("");
-      setConfirmedLevel("");
+
+      onProfile?.(nextProfile);
       setEditingRole(false);
       setEditingLevel(false);
       setViewingRedactedCv(false);
-      setJdText("");
-      setSelectedJobId("");
-      setSelectedCvId("");
-      setUploadedFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+
+      if (renderResult) {
+        setProfile(nextProfile);
+        setPrepareConsumed(true);
+        setAnalyzedSnapshot({
+          role: confirmedRole,
+          level: confirmedLevel,
+          redactedCv: currentRedactedCv,
+        });
+        setStep(3);
+      } else {
+        setPrepared(null);
+        setPrepareConsumed(false);
+        setProfile(null);
+        setAnalyzedSnapshot(null);
+        setInitialRedactedCv("");
+        setDraftRedactedCv("");
+        setConfirmedRole("");
+        setConfirmedLevel("");
+        setJdText("");
+        setSelectedJobId("");
+        setSelectedCvId("");
+        setUploadedFile(null);
+        if (fileInputRef.current) fileInputRef.current.value = "";
+        setStep(1);
+      }
     } catch (err) {
       setError(message(err));
     } finally {
@@ -361,23 +589,68 @@ export function ProfileForm({
   }
 
   function backToInput() {
-    const staleId = prepared?.prepare_id;
-    if (staleId) {
-      void api(`profiles/prepare/${encodeURIComponent(staleId)}`, "DELETE").catch(
-        () => {
-          // Best-effort cleanup; TTL expires the temporary staging entry otherwise.
-        },
-      );
+    if (!prepareConsumed) {
+      discardUnconsumedPrepare();
+      setPrepared(null);
+      setInitialRedactedCv("");
+      setDraftRedactedCv("");
     }
-    setPrepared(null);
-    setInitialRedactedCv("");
-    setDraftRedactedCv("");
     setCvModalError("");
     setCvModalHint("");
     setEditingRole(false);
     setEditingLevel(false);
     setViewingRedactedCv(false);
     setError("");
+    setStep(1);
+  }
+
+  function backToConfirm() {
+    if (!prepared) return;
+    setEditingRole(false);
+    setEditingLevel(false);
+    setViewingRedactedCv(false);
+    setError("");
+    setStep(2);
+  }
+
+  function resetAll() {
+    discardUnconsumedPrepare();
+    setStep(1);
+    setPrepared(null);
+    setPrepareConsumed(false);
+    setProfile(null);
+    setAnalyzedSnapshot(null);
+    setInitialRedactedCv("");
+    setDraftRedactedCv("");
+    setCvModalError("");
+    setCvModalHint("");
+    setConfirmedRole("");
+    setConfirmedLevel("");
+    setEditingRole(false);
+    setEditingLevel(false);
+    setViewingRedactedCv(false);
+    setJdText("");
+    setSelectedJobId("");
+    setSelectedCvId("");
+    setUploadedFile(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    setError("");
+  }
+
+  function handleSelectStep(target: StepNumber) {
+    if (busy || target === step) return;
+    if (target === 1) {
+      backToInput();
+      return;
+    }
+    if (target === 2 && prepared) {
+      backToConfirm();
+      return;
+    }
+    if (target === 3 && profile && renderResult) {
+      setError("");
+      setStep(3);
+    }
   }
 
   function openRedactedCvModal() {
@@ -417,6 +690,19 @@ export function ProfileForm({
       setCvModalError("Nội dung CV sau chỉnh sửa không được để trống.");
       return;
     }
+    if (prepareConsumed) {
+      setPrepared((prev) =>
+        prev
+          ? {
+              ...prev,
+              redacted_cv_text: draftRedactedCv,
+              cv_char_count: draftRedactedCv.length,
+            }
+          : prev,
+      );
+      setViewingRedactedCv(false);
+      return;
+    }
     setSavingCv(true);
     setCvModalError("");
     setCvModalHint("");
@@ -449,8 +735,31 @@ export function ProfileForm({
   const cvDisplayName = selectedCv
     ? selectedCv.title
     : (uploadedFile?.name ?? "");
+  const canVisitStep2 = Boolean(prepared);
+  const canVisitStep3 = Boolean(profile && renderResult);
 
-  if (prepared) {
+  if (step === 3 && profile && renderResult) {
+    return (
+      <div className="profile-stage-flow">
+        <PipelineSteps
+          currentStep={3}
+          finalStepLabel={finalStepLabel}
+          canVisitStep2={canVisitStep2}
+          canVisitStep3={canVisitStep3}
+          disabled={busy}
+          onSelectStep={handleSelectStep}
+        />
+        {renderResult({
+          profile,
+          backToConfirm,
+          backToInput,
+          resetAll,
+        })}
+      </div>
+    );
+  }
+
+  if (step === 2 && prepared) {
     const inference = prepared.target;
     const allowedLabels = inference.available_roles
       .map((r) => ROLE_TITLES[r])
@@ -478,34 +787,38 @@ export function ProfileForm({
         initialRedactedCv &&
         prepared.redacted_cv_text !== initialRedactedCv,
     );
+    const hasAnalyzedResult = Boolean(profile && renderResult && analyzedSnapshot);
+    const isUnchangedResult = Boolean(
+      hasAnalyzedResult &&
+        analyzedSnapshot &&
+        confirmedRole === analyzedSnapshot.role &&
+        confirmedLevel === analyzedSnapshot.level &&
+        (prepared.redacted_cv_text ?? "") === analyzedSnapshot.redactedCv,
+    );
+    const submitLabel = busy
+      ? "Đang phân tích song song CV & JD…"
+      : isUnchangedResult
+        ? `Tiếp tục ${finalStepLabel}`
+        : hasAnalyzedResult
+          ? "Phân tích lại"
+          : "Bắt đầu";
 
     return (
-      <>
+      <div className="profile-stage-flow">
+        <PipelineSteps
+          currentStep={2}
+          finalStepLabel={finalStepLabel}
+          canVisitStep2={canVisitStep2}
+          canVisitStep3={canVisitStep3}
+          disabled={busy}
+          onSelectStep={handleSelectStep}
+        />
+
         <form
           onSubmit={confirmAndAnalyze}
           className="panel stack confirm-target-card"
           aria-label="Xác nhận vị trí và cấp độ từ JD"
         >
-          <ol className="pipeline-steps" aria-label="Tiến trình phân tích hồ sơ">
-            <li className="done">
-              <span className="pipeline-step-dot" aria-hidden>
-                <Check size={12} />
-              </span>
-              <span>1. Đọc JD &amp; che PII CV</span>
-            </li>
-            <li className="active" aria-current="step">
-              <span className="pipeline-step-dot" aria-hidden>
-                2
-              </span>
-              <span>2. Xác nhận mục tiêu</span>
-            </li>
-            <li>
-              <span className="pipeline-step-dot" aria-hidden>
-                3
-              </span>
-              <span>3. Hồ sơ năng lực</span>
-            </li>
-          </ol>
 
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="vault-card-head">
@@ -840,7 +1153,7 @@ export function ProfileForm({
                 </button>
                 <button type="submit" className="primary" disabled={!canStart}>
                   <CheckCircle2 size={16} />
-                  {busy ? "Đang phân tích song song CV & JD…" : "Bắt đầu"}
+                  {submitLabel}
                   <ArrowRight size={15} />
                 </button>
               </div>
@@ -1005,17 +1318,29 @@ export function ProfileForm({
             </div>
           </Modal>
         )}
-      </>
+      </div>
     );
   }
 
+  const hasJd = jdText.trim().length > 0;
+  const hasCv = Boolean(selectedCv || uploadedFile);
+
   return (
     <>
-      <form onSubmit={prepareStep} className="stack">
-        <div className="grid gap-5 lg:grid-cols-[1.35fr_1fr] items-stretch">
-          <section className="panel flex flex-col gap-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="vault-card-head flex-1">
+      <form onSubmit={prepareStep} className="profile-upload-flow">
+        <PipelineSteps
+          currentStep={1}
+          finalStepLabel={finalStepLabel}
+          canVisitStep2={canVisitStep2}
+          canVisitStep3={canVisitStep3}
+          disabled={busy}
+          onSelectStep={handleSelectStep}
+        />
+
+        <div className="profile-dual-grid">
+          <section className="panel profile-input-card">
+            <div className="profile-card-top">
+              <div className="vault-card-head flex-1 min-w-0">
                 <span className="vault-icon-badge jd" aria-hidden>
                   <FileText size={18} />
                 </span>
@@ -1026,9 +1351,8 @@ export function ProfileForm({
                   >
                     Mô tả công việc (JD)
                   </label>
-                  <p className="muted text-xs mt-0.5">
-                    Chọn JD từ kho hoặc dán trực tiếp — hệ thống sẽ tự nhận diện
-                    vị trí và cấp độ từ JD để bạn xác nhận.
+                  <p className="muted text-xs mt-0.5 truncate">
+                    Dán nội dung JD hoặc chọn nhanh từ kho đã lưu.
                   </p>
                 </div>
               </div>
@@ -1073,24 +1397,33 @@ export function ProfileForm({
               </div>
             )}
 
-            <fieldset disabled={busy} className="flex flex-col flex-1 min-w-0">
+            <fieldset
+              disabled={busy}
+              className="flex flex-col flex-1 gap-1.5 min-w-0"
+            >
               <textarea
-                className="vault-textarea flex-1 min-h-64"
+                className="vault-textarea profile-jd-textarea"
                 id="jd"
                 name="jd"
                 required
                 maxLength={20000}
                 value={jdText}
-                onChange={(e) => setJdText(e.target.value)}
-                placeholder="Dán mô tả công việc, kỹ năng yêu cầu và kinh nghiệm mong đợi…"
+                onChange={(e) => {
+                  invalidateDownstream();
+                  setJdText(e.target.value);
+                }}
+                placeholder="Dán mô tả công việc, yêu cầu kỹ năng, số năm kinh nghiệm hoặc phạm vi trách nhiệm…"
               />
+              <span className="muted text-[11.5px] text-right">
+                {jdText.length.toLocaleString("vi-VN")} / 20.000 ký tự
+              </span>
             </fieldset>
           </section>
 
-          <section className="panel flex flex-col gap-4">
-            <div className="flex items-start justify-between gap-3">
-              <div className="vault-card-head flex-1">
-                <span className="vault-icon-badge pdf" aria-hidden>
+          <section className="panel profile-input-card">
+            <div className="profile-card-top">
+              <div className="vault-card-head flex-1 min-w-0">
+                <span className="vault-icon-badge cv" aria-hidden>
                   <Upload size={18} />
                 </span>
                 <div className="min-w-0">
@@ -1100,9 +1433,8 @@ export function ProfileForm({
                   >
                     {label}
                   </label>
-                  <p className="muted text-xs mt-0.5">
-                    Chọn CV PDF đã lưu trong kho hoặc tải lên tệp mới — CV sẽ
-                    được trích xuất và che PII song song với bước đọc JD.
+                  <p className="muted text-xs mt-0.5 truncate">
+                    Tải tệp PDF/DOCX hoặc chọn CV từ kho cá nhân.
                   </p>
                 </div>
               </div>
@@ -1148,35 +1480,44 @@ export function ProfileForm({
 
             <fieldset
               disabled={busy}
-              className="flex flex-col flex-1 gap-4 min-w-0"
+              className="flex flex-col flex-1 gap-1.5 min-w-0"
             >
               {selectedCv ? (
-                <div className="vault-selected-chip">
-                  <span className="vault-format-badge pdf">
-                    {selectedCv.format.toUpperCase()}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <strong className="block truncate text-sm">
-                      {selectedCv.title}
-                    </strong>
-                    <span className="muted text-xs block truncate">
-                      {selectedCv.filename ?? "CV đã lưu"} ·{" "}
-                      {formatFileSize(selectedCv.size_bytes)}
+                <div className="profile-cv-stage">
+                  <div className="vault-selected-chip w-full">
+                    <span className="vault-format-badge pdf">
+                      {selectedCv.format.toUpperCase()}
                     </span>
+                    <div className="min-w-0 flex-1">
+                      <strong className="block truncate text-sm">
+                        {selectedCv.title}
+                      </strong>
+                      <span className="muted text-xs block truncate">
+                        {selectedCv.filename ?? "CV đã lưu"} ·{" "}
+                        {formatFileSize(selectedCv.size_bytes)}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="icon"
+                      aria-label="Bỏ chọn CV đã lưu"
+                      onClick={() => {
+                        invalidateDownstream();
+                        setSelectedCvId("");
+                      }}
+                    >
+                      <X size={16} />
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    className="icon"
-                    aria-label="Bỏ chọn CV đã lưu"
-                    onClick={() => setSelectedCvId("")}
-                  >
-                    <X size={16} />
-                  </button>
+                  <span className="muted text-xs">
+                    CV trong kho sẽ được trích xuất và che PII tự động ở bước
+                    tiếp theo.
+                  </span>
                 </div>
               ) : (
                 <label
                   htmlFor="cv"
-                  className={`vault-dropzone ${dragging ? "dragging" : ""}`}
+                  className={`vault-dropzone profile-cv-dropzone ${dragging ? "dragging" : ""}`}
                   onDragOver={(e) => {
                     e.preventDefault();
                     if (!busy) setDragging(true);
@@ -1209,13 +1550,28 @@ export function ProfileForm({
                           {formatFileSize(uploadedFile.size)} · Nhấn để đổi tệp
                         </span>
                       </div>
+                      <button
+                        type="button"
+                        className="icon"
+                        aria-label="Bỏ tệp CV đã chọn"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          invalidateDownstream();
+                          setUploadedFile(null);
+                          if (fileInputRef.current) {
+                            fileInputRef.current.value = "";
+                          }
+                        }}
+                      >
+                        <X size={16} />
+                      </button>
                     </div>
                   ) : (
                     <>
                       <span className="vault-dropzone-icon" aria-hidden>
-                        <Upload size={20} />
+                        <Upload size={22} />
                       </span>
-                      <strong className="text-sm">
+                      <strong className="text-sm text-slate-800">
                         Kéo thả hoặc nhấn để chọn tệp CV
                       </strong>
                       <span className="muted text-xs">
@@ -1225,32 +1581,54 @@ export function ProfileForm({
                   )}
                 </label>
               )}
-
-              <div className="vault-info-strip">
-                <ShieldCheck
-                  size={16}
-                  className="text-indigo-600 shrink-0 mt-0.5"
-                  aria-hidden
-                />
-                <span>
-                  Bước 1 chạy song song nhận diện JD và che thông tin cá nhân CV
-                  cục bộ. Bạn có thể kiểm tra bản CV đã che PII trước khi gửi
-                  sang AI phân tích năng lực.
-                </span>
-              </div>
-
-              {error && <p role="alert">{error}</p>}
-
-              <button
-                type="submit"
-                className="primary w-full mt-auto"
-                disabled={busy}
-              >
-                <ScanSearch size={18} />
-                {busy ? "Đang đọc JD & che PII CV…" : "Tiếp tục xác nhận"}
-              </button>
+              <span className="muted text-[11.5px] text-right">
+                {selectedCv
+                  ? "Đang dùng CV từ kho cá nhân"
+                  : uploadedFile
+                    ? "Đã sẵn sàng trích xuất & che PII"
+                    : "Chưa chọn tệp CV"}
+              </span>
             </fieldset>
           </section>
+        </div>
+
+        {error && <p role="alert">{error}</p>}
+
+        <div className="profile-submit-bar">
+          <div className="profile-submit-meta">
+            <span className="profile-shield-badge" aria-hidden>
+              <ShieldCheck size={17} />
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <strong className="text-sm text-slate-900">
+                  Nhận diện JD &amp; che PII CV song song
+                </strong>
+                <span className={`profile-ready-pill ${hasJd ? "ready" : ""}`}>
+                  {hasJd && <Check size={11} aria-hidden />}
+                  JD
+                </span>
+                <span className={`profile-ready-pill ${hasCv ? "ready" : ""}`}>
+                  {hasCv && <Check size={11} aria-hidden />}
+                  CV
+                </span>
+              </div>
+              <p className="muted text-xs mt-0.5 !m-0">
+                JD được gửi nguyên văn đến 9Router. CV được che thông tin cá nhân cục bộ. Bạn có thể xem và chỉnh
+                sửa bản đã che trước khi gửi AI phân tích.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="primary profile-submit-btn shrink-0"
+            disabled={busy}
+          >
+            <ScanSearch size={17} />
+            {busy ? "Đang đọc JD & che PII CV…" : "Tiếp tục xác nhận"}
+            <ArrowRight size={15} />
+          </button>
         </div>
       </form>
 

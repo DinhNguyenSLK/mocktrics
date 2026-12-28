@@ -40,7 +40,7 @@ import {
 } from "@/components/document-viewer";
 import { usePracticeGoal } from "@/lib/workspace";
 import { ProfileForm } from "@/components/practice-profile";
-import { Results, type Profile } from "./results";
+import { Results } from "./results";
 import { dateTime } from "../practice/types";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -798,7 +798,6 @@ function LibraryTab({
 
 export default function Profiles() {
   const [tab, setTab] = useState<"analyze" | "library">("analyze");
-  const [result, setResult] = useState<Profile>();
   const [library, setLibrary] = useState<LibraryView>();
 
   const loadLibrary = useCallback(async () => {
@@ -854,12 +853,19 @@ export default function Profiles() {
         </button>
       </div>
 
-      {tab === "analyze" &&
-        (result ? (
-          <Results profile={result} clear={() => setResult(undefined)} />
-        ) : (
-          <ProfileForm onProfile={setResult} library={library} />
-        ))}
+      {tab === "analyze" && (
+        <ProfileForm
+          library={library}
+          finalStepLabel="Hồ sơ năng lực"
+          renderResult={({ profile, backToConfirm, resetAll }) => (
+            <Results
+              profile={profile}
+              clear={resetAll}
+              onBackToConfirm={backToConfirm}
+            />
+          )}
+        />
+      )}
       {tab === "library" && (
         <LibraryTab library={library} reload={loadLibrary} />
       )}

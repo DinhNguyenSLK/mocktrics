@@ -587,3 +587,184 @@ test("insufficient JD level basis leaves level empty until candidate selects one
   await page.getByLabel("Level", { exact: true }).selectOption("intern");
   await expect(startBtn).toBeEnabled();
 });
+
+test("centered stepper and back navigation support 3 <-> 2 <-> 1 without redundant AI calls and re-analyze cleanly after edits", async ({
+  page,
+}) => {
+  let prepareCalls = 0;
+  const analyzedBodies: Array<Record<string, unknown>> = [];
+
+  await page.route("**/api/session", (route) =>
+    route.fulfill({
+      json: {
+        id: "demo",
+        role: "candidate",
+        name: "Candidate",
+        email: "candidate@example.org",
+      },
+    }),
+  );
+  await page.route("**/api/competencies", (route) =>
+    route.fulfill({ json: { "backend.api_design": "Thiết kế API" } }),
+  );
+  await page.route("**/api/profiles/library", (route) =>
+    route.fulfill({ status: 404 }),
+  );
+  await page.route("**/api/practice/memory", (route) =>
+    route.fulfill({
+      json: {
+        memory: { target_role: "backend", target_level: "junior" },
+        retention_days: 90,
+      },
+    }),
+  );
+  await page.route("**/api/profiles/prepare", (route) => {
+    prepareCalls += 1;
+    return route.fulfill({
+      json: {
+        prepare_id: `prep-nav-${prepareCalls}`,
+        target: {
+          role: "backend",
+          detected_role_label: "Backend Developer",
+          role_supported: true,
+          role_reason: "JD yêu cầu thiết kế REST API.",
+          role_quote: "REST API",
+          level: "junior",
+          detected_level_label: "Junior",
+          level_source: "experience",
+          level_mismatch: false,
+          level_reason: "JD yêu cầu 1–2 năm kinh nghiệm.",
+          level_quote: "1-2 năm kinh nghiệm",
+          injection_detected: false,
+          available_roles: ["backend", "frontend"],
+        },
+        redacted_cv_text: "Built FastAPI services",
+        redacted_fields: [],
+        cv_injection_detected: false,
+        cv_char_count: 22,
+        cv_error: null,
+      },
+    });
+  });
+  await page.route("**/api/profiles", (route) => {
+    const body = route.request().postDataJSON();
+    analyzedBodies.push(body);
+    return route.fulfill({
+      json: {
+        role: body.role,
+        target_level: body.target_level,
+        required_competencies: [
+          {
+            competency_id: "backend.api_design",
+            weight: 1,
+            source_quote_jd: "REST API",
+          },
+        ],
+        evidence_in_cv: [],
+        gaps_to_probe: ["backend.api_design"],
+        missing_competencies: ["backend.api_design"],
+        weak_competencies: [],
+        red_flags: [],
+        warnings: [],
+        redacted_fields: [],
+        injection_detected: false,
+      },
+    });
+  });
+  await page.route("**/api/practice/preview", (route) =>
+    route.fulfill({
+      json: {
+        role: "backend",
+        level: "junior",
+        total_duration_min: 30,
+        oral_duration_min: 30,
+        total_questions: 4,
+        can_start: true,
+        sections: [
+          {
+            competency_id: "backend.api_design",
+            name: "Thiết kế API",
+            question_count: 4,
+            time_budget_min: 30,
+            gap_to_probe: true,
+          },
+        ],
+        uncovered_competencies: [],
+        warnings: [],
+        coding: {
+          enabled: false,
+          difficulty: "easy",
+          allocated_minutes: 0,
+          eligible_count: 1,
+          options: [{ difficulty: "easy", task_count: 1, default_minutes: 5 }],
+        },
+      },
+    }),
+  );
+
+  await page.goto("/practice");
+
+  // Header action hierarchy & semantic CV card badge
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: "Luyện nhanh" })).toHaveClass(
+    /practice-btn-tonal/,
+  );
+  await expect(
+    main.getByRole("link", { name: "Lịch sử luyện tập" }),
+  ).toHaveClass(/practice-btn-ghost/);
+  await expect(page.locator(".profile-input-card .vault-icon-badge.cv")).toHaveCount(1);
+  await expect(page.locator(".profile-input-card .vault-icon-badge.pdf")).toHaveCount(0);
+
+  // Step 1 -> Step 2 -> Step 3
+  await page.locator("#jd").fill("Backend Developer REST API 1-2 năm kinh nghiệm");
+  await page.locator("#cv").setInputFiles({
+    name: "candidate-cv.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("sample"),
+  });
+  await page.getByRole("button", { name: "Tiếp tục xác nhận" }).click();
+  await page.getByRole("button", { name: "Bắt đầu" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Backend Developer · Junior" }),
+  ).toBeVisible();
+  expect(prepareCalls).toBe(1);
+  expect(analyzedBodies).toHaveLength(1);
+
+  // Step 3 -> Step 2 -> back to Step 3 unchanged (zero extra AI calls)
+  await page.getByRole("button", { name: "Quay lại xác nhận & PII" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Xác nhận vị trí & cấp độ" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Tiếp tục Thiết lập & Phỏng vấn" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Backend Developer · Junior" }),
+  ).toBeVisible();
+  expect(prepareCalls).toBe(1);
+  expect(analyzedBodies).toHaveLength(1);
+
+  // Step 3 -> Step 1 via centered stepper preserves JD & CV
+  const stepper = page.getByRole("navigation", {
+    name: "Tiến trình phân tích hồ sơ",
+  });
+  await stepper.getByRole("button", { name: "Tải JD & CV" }).click();
+  await expect(page.locator("#jd")).toHaveValue(
+    "Backend Developer REST API 1-2 năm kinh nghiệm",
+  );
+  await expect(page.getByText("candidate-cv.pdf")).toBeVisible();
+
+  // Jump back to Step 2 via stepper, change level to Intern, and re-analyze
+  await stepper.getByRole("button", { name: "Xác nhận mục tiêu & PII" }).click();
+  await page.getByRole("button", { name: "Sửa level" }).click();
+  await page.getByLabel("Level", { exact: true }).selectOption("intern");
+  await page.getByRole("button", { name: "Phân tích lại" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Backend Developer · Intern" }),
+  ).toBeVisible();
+  expect(prepareCalls).toBe(2);
+  expect(analyzedBodies).toHaveLength(2);
+  expect(analyzedBodies[1]).toEqual({
+    prepare_id: "prep-nav-2",
+    role: "backend",
+    target_level: "intern",
+  });
+});
