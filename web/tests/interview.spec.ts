@@ -375,34 +375,97 @@ test("candidate previews competency allocation, configures coding budget, switch
       },
     }),
   );
+  await page.route("**/api/profiles/library", (route) =>
+    route.fulfill({ status: 404 }),
+  );
+  await page.route("**/api/profiles/prepare", (route) =>
+    route.fulfill({
+      json: {
+        prepare_id: "prep-practice-1",
+        target: {
+          role: "backend",
+          detected_role_label: "Backend Developer",
+          role_supported: true,
+          role_reason: "JD yêu cầu REST API, SQL và bảo mật.",
+          role_quote: "REST API, SQL, Security",
+          level: "junior",
+          detected_level_label: "Junior",
+          level_source: "experience",
+          level_mismatch: false,
+          level_reason: "JD yêu cầu 1–2 năm kinh nghiệm.",
+          level_quote: "1-2 năm kinh nghiệm",
+          injection_detected: false,
+          available_roles: ["backend", "frontend"],
+        },
+        redacted_cv_text: "Built FastAPI services with PostgreSQL",
+        redacted_fields: [],
+        cv_injection_detected: false,
+        cv_char_count: 38,
+        cv_error: null,
+      },
+    }),
+  );
+  await page.route("**/api/profiles", (route) =>
+    route.fulfill({
+      json: {
+        role: "backend",
+        target_level: "junior",
+        required_competencies: [
+          {
+            competency_id: "backend.api_design",
+            weight: 1,
+            source_quote_jd: "REST API",
+          },
+          {
+            competency_id: "backend.database",
+            weight: 1,
+            source_quote_jd: "SQL",
+          },
+          {
+            competency_id: "backend.security_basics",
+            weight: 1,
+            source_quote_jd: "Security",
+          },
+        ],
+        evidence_in_cv: [],
+        gaps_to_probe: ["backend.api_design"],
+        missing_competencies: ["backend.api_design"],
+        weak_competencies: [],
+        red_flags: [],
+        warnings: [],
+        redacted_fields: [],
+        injection_detected: false,
+      },
+    }),
+  );
   await page.route("**/api/practice/preview", (route) => {
     const body = route.request().postDataJSON();
     lastPreviewBody = body;
     const codingEnabled = Boolean(body.coding?.enabled);
     const codingMin = codingEnabled ? (body.coding?.minutes ?? 5) : 0;
-    const selected: { competency_id: string }[] =
-      body.request.required_competencies ??
-      ["backend.api_design", "backend.database", "backend.security_basics"].map(
-        (competency_id) => ({ competency_id }),
-      );
+    const selectedIds: string[] =
+      body.request.selected_competencies ??
+      body.request.required_competencies?.map(
+        (item: { competency_id: string }) => item.competency_id,
+      ) ?? ["backend.api_design", "backend.database", "backend.security_basics"];
     const oral = Math.max(0, body.request.duration_min - codingMin);
-    const perSection = selected.length
-      ? Math.max(1, Math.floor(oral / selected.length))
+    const perSection = selectedIds.length
+      ? Math.max(1, Math.floor(oral / selectedIds.length))
       : 0;
     return route.fulfill({
       json: {
-        role: body.request.role,
-        level: body.request.target_level,
+        role: body.request.profile?.role ?? body.request.role,
+        level: body.request.profile?.target_level ?? body.request.target_level,
         total_duration_min: body.request.duration_min,
         oral_duration_min: oral,
-        total_questions: selected.length * 2,
-        can_start: selected.length > 0 && oral > 0,
-        sections: selected.map((item) => ({
-          competency_id: item.competency_id,
+        total_questions: selectedIds.length * 2,
+        can_start: selectedIds.length > 0 && oral > 0,
+        sections: selectedIds.map((competency_id) => ({
+          competency_id,
           name:
-            item.competency_id === "backend.api_design"
+            competency_id === "backend.api_design"
               ? "Thiết kế API"
-              : item.competency_id === "backend.database"
+              : competency_id === "backend.database"
                 ? "Cơ sở dữ liệu"
                 : "Bảo mật ứng dụng",
           question_count: 2,
@@ -550,13 +613,28 @@ test("candidate previews competency allocation, configures coding budget, switch
 
   await page.goto("/practice");
 
+  // Manual "Theo vị trí" switcher is hidden; JD & CV flow is the default on /practice
+  await expect(page.getByRole("button", { name: "Theo vị trí" })).toHaveCount(
+    0,
+  );
+  await page
+    .locator("#jd")
+    .fill("Backend Developer REST API, SQL, Security (1-2 năm kinh nghiệm)");
+  await page.locator("#cv").setInputFiles({
+    name: "cv.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("sample"),
+  });
+  await page.getByRole("button", { name: "Tiếp tục xác nhận" }).click();
+  await page.getByRole("button", { name: "Bắt đầu" }).click();
+
   // Preview displays competencies, question counts, and allocated times
   const preview = page.getByLabel("Xem trước kế hoạch phỏng vấn");
   await expect(preview).toContainText("Thiết kế API");
   await expect(preview).toContainText("2 câu");
 
   // Deselect Security to practice only API + Database
-  await page.getByRole("button", { name: "Bảo mật ứng dụng" }).click();
+  await page.getByRole("button", { name: /Bảo mật ứng dụng/ }).click();
   await expect(preview).not.toContainText("Bảo mật ứng dụng");
 
   // Toggle coding on -> shows 5 min coding allocated inside 30 min total (25 min oral)

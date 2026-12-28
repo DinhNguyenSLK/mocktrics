@@ -5,15 +5,14 @@ import {
   ArrowLeft,
   ArrowRight,
   Brain,
-  BriefcaseBusiness,
   Check,
   Clock,
   CodeXml,
-  FileSearch,
   History,
   Layers,
   Lock,
   Sparkles,
+  Zap,
 } from "lucide-react";
 import Link from "next/link";
 import { api, difficulties, message } from "@/lib/api";
@@ -871,64 +870,36 @@ function Configurator({
   );
 }
 
-const modes = [
-  {
-    title: "Theo vị trí",
-    description: "Chọn chuyên môn, năng lực và thời lượng để luyện ngay.",
-    icon: BriefcaseBusiness,
-  },
-  {
-    title: "Theo JD và CV",
-    description:
-      "Chọn CV & JD đã lưu trong kho hoặc tải mới để cá nhân hóa buổi phỏng vấn.",
-    icon: FileSearch,
-  },
-];
+// Temporarily hide manual role-only setup on /practice; flip to true to restore.
+const SHOW_MANUAL_MODE = false;
 
 export function Setup({ onStart }: { onStart: (session: Session) => void }) {
   const searchParams = useSearchParams();
   const initialCvId = searchParams.get("cv_id");
   const initialJobId = searchParams.get("job_id");
-  const startInProfileMode =
-    searchParams.get("mode") === "profile" ||
-    Boolean(initialCvId || initialJobId);
-  const [mode, setMode] = useState(startInProfileMode ? 1 : 0);
   return (
-    <>
-      <div className="heading flex-wrap">
-        <div>
-          <h1>Luyện phỏng vấn</h1>
-          <p>
-            Xem trước năng lực, số câu hỏi, phân bổ thời gian và tùy chọn bài
-            lập trình trước khi bắt đầu.
+    <div className="practice-shell">
+      <div className="practice-head">
+        <div className="min-w-0">
+          <h1>Phỏng vấn thử AI</h1>
+          <p className="muted mt-1">
+            Tải lên JD và CV để tự nhận diện mục tiêu và tạo kịch bản phỏng vấn
+            cá nhân hóa.
           </p>
         </div>
-        <Link className="secondary" href="/history">
-          <History size={17} />
-          Lịch sử luyện tập
-        </Link>
+        <div className="practice-head-actions">
+          <Link className="practice-btn-tonal" href="/quick-practice">
+            <Zap size={15} />
+            Luyện nhanh
+          </Link>
+          <Link className="practice-btn-ghost" href="/history">
+            <History size={15} />
+            Lịch sử luyện tập
+          </Link>
+        </div>
       </div>
-      <div className="grid sm:grid-cols-2 gap-4">
-        {modes.map(({ title, description, icon: Icon }, index) => (
-          <button
-            key={title}
-            type="button"
-            aria-label={title}
-            aria-pressed={mode === index}
-            onClick={() => setMode(index)}
-            className="text-left flex gap-4 items-center rounded-2xl border border-indigo-100 bg-white p-5 aria-pressed:border-indigo-600 aria-pressed:ring-1 aria-pressed:ring-indigo-600 aria-pressed:bg-indigo-50/70"
-          >
-            <span className="stat-icon shrink-0">
-              <Icon size={23} />
-            </span>
-            <span>
-              <strong className="block text-base">{title}</strong>
-              <span className="muted">{description}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-      {mode === 0 ? (
+
+      {SHOW_MANUAL_MODE ? (
         <Configurator onStart={onStart} />
       ) : (
         <ProfileForm
@@ -958,6 +929,6 @@ export function Setup({ onStart }: { onStart: (session: Session) => void }) {
           )}
         />
       )}
-    </>
+    </div>
   );
 }
