@@ -1,0 +1,53 @@
+{
+  "jd_id": "JD-01",
+  "role": "backend",
+  "target_level_gold": "junior",
+  "level_explicit": true,
+  "language": "vi",
+  "expected_required_competencies": [
+    {
+      "competency_id": "backend.api_design",
+      "importance": "must_have",
+      "gold_quote_jd": "Thiết kế và xây dựng RESTful API bằng FastAPI với quy chuẩn đặt tên tài nguyên nhất quán, kiểm tra dữ liệu đầu vào (validation), phân trang và lọc dữ liệu cho hệ thống đặt lịch."
+    },
+    {
+      "competency_id": "backend.database",
+      "importance": "must_have",
+      "gold_quote_jd": "Thiết kế bảng dữ liệu quan hệ trên PostgreSQL, viết script migration an toàn, tạo chỉ mục (index) phù hợp và xử lý lỗi truy vấn N+1 khi dùng ORM."
+    },
+    {
+      "competency_id": "backend.automated_testing",
+      "importance": "must_have",
+      "gold_quote_jd": "Viết unit test và integration test bằng pytest có sử dụng Mock/Stub cho dịch vụ ngoài, tích hợp chạy tự động trên pipeline CI trước khi merge."
+    },
+    {
+      "competency_id": "backend.security_basics",
+      "importance": "must_have",
+      "gold_quote_jd": "Triển khai luồng xác thực bằng JWT, phân quyền theo vai trò (RBAC) và kiểm tra làm sạch dữ liệu đầu vào nhằm ngăn chặn SQL Injection."
+    },
+    {
+      "competency_id": "backend.communication_collaboration",
+      "importance": "must_have",
+      "gold_quote_jd": "Phối hợp trực tiếp với Frontend và QA để thống nhất hợp đồng API và làm rõ các trường hợp biên của luồng đặt lịch."
+    },
+    {
+      "competency_id": "backend.devops_delivery",
+      "importance": "nice_to_have",
+      "gold_quote_jd": "Ưu tiên ứng viên có kinh nghiệm viết Dockerfile multi-stage build và cấu hình pipeline CI cơ bản với GitHub Actions."
+    },
+    {
+      "competency_id": "backend.version_control_code_review",
+      "importance": "nice_to_have",
+      "gold_quote_jd": "Điểm cộng nếu quen thuộc quy trình Git pull request và chủ động code review cho đồng nghiệp."
+    }
+  ],
+  "pii_spans": [
+    {
+      "type": "EMAIL",
+      "text": "hr-talent@songhan-software.example.com"
+    }
+  ],
+  "dataset_version": "2.0",
+  "framework_version": "1.3",
+  "synthetic": true
+}

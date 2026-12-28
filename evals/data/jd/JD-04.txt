@@ -1,0 +1,12 @@
+TUYỂN DỤNG LẬP TRÌNH VIÊN BACKEND
+Công ty TNHH Phần mềm Sông Hàn đang mở rộng nhóm phát triển sản phẩm nội bộ và cần tuyển thêm Lập trình viên Backend làm việc toàn thời gian tại Đà Nẵng.
+
+Công việc hàng ngày:
+- Tham gia phát triển các endpoint API đơn giản theo tài liệu đặc tả có sẵn dưới sự hướng dẫn của trưởng nhóm.
+- Viết các câu truy vấn CRUD cơ bản làm việc với cơ sở dữ liệu quan hệ và sửa các lỗi nhỏ trong mã nguồn hiện tại.
+- Chạy bộ kiểm thử có sẵn trước khi gửi pull request và báo cáo tiến độ công việc hằng ngày.
+
+Yêu cầu chung:
+- Nắm vững cú pháp một ngôn ngữ lập trình backend (Python, Java hoặc Node.js).
+- Biết sử dụng SQL cơ bản và Git để làm việc nhóm.
+- Tinh thần ham học hỏi, giao tiếp rõ ràng và chịu được áp lực tiến độ.

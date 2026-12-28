@@ -1,0 +1,113 @@
+{
+  "cv_id": "CV-04",
+  "jd_id": "JD-01",
+  "mode": "live",
+  "remapped": false,
+  "profile": {
+    "evidence_in_cv": [
+      {
+        "competency_id": "backend.programming_fundamentals",
+        "quote": "Cài đặt thuật toán tìm kiếm và cấu trúc HashMap bằng Python trong đồ án môn học quản lý thư viện.",
+        "strength": "moderate"
+      },
+      {
+        "competency_id": "backend.database",
+        "quote": "Kỹ năng làm quen: SQL cơ bản.",
+        "strength": "weak"
+      }
+    ],
+    "required_competencies": [
+      {
+        "competency_id": "backend.programming_fundamentals",
+        "weight": 0.75,
+        "source_quote_jd": "Có từ 1 đến 2 năm kinh nghiệm phát triển backend với Python (FastAPI hoặc Django)."
+      },
+      {
+        "competency_id": "backend.api_design",
+        "weight": 1.0,
+        "source_quote_jd": "Thành thạo thiết kế REST API, chuẩn hóa mã lỗi HTTP và tách tầng Controller - Service - Repository."
+      },
+      {
+        "competency_id": "backend.database",
+        "weight": 1.0,
+        "source_quote_jd": "Có kinh nghiệm thực tế với PostgreSQL, transaction cơ bản và viết migration."
+      },
+      {
+        "competency_id": "backend.automated_testing",
+        "weight": 0.9,
+        "source_quote_jd": "Có thói quen viết kiểm thử tự động (pytest)"
+      },
+      {
+        "competency_id": "backend.security_basics",
+        "weight": 0.9,
+        "source_quote_jd": "nắm chắc nguyên tắc bảo mật ứng dụng cơ bản (JWT, RBAC, input validation)."
+      },
+      {
+        "competency_id": "backend.devops_delivery",
+        "weight": 0.55,
+        "source_quote_jd": "Ưu tiên ứng viên có kinh nghiệm viết Dockerfile multi-stage build và cấu hình pipeline CI cơ bản với GitHub Actions."
+      },
+      {
+        "competency_id": "backend.version_control_code_review",
+        "weight": 0.45,
+        "source_quote_jd": "Điểm cộng nếu quen thuộc quy trình Git pull request và chủ động code review cho đồng nghiệp."
+      },
+      {
+        "competency_id": "backend.communication_collaboration",
+        "weight": 0.55,
+        "source_quote_jd": "Phối hợp trực tiếp với Frontend và QA để thống nhất hợp đồng API và làm rõ các trường hợp biên của luồng đặt lịch."
+      }
+    ],
+    "unsupported_skills": [],
+    "role": "backend",
+    "target_level": "junior",
+    "gaps_to_probe": [
+      "backend.api_design",
+      "backend.database",
+      "backend.automated_testing",
+      "backend.security_basics",
+      "backend.devops_delivery",
+      "backend.version_control_code_review",
+      "backend.communication_collaboration"
+    ],
+    "missing_competencies": [
+      "backend.api_design",
+      "backend.automated_testing",
+      "backend.security_basics",
+      "backend.devops_delivery",
+      "backend.version_control_code_review",
+      "backend.communication_collaboration"
+    ],
+    "weak_competencies": [
+      "backend.database"
+    ],
+    "red_flags": [],
+    "redacted_fields": [
+      "date_of_birth",
+      "email",
+      "full_name",
+      "hometown",
+      "phone"
+    ],
+    "injection_detected": false,
+    "warnings": []
+  },
+  "evaluation": {
+    "gold_evidence_ids": [
+      "backend.database"
+    ],
+    "predicted_evidence_ids": [
+      "backend.database",
+      "backend.programming_fundamentals"
+    ],
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "quotes_grounded": true,
+    "pii_masked": 5,
+    "pii_total": 5,
+    "unmasked_types": [],
+    "payload_clean": true,
+    "trace_clean": true
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "jd_id": "JD-10",
+  "role": "frontend",
+  "target_level_gold": "intern",
+  "level_explicit": true,
+  "language": "vi",
+  "expected_required_competencies": [
+    {
+      "competency_id": "frontend.ui_fundamentals",
+      "importance": "must_have",
+      "gold_quote_jd": "Xây dựng giao diện web responsive từ thiết kế Figma cho các màn hình đặt lịch khám và quản lý hồ sơ bệnh nhân."
+    },
+    {
+      "competency_id": "frontend.programming_fundamentals",
+      "importance": "must_have",
+      "gold_quote_jd": "Nắm vững nền tảng HTML5, CSS3, JavaScript (ES6+) và kỹ năng cắt giao diện responsive."
+    },
+    {
+      "competency_id": "frontend.component_design",
+      "importance": "must_have",
+      "gold_quote_jd": "Có kiến thức cơ bản về React (hoặc framework tương đương như Vue) và biết cách gọi, xử lý dữ liệu từ RESTful API."
+    },
+    {
+      "competency_id": "frontend.state_management",
+      "importance": "must_have",
+      "gold_quote_jd": "Tích hợp RESTful API cùng đội Backend (xử lý form, kiểm tra dữ liệu đầu vào, phân trang, lọc dữ liệu và các trạng thái tải/lỗi)."
+    },
+    {
+      "competency_id": "frontend.tooling_delivery",
+      "importance": "must_have",
+      "gold_quote_jd": "Biết sử dụng Git cơ bản (branch, commit, tạo Pull Request) và chủ động học hỏi, tiếp thu phản hồi."
+    },
+    {
+      "competency_id": "frontend.communication_collaboration",
+      "importance": "must_have",
+      "gold_quote_jd": "Hỗ trợ sửa lỗi giao diện (UI/UX), kiểm tra hiển thị trên nhiều trình duyệt/thiết bị và cải thiện code theo góp ý review."
+    }
+  ],
+  "pii_spans": [],
+  "dataset_version": "2.0",
+  "framework_version": "1.3",
+  "synthetic": true
+}

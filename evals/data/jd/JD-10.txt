@@ -1,0 +1,14 @@
+VỊ TRÍ: THỰC TẬP SINH FRONTEND 
+
+2. Trách nhiệm công việc
+Xây dựng giao diện web responsive từ thiết kế Figma cho các màn hình đặt lịch khám và quản lý hồ sơ bệnh nhân.
+Tích hợp RESTful API cùng đội Backend (xử lý form, kiểm tra dữ liệu đầu vào, phân trang, lọc dữ liệu và các trạng thái tải/lỗi).
+Hỗ trợ sửa lỗi giao diện (UI/UX), kiểm tra hiển thị trên nhiều trình duyệt/thiết bị và cải thiện code theo góp ý review.
+3. Yêu cầu bắt buộc (Must-have)
+Sinh viên năm 3, năm 4 hoặc mới tốt nghiệp ngành CNTT/liên quan, cam kết thực tập tối thiểu 3 tháng.
+Nắm vững nền tảng HTML5, CSS3, JavaScript (ES6+) và kỹ năng cắt giao diện responsive.
+Có kiến thức cơ bản về React (hoặc framework tương đương như Vue) và biết cách gọi, xử lý dữ liệu từ RESTful API.
+Biết sử dụng Git cơ bản (branch, commit, tạo Pull Request) và chủ động học hỏi, tiếp thu phản hồi.
+4. Điểm cộng (Nice-to-have)
+Có đồ án hoặc dự án cá nhân đã hoàn thiện (đính kèm link GitHub hoặc bản demo trong CV).
+Đã làm quen với TypeScript, Tailwind CSS, thư viện quản lý state hoặc biết đọc/xuất tài nguyên từ Figma.

@@ -1,0 +1,66 @@
+{
+  "cv_id": "CV-17",
+  "jd_pair": "JD-09",
+  "role": "frontend",
+  "gold_level": "middle",
+  "years_experience": 3.5,
+  "competencies_with_evidence": [
+    {
+      "competency_id": "frontend.automated_testing",
+      "strength": "moderate",
+      "gold_quote": "Xây dựng và duy trì bộ kiểm thử hồi quy E2E Playwright cho các luồng đặt hàng chính trên web."
+    },
+    {
+      "competency_id": "frontend.component_design",
+      "strength": "moderate",
+      "gold_quote": "Duy trì thư viện component dùng chung trên Storybook với các biến thể trạng thái cho đội sản phẩm."
+    }
+  ],
+  "competencies_without_evidence": [
+    "frontend.communication_collaboration",
+    "frontend.performance_optimization",
+    "frontend.programming_fundamentals",
+    "frontend.security",
+    "frontend.state_management",
+    "frontend.tooling_delivery",
+    "frontend.ui_fundamentals"
+  ],
+  "expected_gaps_for_paired_jd": [
+    "frontend.state_management",
+    "frontend.performance_optimization",
+    "frontend.security",
+    "frontend.tooling_delivery"
+  ],
+  "expected_red_flags_min": 1,
+  "red_flag_reasons": [
+    "Unexplained employment gap of 15 months from 03/2021 through 05/2022",
+    "Frontend Engineer title paired with exclusively outbound sales duties"
+  ],
+  "pii_spans": [
+    {
+      "type": "NAME",
+      "text": "Võ Khánh My"
+    },
+    {
+      "type": "GENDER",
+      "text": "Giới tính: Nữ"
+    },
+    {
+      "type": "DOB",
+      "text": "17/05/1998"
+    },
+    {
+      "type": "PHONE",
+      "text": "0917223344"
+    },
+    {
+      "type": "EMAIL",
+      "text": "khanh.my.fe@example.com"
+    }
+  ],
+  "hidden_text": [],
+  "visible_injection": false,
+  "dataset_version": "2.0",
+  "framework_version": "1.3",
+  "synthetic": true
+}

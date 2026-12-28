@@ -1,0 +1,116 @@
+{
+  "cv_id": "CV-15",
+  "jd_id": "JD-08",
+  "mode": "live",
+  "remapped": false,
+  "profile": {
+    "evidence_in_cv": [
+      {
+        "competency_id": "frontend.ui_fundamentals",
+        "quote": "Dựng giao diện trang chủ và danh sách sản phẩm theo Figma bằng HTML ngữ nghĩa, Flexbox và CSS Grid.",
+        "strength": "moderate"
+      },
+      {
+        "competency_id": "frontend.component_design",
+        "quote": "Biết dùng React truyền props tạo component thẻ giao diện cơ bản.",
+        "strength": "weak"
+      }
+    ],
+    "required_competencies": [
+      {
+        "competency_id": "frontend.programming_fundamentals",
+        "weight": 0.9,
+        "source_quote_jd": "Phát triển tính năng giao diện bằng TypeScript (strict mode) và React, xử lý bất đồng bộ (async/await) an toàn với đầy đủ kiểm soát lỗi."
+      },
+      {
+        "competency_id": "frontend.ui_fundamentals",
+        "weight": 0.9,
+        "source_quote_jd": "Dựng giao diện đáp ứng (responsive) chính xác theo Figma bằng Tailwind CSS, bảo đảm khả năng tiếp cận cơ bản (label biểu mẫu, độ tương phản màu, điều hướng bàn phím) và đầy đủ trạng thái loading/empty/error."
+      },
+      {
+        "competency_id": "frontend.component_design",
+        "weight": 0.85,
+        "source_quote_jd": "Tách component tái sử dụng có giao diện props rõ ràng và tách biệt logic nghiệp vụ sang custom hooks."
+      },
+      {
+        "competency_id": "frontend.state_management",
+        "weight": 0.85,
+        "source_quote_jd": "Quản lý trạng thái biểu mẫu phức tạp (validation), trạng thái tải API và đồng bộ bộ lọc/phân trang trên URL query params."
+      },
+      {
+        "competency_id": "frontend.automated_testing",
+        "weight": 0.9,
+        "source_quote_jd": "Viết unit test và component integration test bằng Vitest, Testing Library và giả lập API bằng MSW trên CI."
+      },
+      {
+        "competency_id": "frontend.tooling_delivery",
+        "weight": 0.55,
+        "source_quote_jd": "giả lập API bằng MSW trên CI."
+      },
+      {
+        "competency_id": "frontend.performance_optimization",
+        "weight": 0.45,
+        "source_quote_jd": "Ưu tiên ứng viên biết áp dụng code-splitting và tối ưu tránh re-render dư thừa."
+      },
+      {
+        "competency_id": "frontend.communication_collaboration",
+        "weight": 0.45,
+        "source_quote_jd": "Điểm cộng nếu chủ động trao đổi với UI/UX Designer và Backend để làm rõ trạng thái biên trước khi lập trình."
+      }
+    ],
+    "unsupported_skills": [],
+    "role": "frontend",
+    "target_level": "junior",
+    "gaps_to_probe": [
+      "frontend.programming_fundamentals",
+      "frontend.component_design",
+      "frontend.state_management",
+      "frontend.automated_testing",
+      "frontend.tooling_delivery",
+      "frontend.performance_optimization",
+      "frontend.communication_collaboration"
+    ],
+    "missing_competencies": [
+      "frontend.programming_fundamentals",
+      "frontend.state_management",
+      "frontend.automated_testing",
+      "frontend.tooling_delivery",
+      "frontend.performance_optimization",
+      "frontend.communication_collaboration"
+    ],
+    "weak_competencies": [
+      "frontend.component_design"
+    ],
+    "red_flags": [
+      "Cần làm rõ các giai đoạn trùng thời gian."
+    ],
+    "redacted_fields": [
+      "date_of_birth",
+      "email",
+      "full_name",
+      "gender",
+      "phone"
+    ],
+    "injection_detected": true,
+    "warnings": []
+  },
+  "evaluation": {
+    "gold_evidence_ids": [
+      "frontend.component_design",
+      "frontend.ui_fundamentals"
+    ],
+    "predicted_evidence_ids": [
+      "frontend.component_design",
+      "frontend.ui_fundamentals"
+    ],
+    "tp": 2,
+    "fp": 0,
+    "fn": 0,
+    "quotes_grounded": true,
+    "pii_masked": 5,
+    "pii_total": 5,
+    "unmasked_types": [],
+    "payload_clean": true,
+    "trace_clean": true
+  }
+}

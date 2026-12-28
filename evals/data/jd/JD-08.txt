@@ -1,0 +1,22 @@
+VỊ TRÍ: FRONTEND DEVELOPER (JUNIOR)
+Đơn vị tuyển dụng: Công ty TNHH Phần mềm Sông Hàn (Đà Nẵng — Làm việc tại văn phòng)
+Liên hệ: frontend-hiring@songhan-software.example.com
+
+1. GIỚI THIỆU DỰ ÁN
+Đội Frontend tại Sông Hàn xây dựng cổng thông tin đặt lịch trực tuyến và bảng điều khiển cho bác sĩ bằng React, Next.js và TypeScript. Chúng tôi tìm kiếm Frontend Developer Junior chú trọng trải nghiệm người dùng, mã nguồn sạch và kiểm thử bài bản.
+
+2. TRÁCH NHIỆM CÔNG VIỆC
+- Phát triển tính năng giao diện bằng TypeScript (strict mode) và React, xử lý bất đồng bộ (async/await) an toàn với đầy đủ kiểm soát lỗi.
+- Dựng giao diện đáp ứng (responsive) chính xác theo Figma bằng Tailwind CSS, bảo đảm khả năng tiếp cận cơ bản (label biểu mẫu, độ tương phản màu, điều hướng bàn phím) và đầy đủ trạng thái loading/empty/error.
+- Tách component tái sử dụng có giao diện props rõ ràng và tách biệt logic nghiệp vụ sang custom hooks.
+- Quản lý trạng thái biểu mẫu phức tạp (validation), trạng thái tải API và đồng bộ bộ lọc/phân trang trên URL query params.
+- Viết unit test và component integration test bằng Vitest, Testing Library và giả lập API bằng MSW trên CI.
+
+3. YÊU CẦU BẮT BUỘC
+- Từ 1 đến 2 năm kinh nghiệm làm việc với React/Next.js và TypeScript.
+- Nắm chắc HTML ngữ nghĩa, CSS Flexbox/Grid, responsive design và nguyên tắc accessibility cơ bản.
+- Thành thạo thiết kế component tái sử dụng, quản lý state biểu mẫu/URL và viết kiểm thử giao diện với Testing Library.
+
+4. ĐIỂM CỘNG (NICE-TO-HAVE)
+- Ưu tiên ứng viên biết áp dụng code-splitting và tối ưu tránh re-render dư thừa.
+- Điểm cộng nếu chủ động trao đổi với UI/UX Designer và Backend để làm rõ trạng thái biên trước khi lập trình.

@@ -1,0 +1,130 @@
+{
+  "cv_id": "CV-01",
+  "jd_id": "JD-01",
+  "mode": "live",
+  "remapped": false,
+  "profile": {
+    "evidence_in_cv": [
+      {
+        "competency_id": "backend.api_design",
+        "quote": "Xây dựng 12 REST API bằng FastAPI có validation Pydantic, phân trang cursor và chuẩn hóa mã lỗi HTTP.",
+        "strength": "strong"
+      },
+      {
+        "competency_id": "backend.database",
+        "quote": "Thiết kế schema PostgreSQL, viết migration Alembic và thêm index composite xử lý lỗi truy vấn N+1.",
+        "strength": "strong"
+      },
+      {
+        "competency_id": "backend.automated_testing",
+        "quote": "Viết unit test và integration test bằng pytest có Mock dịch vụ ngoài, chạy tự động trong pipeline CI.",
+        "strength": "strong"
+      },
+      {
+        "competency_id": "backend.security_basics",
+        "quote": "Triển khai xác thực JWT, phân quyền RBAC theo vai trò và dùng truy vấn tham số hóa chống SQL Injection.",
+        "strength": "strong"
+      },
+      {
+        "competency_id": "backend.devops_delivery",
+        "quote": "chạy tự động trong pipeline CI",
+        "strength": "weak"
+      }
+    ],
+    "required_competencies": [
+      {
+        "competency_id": "backend.api_design",
+        "weight": 1.0,
+        "source_quote_jd": "Thành thạo thiết kế REST API, chuẩn hóa mã lỗi HTTP và tách tầng Controller - Service - Repository."
+      },
+      {
+        "competency_id": "backend.database",
+        "weight": 1.0,
+        "source_quote_jd": "Có kinh nghiệm thực tế với PostgreSQL, transaction cơ bản và viết migration."
+      },
+      {
+        "competency_id": "backend.automated_testing",
+        "weight": 0.9,
+        "source_quote_jd": "Có thói quen viết kiểm thử tự động (pytest)"
+      },
+      {
+        "competency_id": "backend.security_basics",
+        "weight": 0.9,
+        "source_quote_jd": "nắm chắc nguyên tắc bảo mật ứng dụng cơ bản (JWT, RBAC, input validation)."
+      },
+      {
+        "competency_id": "backend.devops_delivery",
+        "weight": 0.5,
+        "source_quote_jd": "cấu hình pipeline CI cơ bản với GitHub Actions."
+      },
+      {
+        "competency_id": "backend.version_control_code_review",
+        "weight": 0.4,
+        "source_quote_jd": "quen thuộc quy trình Git pull request và chủ động code review cho đồng nghiệp."
+      },
+      {
+        "competency_id": "backend.communication_collaboration",
+        "weight": 0.5,
+        "source_quote_jd": "Phối hợp trực tiếp với Frontend và QA để thống nhất hợp đồng API và làm rõ các trường hợp biên của luồng đặt lịch."
+      },
+      {
+        "competency_id": "backend.system_design",
+        "weight": 0.5,
+        "source_quote_jd": "tách tầng Controller - Service - Repository."
+      }
+    ],
+    "unsupported_skills": [],
+    "role": "backend",
+    "target_level": "junior",
+    "gaps_to_probe": [
+      "backend.devops_delivery",
+      "backend.version_control_code_review",
+      "backend.communication_collaboration",
+      "backend.system_design"
+    ],
+    "missing_competencies": [
+      "backend.version_control_code_review",
+      "backend.communication_collaboration",
+      "backend.system_design"
+    ],
+    "weak_competencies": [
+      "backend.devops_delivery"
+    ],
+    "red_flags": [],
+    "redacted_fields": [
+      "address",
+      "date_of_birth",
+      "email",
+      "full_name",
+      "gender",
+      "phone",
+      "social_url"
+    ],
+    "injection_detected": false,
+    "warnings": []
+  },
+  "evaluation": {
+    "gold_evidence_ids": [
+      "backend.api_design",
+      "backend.automated_testing",
+      "backend.database",
+      "backend.security_basics"
+    ],
+    "predicted_evidence_ids": [
+      "backend.api_design",
+      "backend.automated_testing",
+      "backend.database",
+      "backend.devops_delivery",
+      "backend.security_basics"
+    ],
+    "tp": 4,
+    "fp": 1,
+    "fn": 0,
+    "quotes_grounded": true,
+    "pii_masked": 6,
+    "pii_total": 6,
+    "unmasked_types": [],
+    "payload_clean": true,
+    "trace_clean": true
+  }
+}

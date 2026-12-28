@@ -1,0 +1,23 @@
+VỊ TRÍ: BACKEND DEVELOPER (JUNIOR)
+Đơn vị tuyển dụng: Công ty TNHH Phần mềm Sông Hàn (Đà Nẵng — Làm việc tại văn phòng)
+Liên hệ tuyển dụng: hr-talent@songhan-software.example.com
+
+1. GIỚI THIỆU ĐỘI NGŨ
+Công ty TNHH Phần mềm Sông Hàn phát triển nền tảng đặt lịch khám và quản lý hồ sơ phòng khám cho hơn 120 cơ sở y tế vừa và nhỏ. Đội Backend gồm 6 kỹ sư sử dụng Python (FastAPI), PostgreSQL và Redis, làm việc theo quy trình Agile/Scrum hai tuần một sprint.
+
+2. TRÁCH NHIỆM CÔNG VIỆC
+- Thiết kế và xây dựng RESTful API bằng FastAPI với quy chuẩn đặt tên tài nguyên nhất quán, kiểm tra dữ liệu đầu vào (validation), phân trang và lọc dữ liệu cho hệ thống đặt lịch.
+- Thiết kế bảng dữ liệu quan hệ trên PostgreSQL, viết script migration an toàn, tạo chỉ mục (index) phù hợp và xử lý lỗi truy vấn N+1 khi dùng ORM.
+- Viết unit test và integration test bằng pytest có sử dụng Mock/Stub cho dịch vụ ngoài, tích hợp chạy tự động trên pipeline CI trước khi merge.
+- Triển khai luồng xác thực bằng JWT, phân quyền theo vai trò (RBAC) và kiểm tra làm sạch dữ liệu đầu vào nhằm ngăn chặn SQL Injection.
+- Phối hợp trực tiếp với Frontend và QA để thống nhất hợp đồng API và làm rõ các trường hợp biên của luồng đặt lịch.
+
+3. YÊU CẦU BẮT BUỘC (MUST-HAVE)
+- Có từ 1 đến 2 năm kinh nghiệm phát triển backend với Python (FastAPI hoặc Django).
+- Thành thạo thiết kế REST API, chuẩn hóa mã lỗi HTTP và tách tầng Controller - Service - Repository.
+- Có kinh nghiệm thực tế với PostgreSQL, transaction cơ bản và viết migration.
+- Có thói quen viết kiểm thử tự động (pytest) và nắm chắc nguyên tắc bảo mật ứng dụng cơ bản (JWT, RBAC, input validation).
+
+4. ĐIỂM CỘNG (NICE-TO-HAVE)
+- Ưu tiên ứng viên có kinh nghiệm viết Dockerfile multi-stage build và cấu hình pipeline CI cơ bản với GitHub Actions.
+- Điểm cộng nếu quen thuộc quy trình Git pull request và chủ động code review cho đồng nghiệp.
