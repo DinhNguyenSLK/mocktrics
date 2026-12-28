@@ -1,8 +1,8 @@
 """Parallel LangGraph workflows for 3-step CV & JD profiling.
 
 Step 1 (prepare_graph):
-    START ─┬─> infer_jd  (regex + LLM role/level inference) ─┐
-           └─> redact_cv (extract document + local NER PII)  ─┴─> join_prepare ─> END
+    START ─┬─> infer_jd  (regex + LLM role/level inference)   ─┐
+           └─> redact_cv (extract document + local regex PII) ─┴─> join_prepare ─> END
 
 Step 2 + Step 3 (analyze_graph):
     START ─┬─> analyze_jd (LLM required competencies)             ─┐
@@ -125,7 +125,7 @@ def _node_redact_cv(state: PrepareState) -> dict:
 
 def _cv_error_message(exc: Exception) -> str:
     if isinstance(exc, PrivacyUnavailable):
-        return "Chưa thể che thông tin cá nhân bằng NER."
+        return "Chưa thể che thông tin cá nhân cục bộ."
     return "Không đọc được nội dung CV PDF/DOCX."
 
 

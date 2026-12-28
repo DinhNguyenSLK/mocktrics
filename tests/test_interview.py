@@ -21,7 +21,6 @@ from mocktrics.interview.probes import Assessment, Draft
 from mocktrics.interview.store import InterviewStore, MissingInterview
 from mocktrics.knowledge import load_public
 from mocktrics.planning import ManualRequest, plan_interview
-from mocktrics.profiling import privacy
 
 REQUEST = {"role": "backend", "target_level": "junior", "duration_min": 60}
 
@@ -359,7 +358,6 @@ def test_long_context_preserves_full_evidence(plan, bank):
 
 @pytest.fixture(autouse=True)
 def offline(monkeypatch):
-    monkeypatch.setattr(privacy, "_entities", lambda text: [])
     monkeypatch.setattr(
         interviews.Router,
         "generate",

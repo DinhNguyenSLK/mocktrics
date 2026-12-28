@@ -53,10 +53,8 @@ def test_browser_delivery(workspace, tmp_path, monkeypatch):
     from mocktrics.api import grading, interviews, practice
     from mocktrics.api.questions import Catalog
     from mocktrics.grading.models import Assessment
-    from mocktrics.profiling import privacy
 
     monkeypatch.setenv("MOCKTRICS_RUNTIME_DIR", str(tmp_path))
-    monkeypatch.setattr(privacy, "_entities", lambda text: [])
     question = next(
         q for q in interviews.knowledge().questions.values() if q.role == "backend"
     )

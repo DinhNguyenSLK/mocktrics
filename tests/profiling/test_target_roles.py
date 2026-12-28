@@ -5,7 +5,6 @@ from fastapi.testclient import TestClient
 
 from mocktrics.api.accounts import require_user
 from mocktrics.api.app import app
-from mocktrics.profiling import privacy
 
 ADMIN = "/api/admin/profile-roles"
 ROLES = "/api/profiles/roles"
@@ -18,7 +17,6 @@ def client(monkeypatch, tmp_path):
     monkeypatch.setenv("OPENAI_BASE_URL", "http://localhost")
     monkeypatch.setenv("OPENAI_API_KEY", "synthetic")
     monkeypatch.setenv("FLIGHT_MODEL", "test")
-    monkeypatch.setattr(privacy, "_entities", lambda text: [])
     monkeypatch.setitem(app.dependency_overrides, require_user, lambda: user)
     user = SimpleNamespace(role="candidate")
     return TestClient(app, headers={"origin": "http://localhost:3000"}), user

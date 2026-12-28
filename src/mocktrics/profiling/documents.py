@@ -24,21 +24,55 @@ class Document:
     hidden: bool = False
 
 
-def _reading_order(lines, midpoint):
+def _column_split(lines, page_width: float) -> float | None:
+    """Detect a vertical gutter separating side-by-side left and right columns."""
+    lo, hi = page_width * 0.28, page_width * 0.72
+    candidates = [page_width / 2]
+    for line in lines:
+        if lo <= line[2] <= hi:
+            right_xs = [
+                other[0]
+                for other in lines
+                if other[0] >= line[2] + 8 and abs(other[1] - line[1]) <= 14
+            ]
+            if right_xs:
+                gap_mid = (line[2] + min(right_xs)) / 2
+                if lo <= gap_mid <= hi:
+                    candidates.append(gap_mid)
+
+    best_split: float | None = None
+    best_score = (0, 0)
+    for split in candidates:
+        left = [line for line in lines if line[2] <= split]
+        right = [line for line in lines if line[0] >= split]
+        if min(len(left), len(right)) < 2:
+            continue
+        paired = sum(
+            1 for r in right if any(abs(r[1] - item[1]) <= 14 for item in left)
+        )
+        if paired < 2:
+            continue
+        score = (min(len(left), len(right)), len(left) + len(right))
+        if score > best_score:
+            best_score = score
+            best_split = split
+    return best_split
+
+
+def _reading_order(lines, page_width: float):
     ordered = sorted(lines, key=lambda item: (item[1], item[0]))
-    left = [line for line in ordered if line[2] <= midpoint]
-    right = [line for line in ordered if line[0] >= midpoint]
-    if min(len(left), len(right)) < 2:
+    split = _column_split(ordered, page_width)
+    if split is None:
         return ordered
     result, band = [], []
     for line in ordered:
-        if line[0] < midpoint < line[2]:
-            result.extend(sorted(band, key=lambda item: item[0] >= midpoint))
+        if line[0] < split < line[2]:
+            result.extend(sorted(band, key=lambda item: item[0] >= split))
             result.append(line)
             band.clear()
         else:
             band.append(line)
-    return result + sorted(band, key=lambda item: item[0] >= midpoint)
+    return result + sorted(band, key=lambda item: item[0] >= split)
 
 
 def _page(page):
@@ -68,7 +102,7 @@ def _page(page):
                 x, y, end, _ = line["bbox"]
                 lines.append((x, y, end, "".join(visible)))
     return Document(
-        "\n".join(item[-1] for item in _reading_order(lines, area.width / 2)), hidden
+        "\n".join(item[-1] for item in _reading_order(lines, area.width)), hidden
     )
 
 

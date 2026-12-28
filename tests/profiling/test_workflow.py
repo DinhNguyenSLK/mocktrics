@@ -48,11 +48,12 @@ def _router(handler):
 
 def test_step1_prepare_graph_runs_jd_and_cv_in_parallel(monkeypatch, tmp_path):
     threads: dict[str, int] = {}
+    real_sanitize = privacy.sanitize
 
-    def slow_entities(text: str):
+    def slow_sanitize(doc):
         threads["cv"] = threading.get_ident()
         time.sleep(0.12)
-        return []
+        return real_sanitize(doc)
 
     def slow_jd(request: httpx.Request) -> httpx.Response:
         threads["jd"] = threading.get_ident()
@@ -68,7 +69,7 @@ def test_step1_prepare_graph_runs_jd_and_cv_in_parallel(monkeypatch, tmp_path):
             200, json={"choices": [{"message": {"content": json.dumps(payload)}}]}
         )
 
-    monkeypatch.setattr(privacy, "_entities", slow_entities)
+    monkeypatch.setattr(workflow, "sanitize", slow_sanitize)
     cv_bytes = _make_pdf("Built FastAPI services. Contact: alice@example.org")
     router, client = _router(slow_jd)
     with client:
@@ -92,8 +93,6 @@ def test_step1_prepare_graph_runs_jd_and_cv_in_parallel(monkeypatch, tmp_path):
 
 
 def test_step1_unsupported_role_priority_and_cv_error_handling(monkeypatch, tmp_path):
-    monkeypatch.setattr(privacy, "_entities", lambda text: [])
-
     def unsupported_reply(request: httpx.Request) -> httpx.Response:
         payload = {
             "role": "unsupported",
@@ -161,11 +160,11 @@ def test_step1_unsupported_role_priority_and_cv_error_handling(monkeypatch, tmp_
             Run(tmp_path),
         )
 
-    # Supported role + NER unavailable: raises PrivacyUnavailable immediately.
-    def fail_ner(_text: str):
+    # Supported role + privacy error: raises PrivacyUnavailable immediately.
+    def fail_sanitize(_doc):
         raise privacy.PrivacyUnavailable
 
-    monkeypatch.setattr(privacy, "_entities", fail_ner)
+    monkeypatch.setattr(workflow, "sanitize", fail_sanitize)
     router4, client4 = _router(supported_reply)
     with client4, pytest.raises(privacy.PrivacyUnavailable):
         workflow.run_prepare_graph(
@@ -306,14 +305,15 @@ def test_http_3step_prepare_reuses_redacted_cv_without_second_ner(
     monkeypatch.setenv("OPENAI_API_KEY", "test")
     monkeypatch.setenv("FLIGHT_MODEL", "test")
 
-    ner_calls = 0
+    sanitize_calls = 0
+    real_sanitize = privacy.sanitize
 
-    def fake_ner(text: str):
-        nonlocal ner_calls
-        ner_calls += 1
-        return []
+    def spy_sanitize(doc):
+        nonlocal sanitize_calls
+        sanitize_calls += 1
+        return real_sanitize(doc)
 
-    monkeypatch.setattr(privacy, "_entities", fake_ner)
+    monkeypatch.setattr(workflow, "sanitize", spy_sanitize)
 
     owner = SimpleNamespace(id=uuid4(), role="candidate")
     monkeypatch.setitem(app.dependency_overrides, require_user, lambda: owner)
@@ -421,7 +421,7 @@ def test_http_3step_prepare_reuses_redacted_cv_without_second_ner(
     assert prep_body["target"]["level"] == "junior"
     assert "user@example.org" not in prep_body["redacted_cv_text"]
     assert "email" in prep_body["redacted_fields"]
-    assert ner_calls == 1
+    assert sanitize_calls == 1
 
     # Another candidate cannot use this prepare_id
     first_owner = owner.id
@@ -466,7 +466,7 @@ def test_http_3step_prepare_reuses_redacted_cv_without_second_ner(
     assert prof["weak_competencies"] == ["backend.api_design"]
     assert prof["missing_competencies"] == ["backend.database"]
     assert prof["gaps_to_probe"] == ["backend.api_design", "backend.database"]
-    assert ner_calls == 1
+    assert sanitize_calls == 1
 
     # Consumed prepare_id cannot be reused
     assert (
@@ -512,7 +512,6 @@ def _run_prepare_mock(jd, cv_bytes, fmt, policy, handler, tmp_path):
 def test_http_prepare_rejects_injection_only_jd(monkeypatch, tmp_path):
     monkeypatch.setenv("APP_WEB_ORIGIN", "http://localhost:3000")
     monkeypatch.setenv("MOCKTRICS_RUNTIME_DIR", str(tmp_path))
-    monkeypatch.setattr(privacy, "_entities", lambda text: [])
     owner = SimpleNamespace(id=uuid4(), role="candidate")
     monkeypatch.setitem(app.dependency_overrides, require_user, lambda: owner)
     client = TestClient(app, headers={"origin": "http://localhost:3000"})
@@ -538,7 +537,6 @@ def test_http_patch_prepared_cv_updates_staging_and_enforces_safety(
 ):
     monkeypatch.setenv("APP_WEB_ORIGIN", "http://localhost:3000")
     monkeypatch.setenv("MOCKTRICS_RUNTIME_DIR", str(tmp_path))
-    monkeypatch.setattr(privacy, "_entities", lambda text: [])
 
     owner = SimpleNamespace(id=uuid4(), role="candidate")
     monkeypatch.setitem(app.dependency_overrides, require_user, lambda: owner)

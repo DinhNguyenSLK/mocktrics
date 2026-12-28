@@ -18,7 +18,6 @@ from mocktrics.coaching.memory import MemoryStore, find_pii_violations
 from mocktrics.grading.models import CompetencyScore, Evidence, Report, SignalRef
 from mocktrics.knowledge import load_public
 from mocktrics.knowledge.validation import load_grading
-from mocktrics.profiling import privacy
 
 
 @pytest.fixture(scope="module")
@@ -34,7 +33,6 @@ def client(monkeypatch, tmp_path, bank):
     )
     monkeypatch.setattr(practice, "catalog", lambda: (1, catalog))
     monkeypatch.setattr(practice.questions, "catalog", lambda: catalog)
-    monkeypatch.setattr(privacy, "_entities", lambda text: [])
     origin = "http://localhost:3000"
     monkeypatch.setenv("APP_PASSWORD", "test-only")
     monkeypatch.setenv("APP_WEB_ORIGIN", origin)
