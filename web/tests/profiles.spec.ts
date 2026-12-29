@@ -201,12 +201,14 @@ test("3-step CV/JD flow prepares in parallel, previews redacted CV, blocks unsup
         required_competencies: [
           {
             competency_id: "frontend.component_design",
-            weight: 1,
+            weight: 0.75,
+            importance: "must_have",
             source_quote_jd: "Component",
           },
           {
             competency_id: "frontend.state_management",
-            weight: 0.8,
+            weight: 0.25,
+            importance: "nice_to_have",
             source_quote_jd: "State",
           },
         ],
@@ -316,14 +318,34 @@ test("3-step CV/JD flow prepares in parallel, previews redacted CV, blocks unsup
   await page.getByLabel("Level", { exact: true }).selectOption("intern");
   await page.getByRole("button", { name: "Bắt đầu" }).click();
 
-  // Step 3 result separates Missing (Gap) and Weak evidence cleanly
+  // Step 3 result shows priority labels (Bắt buộc / Ưu tiên) and status badges cleanly
   await expect(
-    page.getByText("Thiếu bằng chứng (Gap)", { exact: true }),
+    page.locator(".profile-badge.missing").getByText("Thiếu bằng chứng", {
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(
-    page.getByText("Bằng chứng yếu", { exact: true }),
+    page.locator(".profile-badge.weak").getByText("Bằng chứng yếu", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".profile-imp-pill.must_have").getByText("Bắt buộc", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    page.locator(".profile-imp-pill.nice_to_have").getByText("Ưu tiên", {
+      exact: true,
+    }),
   ).toBeVisible();
   await expect(page.getByText(/nội dung ẩn/)).toBeVisible();
+
+  // Filter toolbar narrows the flat list to must-have requirements
+  await page.getByRole("button", { name: "Bắt buộc (1)" }).click();
+  await expect(page.locator(".profile-res-row")).toHaveCount(1);
+  await page.getByRole("button", { name: "Tất cả (2)" }).click();
+  await expect(page.locator(".profile-res-row")).toHaveCount(2);
   expect(submittedProfiles).toHaveLength(1);
   expect(submittedProfiles[0]).toEqual({
     prepare_id: "prep-ok",
@@ -472,6 +494,7 @@ test("candidates can pick saved CV and JD from vault, confirm prepared target, a
           {
             competency_id: "backend.api_design",
             weight: 1,
+            importance: "must_have",
             source_quote_jd: "REST API",
           },
         ],
@@ -657,6 +680,7 @@ test("centered stepper and back navigation support 3 <-> 2 <-> 1 without redunda
           {
             competency_id: "backend.api_design",
             weight: 1,
+            importance: "must_have",
             source_quote_jd: "REST API",
           },
         ],
@@ -727,6 +751,15 @@ test("centered stepper and back navigation support 3 <-> 2 <-> 1 without redunda
   await expect(
     page.getByRole("heading", { name: "Backend Developer · Junior" }),
   ).toBeVisible();
+  await expect(page.locator(".profile-res-row")).toHaveCount(0);
+  await expect(page.locator(".setup-comp-box")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: /Xem đối chiếu chi tiết 1 năng lực/ })
+    .click();
+  await expect(page.locator(".profile-res-row")).toHaveCount(1);
+  await expect(
+    page.locator(".profile-res-row .profile-imp-pill.must_have").first(),
+  ).toHaveText("Bắt buộc");
   expect(prepareCalls).toBe(1);
   expect(analyzedBodies).toHaveLength(1);
 

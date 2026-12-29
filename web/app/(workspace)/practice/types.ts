@@ -17,11 +17,47 @@ export type DecisionAction =
   | "next_section"
   | "end";
 
+export type Phase = "intro" | "interview" | "coding" | "wrap_up_offer" | "ended";
+
+export type ChatRole = "assistant" | "user";
+
+export type ChatKind =
+  | "greeting"
+  | "question"
+  | "follow_up"
+  | "clarify"
+  | "answer"
+  | "blocked"
+  | "coding_invite"
+  | "coding_result"
+  | "coding_explain_prompt"
+  | "coding_explain_answer"
+  | "wrap_up_offer"
+  | "recovery_start"
+  | "system_notice"
+  | "end";
+
+export type CodingCardStatus = "pending" | "active" | "submitted" | "completed";
+
+export type ChatMessage = {
+  id: string;
+  role: ChatRole;
+  kind: ChatKind;
+  text: string;
+  at: number;
+  referenced_answer_span?: string | null;
+  coding_task_title?: string | null;
+  coding_language?: string | null;
+  coding_status?: CodingCardStatus | null;
+};
+
 export type TurnDecision = {
   action?: DecisionAction;
   reason?: string;
   utterance: string;
   referenced_answer_span?: string | null;
+  answer_kind?: string | null;
+  blocked?: boolean;
 };
 
 export type Turn = {
@@ -55,14 +91,18 @@ export type Session = {
   session_id: string;
   version: number;
   consent_at: number;
+  phase?: Phase;
   status: "active" | "paused" | "ended" | "expired";
   turn: number | null;
+  can_skip?: boolean;
   coding_active: boolean;
   coding_enabled?: boolean;
   coding_completed?: boolean;
   coding_pending?: boolean;
   coding_budget_min?: number;
   coding_difficulty?: Difficulty | null;
+  coding_explain_index?: number | null;
+  coding_explain_prompt?: string | null;
   interview_round?: string;
   max_follow_ups?: number;
   section_index?: number | null;
@@ -76,6 +116,7 @@ export type Session = {
   section_remaining_seconds: number;
   resume_until: number | null;
   sections?: SectionStatus[];
+  chat?: ChatMessage[];
   decision: TurnDecision;
   transcript: Turn[];
 };
@@ -149,8 +190,53 @@ export type AnswerFeedback = {
   star_sample?: StarSample | null;
 };
 
+export type CodingResults = {
+  passed: number;
+  failed: number;
+  errors: number;
+  timeout: number;
+  stdout_truncated: boolean;
+  runtime_ms: number;
+};
+
+export type CodingExplanation = {
+  line: number;
+  prompt: string;
+  aspect?: "complexity" | "edge_case" | "improvement" | null;
+  excerpt?: string | null;
+  answer?: string | null;
+};
+
+export type ExplanationReview = {
+  index: number;
+  line: number;
+  aspect: "complexity" | "edge_case" | "improvement";
+  verdict: "strong" | "partial" | "weak" | "missing";
+  feedback: string;
+};
+
+export type CodingEvaluation = {
+  status: "graded" | "sandbox_unavailable";
+  task_id: string;
+  task_title: string;
+  language: "python" | "javascript";
+  public: CodingResults;
+  hidden: CodingResults | null;
+  hidden_total: number | null;
+  runtime_ms: number;
+  code_quality_summary: string;
+  code_strengths: string[];
+  code_improvements: string[];
+  complexity_note: string;
+  explanations: ExplanationReview[];
+  system_error_message: string | null;
+  skill_name: string;
+  graded_at: number;
+};
+
 export type Feedback = {
   source: "single" | "council";
+  available_sources: Feedback["source"][];
   scores: {
     competency: string;
     score: number | null;
@@ -163,6 +249,7 @@ export type Feedback = {
   answers?: AnswerFeedback[];
   improvement_plan?: string[];
   weak_competencies?: string[];
+  coding_evaluation?: CodingEvaluation | null;
 };
 
 export type SessionRecord = {
@@ -245,9 +332,11 @@ export type CodingSubmissionDetail = {
   public_failed: number;
   public_errors: number;
   public_timeout: number;
-  hidden_passed: number;
-  hidden_total: number;
+  hidden_passed: number | null;
+  hidden_total: number | null;
   runtime_ms: number;
+  explanations?: CodingExplanation[];
+  evaluation?: CodingEvaluation | null;
 };
 
 export type SessionDetail = {

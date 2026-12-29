@@ -128,14 +128,60 @@ function SessionDetailModal({
                   Bài code đã nộp: {detail.coding.task_title}
                 </strong>
                 <span className="pill text-xs">
-                  Public {detail.coding.public_passed} đạt · Hidden{" "}
-                  {detail.coding.hidden_passed}/{detail.coding.hidden_total} ·{" "}
-                  {detail.coding.runtime_ms}ms
+                  Public {detail.coding.public_passed} đạt ·{" "}
+                  {detail.coding.hidden_passed !== null &&
+                  detail.coding.hidden_total !== null
+                    ? `Hidden ${detail.coding.hidden_passed}/${detail.coding.hidden_total}`
+                    : detail.coding.evaluation?.status === "sandbox_unavailable"
+                      ? "Hidden: lỗi hệ thống sandbox"
+                      : "Hidden: chưa chấm"}{" "}
+                  · {detail.coding.runtime_ms}ms
                 </span>
               </div>
               <pre className="rounded-xl bg-slate-950 text-slate-100 p-3.5 text-xs overflow-x-auto leading-relaxed">
                 <code>{detail.coding.code}</code>
               </pre>
+              {detail.coding.evaluation && (
+                <div className="rounded-lg bg-slate-50 border border-slate-200 p-3 text-xs space-y-1.5">
+                  <p>
+                    <strong>Nhận xét chất lượng code:</strong>{" "}
+                    {detail.coding.evaluation.code_quality_summary}
+                  </p>
+                  <p>
+                    <strong>Độ phức tạp:</strong>{" "}
+                    {detail.coding.evaluation.complexity_note}
+                  </p>
+                </div>
+              )}
+              {detail.coding.explanations &&
+                detail.coding.explanations.length > 0 && (
+                  <div className="space-y-1.5 text-xs">
+                    <strong>Giải thích mã nguồn</strong>
+                    {detail.coding.explanations.map((item, idx) => {
+                      const review = detail.coding?.evaluation?.explanations?.find(
+                        (r) => r.index === idx + 1,
+                      );
+                      return (
+                        <article
+                          key={`${item.line}-${idx}`}
+                          className="rounded-lg border border-slate-200 p-2.5 space-y-1"
+                        >
+                          <p className="font-semibold text-slate-800">
+                            Câu {idx + 1}: {item.prompt}
+                          </p>
+                          <p className="text-slate-700 whitespace-pre-wrap">
+                            {item.answer || "Chưa có câu trả lời"}
+                          </p>
+                          {review && (
+                            <p className="text-indigo-700">
+                              Nhận xét: {review.feedback}
+                            </p>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
             </section>
           )}
 

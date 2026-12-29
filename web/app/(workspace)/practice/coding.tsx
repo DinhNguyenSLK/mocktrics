@@ -1,5 +1,18 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { CodeXml, Play } from "lucide-react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  CodeXml,
+  Play,
+  Send,
+  Terminal,
+  X,
+} from "lucide-react";
 import { api, difficulties, message } from "@/lib/api";
 
 type Task = {
@@ -14,6 +27,7 @@ type Result = {
   failed: number;
   errors: number;
   timeout: number;
+  stdout_truncated?: boolean;
   runtime_ms: number;
 };
 type View = {
@@ -30,212 +44,334 @@ type View = {
   question: string | null;
   completed: boolean;
 };
-function Tests({ result, hidden }: { result: Result; hidden: number | null }) {
+
+function TestSummary({
+  result,
+  hidden,
+}: {
+  result: Result;
+  hidden: number | null;
+}) {
+  const allOk =
+    result.failed === 0 && result.errors === 0 && result.timeout === 0;
   return (
-    <div className="rounded-xl bg-slate-100 p-4" role="status">
-      <strong>Kiểm thử công khai</strong>
-      <p>
-        {result.passed} đạt · {result.failed} sai · {result.errors} lỗi ·{" "}
-        {result.timeout} quá giờ · {result.runtime_ms} ms
-      </p>
-      {hidden !== null && <p>Đạt {hidden} kiểm thử ẩn.</p>}
+    <div
+      className={`chat-code-results ${allOk ? "ok" : "warn"}`}
+      role="status"
+    >
+      <div className="flex items-center gap-2 font-semibold">
+        {allOk ? (
+          <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+        ) : (
+          <AlertTriangle size={15} className="text-amber-600 shrink-0" />
+        )}
+        <span>Kết quả kiểm thử công khai</span>
+      </div>
+      <div className="chat-code-metrics">
+        <span>
+          <strong>{result.passed}</strong> đạt
+        </span>
+        <span>
+          <strong>{result.failed}</strong> sai
+        </span>
+        <span>
+          <strong>{result.errors}</strong> lỗi
+        </span>
+        <span>
+          <strong>{result.timeout}</strong> quá giờ
+        </span>
+        <span className="tabular-nums">{result.runtime_ms} ms</span>
+        {result.stdout_truncated && (
+          <span className="text-amber-700">· Output bị cắt ngắn</span>
+        )}
+        {hidden !== null && (
+          <span>
+            · Đạt <strong>{hidden}</strong> test ẩn
+          </span>
+        )}
+      </div>
     </div>
   );
 }
-function Exercise({
-  view,
-  run,
-  submit,
-}: {
-  view: View;
-  run: (code: string) => void;
-  submit: (code: string) => void;
-}) {
-  const task = view.task!;
-  const [code, setCode] = useState(task.starter);
-  return (
-    <>
-      <p className="whitespace-pre-wrap">{task.statement}</p>
-      <details>
-        <summary className="cursor-pointer">Ví dụ kiểm thử công khai</summary>
-        {task.tests.map((t) => (
-          <p key={t.id} className="font-mono mt-2">
-            {JSON.stringify(t.input)} → {JSON.stringify(t.expected)}
-          </p>
-        ))}
-      </details>
-      <label>
-        Mã nguồn ({task.meta.language})
-        <textarea
-          spellCheck={false}
-          className="resize-y w-full font-mono rounded-xl bg-slate-950 text-slate-100 p-4 leading-6"
-          rows={13}
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-        />
-      </label>
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          className="secondary"
-          disabled={!code.trim()}
-          onClick={() => run(code)}
-        >
-          <Play size={16} />
-          Chạy thử
-        </button>
-        <button
-          type="button"
-          className="primary"
-          disabled={!code.trim()}
-          onClick={() => {
-            if (
-              confirm(
-                "Sau khi nộp bạn sẽ chuyển sang giải thích và không thể sửa mã. Xác nhận nộp bài?",
-              )
-            )
-              submit(code);
-          }}
-        >
-          Nộp bài
-        </button>
-      </div>
-    </>
-  );
-}
 
-type Props = {
-  path: string;
-  active: boolean;
-  defaultOpen?: boolean;
-  refresh: () => Promise<void>;
-  setBusy: (value: boolean) => void;
-};
-export function Coding({
+export function CodingModal({
   path,
-  active,
-  defaultOpen = false,
+  open,
+  onClose,
+  onSubmitted,
   refresh,
-  setBusy,
-}: Props) {
+}: {
+  path: string;
+  open: boolean;
+  onClose: () => void;
+  onSubmitted: () => Promise<void>;
+  refresh: () => Promise<void>;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const [view, setView] = useState<View>();
+  const [code, setCode] = useState("");
   const [trial, setTrial] = useState<Result>();
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [confirmingSubmit, setConfirmingSubmit] = useState(false);
+
   useEffect(() => {
-    let mounted = true;
-    api<View>(path)
-      .then((result) => {
-        if (mounted) setView(result);
-      })
-      .catch((err) => {
-        if (mounted) setError(message(err));
-      });
+    const el = dialogRef.current;
+    if (!el) return;
+    if (open && !el.open) el.showModal();
+    if (!open && el.open) el.close();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    let alive = true;
+    async function loadOrAssign() {
+      setBusy(true);
+      setError("");
+      setConfirmingSubmit(false);
+      try {
+        let current = await api<View>(path);
+        if (!current.task && !current.completed) {
+          current = await api<View>(path, "POST", {});
+          if (alive) await refresh();
+        }
+        if (!alive) return;
+        setView(current);
+        if (current.task) {
+          setCode((prev) => prev || current.task!.starter);
+        }
+      } catch (err) {
+        if (alive) setError(message(err));
+      } finally {
+        if (alive) setBusy(false);
+      }
+    }
+    void loadOrAssign();
     return () => {
-      mounted = false;
+      alive = false;
     };
-  }, [path]);
-  async function act(endpoint: string, body: object) {
+  }, [open, path, refresh]);
+
+  async function runCode() {
+    if (!code.trim() || busy) return;
     setBusy(true);
-    setLoading(true);
     setError("");
     setTrial(undefined);
     try {
-      if (endpoint === "/run")
-        setTrial(await api<Result>(path + endpoint, "POST", body));
-      else {
-        setView(await api<View>(path + endpoint, "POST", body));
-        await refresh();
-      }
+      setTrial(await api<Result>(path + "/run", "POST", { code }));
     } catch (err) {
       setError(message(err));
     } finally {
       setBusy(false);
-      setLoading(false);
     }
   }
-  function explain(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void act("/explain", {
-      index: view?.question_index,
-      answer: new FormData(event.currentTarget).get("explanation"),
-    });
+
+  async function submitCode() {
+    if (!code.trim() || busy) return;
+    setBusy(true);
+    setError("");
+    setConfirmingSubmit(false);
+    try {
+      const next = await api<View>(path + "/submit", "POST", { code });
+      setView(next);
+      await onSubmitted();
+    } catch (err) {
+      setError(message(err));
+    } finally {
+      setBusy(false);
+    }
   }
-  if (!view && !error) return active ? <p>Đang tải bài lập trình…</p> : null;
+
+  function handleCodeKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Tab") {
+      event.preventDefault();
+      const target = event.currentTarget;
+      const start = target.selectionStart;
+      const end = target.selectionEnd;
+      const next = code.slice(0, start) + "    " + code.slice(end);
+      setCode(next);
+      requestAnimationFrame(() => {
+        target.setSelectionRange(start + 4, start + 4);
+      });
+    }
+  }
+
+  if (!open) return null;
+
+  const task = view?.task;
   const result = view?.public ?? trial;
+  const alreadySubmitted = Boolean(view?.public || view?.completed);
+
   return (
-    <section className="panel stack wrap-anywhere">
-      <div className="flex items-center gap-3">
-        <CodeXml size={21} />
-        <h2>{view?.task?.meta.title ?? "Bài lập trình"}</h2>
-      </div>
-      {error && (
-        <p role="alert">
-          {error} <button onClick={() => location.reload()}>Tải lại</button>
-        </p>
-      )}
-      {loading && <p role="status">Đang xử lý bài lập trình…</p>}
-      {view &&
-        !view.task &&
-        (view.available.length ? (
-          <details open={defaultOpen}>
-            <summary className="cursor-pointer font-semibold text-indigo-700">
-              Chọn bài lập trình
-            </summary>
-            <p className="muted my-3">
-              Bạn có thể chọn một bài phù hợp. Đồng hồ toàn phiên vẫn chạy; hoàn
-              tất phần giải thích để tiếp tục hoặc kết thúc buổi luyện.
-            </p>
-            <div className="grid gap-2">
-              {view.available.map((task) => (
-                <button
-                  key={task.task_id}
-                  type="button"
-                  className="secondary justify-between"
-                  onClick={() => act("", { task_id: task.task_id })}
-                >
-                  <span>
-                    {task.title} · {task.language}
-                  </span>
-                  <span className="muted text-xs">
-                    {task.difficulty ? difficulties[task.difficulty] : "Dễ"}
-                    {task.est_minutes ? ` · ${task.est_minutes} phút` : ""}
-                  </span>
-                </button>
-              ))}
+    <dialog
+      ref={dialogRef}
+      className="chat-coding-dialog"
+      aria-labelledby="coding-modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        if (!busy) onClose();
+      }}
+    >
+      <div className="chat-coding-modal-head">
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="chat-coding-modal-icon" aria-hidden>
+            <CodeXml size={18} />
+          </span>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 id="coding-modal-title" className="truncate">
+                {task ? task.meta.title : "Bài tập code"}
+              </h2>
+              {task && (
+                <span className="chat-code-lang-pill">
+                  <Terminal size={12} aria-hidden />
+                  {task.meta.language}
+                </span>
+              )}
+              {task?.meta.difficulty && (
+                <span className="pill">
+                  {difficulties[task.meta.difficulty]}
+                </span>
+              )}
             </div>
-          </details>
-        ) : (
-          <p className="muted">Chưa có bài lập trình khả dụng ở độ khó này.</p>
-        ))}
-      {view?.task && !view.question && !view.completed && active && (
-        <Exercise
-          view={view}
-          run={(code) => act("/run", { code })}
-          submit={(code) => act("/submit", { code })}
-        />
+            <p className="muted text-xs mt-0.5">
+              Viết lời giải, chạy kiểm thử công khai rồi bấm Nộp bài để tiếp tục
+              giải thích ngay trong khung chat.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="icon"
+          aria-label="Đóng khung bài tập code"
+          disabled={busy}
+          onClick={onClose}
+        >
+          <X size={20} />
+        </button>
+      </div>
+
+      <div className="chat-coding-modal-body">
+        {error && <p role="alert">{error}</p>}
+
+        {!task && busy && (
+          <p role="status" className="muted py-8 text-center">
+            Đang chuẩn bị đề bài lập trình…
+          </p>
+        )}
+
+        {task && (
+          <>
+            <section className="chat-code-statement">
+              <span className="chat-code-section-label">Đề bài</span>
+              <p className="whitespace-pre-wrap leading-relaxed">
+                {task.statement}
+              </p>
+              {task.tests.length > 0 && (
+                <details className="mt-3">
+                  <summary className="cursor-pointer text-xs font-semibold text-indigo-700">
+                    Ví dụ kiểm thử công khai ({task.tests.length})
+                  </summary>
+                  <div className="grid gap-1.5 mt-2">
+                    {task.tests.map((t) => (
+                      <div key={t.id} className="chat-code-case">
+                        <code>
+                          {JSON.stringify(t.input)} → {JSON.stringify(t.expected)}
+                        </code>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </section>
+
+            <section className="grid gap-2">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="coding-modal-editor"
+                  className="chat-code-section-label"
+                >
+                  Mã nguồn ({task.meta.language})
+                </label>
+                <span className="muted text-xs">Hỗ trợ phím Tab thụt lề</span>
+              </div>
+              <textarea
+                id="coding-modal-editor"
+                spellCheck={false}
+                disabled={busy || alreadySubmitted}
+                className="chat-code-editor"
+                rows={13}
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
+                onKeyDown={handleCodeKeyDown}
+              />
+            </section>
+
+            {result && (
+              <TestSummary result={result} hidden={view?.hidden_passed ?? null} />
+            )}
+
+            {confirmingSubmit && !alreadySubmitted && (
+              <div className="chat-code-confirm" role="status">
+                <div className="flex items-start gap-2.5">
+                  <AlertTriangle
+                    size={16}
+                    className="shrink-0 text-amber-600 mt-0.5"
+                  />
+                  <p className="text-sm">
+                    Sau khi nộp bài, hệ thống chạy kiểm thử công khai và bạn sẽ
+                    quay lại khung chat để trả lời 3 câu hỏi giải thích mã nguồn
+                    (không thể chỉnh sửa mã nữa). Bộ kiểm thử ẩn và nhận xét
+                    chất lượng code sẽ được chấm khi tổng kết cuối buổi.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 justify-end">
+                  <button
+                    type="button"
+                    className="secondary !min-h-9 !py-1.5 !px-3 text-xs"
+                    disabled={busy}
+                    onClick={() => setConfirmingSubmit(false)}
+                  >
+                    Kiểm tra lại
+                  </button>
+                  <button
+                    type="button"
+                    className="primary !min-h-9 !py-1.5 !px-3 text-xs"
+                    disabled={busy}
+                    onClick={() => void submitCode()}
+                  >
+                    <Send size={14} />
+                    Xác nhận nộp bài
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {task && !alreadySubmitted && (
+        <div className="chat-coding-modal-foot">
+          <button
+            type="button"
+            className="secondary"
+            disabled={busy || !code.trim()}
+            onClick={() => void runCode()}
+          >
+            <Play size={15} />
+            {busy ? "Đang chạy…" : "Chạy thử"}
+          </button>
+          <button
+            type="button"
+            className="primary"
+            disabled={busy || !code.trim()}
+            onClick={() => setConfirmingSubmit(true)}
+          >
+            <Send size={15} />
+            Nộp bài
+          </button>
+        </div>
       )}
-      {view && result && <Tests result={result} hidden={view.hidden_passed} />}
-      {view?.question && (
-        <form key={view.question_index} className="stack" onSubmit={explain}>
-          <strong>Giải thích · Câu {view.question_index}</strong>
-          <p>{view.question}</p>
-          <label>
-            Giải thích của bạn
-            <textarea
-              name="explanation"
-              rows={4}
-              required
-              maxLength={4000}
-              className="rounded-xl border border-slate-300 p-3"
-            />
-          </label>
-          <button className="primary">Gửi giải thích</button>
-        </form>
-      )}
-      {view?.completed && (
-        <p className="muted">Đã hoàn thành phần lập trình.</p>
-      )}
-    </section>
+    </dialog>
   );
 }

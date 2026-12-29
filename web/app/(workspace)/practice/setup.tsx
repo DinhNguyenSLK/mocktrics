@@ -18,7 +18,11 @@ import Link from "next/link";
 import { api, difficulties, message } from "@/lib/api";
 import { usePracticeGoal, useWorkspace } from "@/lib/workspace";
 import { ProfileForm } from "@/components/practice-profile";
-import { Results, type Profile } from "../profiles/results";
+import {
+  Results,
+  type Profile,
+  type RequirementImportance,
+} from "../profiles/results";
 import type {
   Difficulty,
   InterviewRound,
@@ -260,9 +264,10 @@ function PlanPreviewCard({
           )}
 
           <p className="setup-preview-foot">
-            Khi vào phòng, bạn có thể{" "}
-            <strong>chọn luyện tự do từng năng lực</strong> hoặc chuyển sang bài
-            lập trình bất cứ lúc nào thay vì bắt buộc theo thứ tự.
+            Khi vào phòng,{" "}
+            <strong>AI Interviewer sẽ trực tiếp dẫn dắt buổi phỏng vấn</strong>{" "}
+            dưới dạng hội thoại liên tục và hỏi đào sâu dựa trên câu trả lời cùng
+            hồ sơ của bạn.
           </p>
         </>
       )}
@@ -272,10 +277,14 @@ function PlanPreviewCard({
 
 function Configurator({
   profile,
+  redactedCvText,
+  jdText,
   onStart,
   onBack,
 }: {
   profile?: Profile;
+  redactedCvText?: string;
+  jdText?: string;
   onStart: (session: Session) => void;
   onBack?: () => void;
 }) {
@@ -301,14 +310,58 @@ function Configurator({
   const [round, setRound] = useState<InterviewRound>("full_loop");
   const [durationInput, setDurationInput] = useState("30");
 
-  const activeRole = profile?.role ?? role;
-  const roleCompetencies = useMemo(
+  const importanceById = useMemo(
     () =>
-      Object.entries(competencies).filter(([id]) =>
-        id.startsWith(activeRole + "."),
+      new Map<string, RequirementImportance>(
+        (profile?.required_competencies ?? [])
+          .filter(
+            (
+              item,
+            ): item is typeof item & { importance: RequirementImportance } =>
+              item.importance === "must_have" ||
+              item.importance === "nice_to_have",
+          )
+          .map((item) => [item.competency_id, item.importance]),
       ),
-    [competencies, activeRole],
+    [profile],
   );
+  const weightById = useMemo(
+    () =>
+      new Map(
+        (profile?.required_competencies ?? []).map((item) => [
+          item.competency_id,
+          item.weight,
+        ]),
+      ),
+    [profile],
+  );
+  const totalProfileWeight = useMemo(
+    () =>
+      (profile?.required_competencies ?? []).reduce(
+        (sum, item) => sum + item.weight,
+        0,
+      ) || 1,
+    [profile],
+  );
+
+  const activeRole = profile?.role ?? role;
+  const roleCompetencies = useMemo(() => {
+    const entries = Object.entries(competencies).filter(([id]) =>
+      id.startsWith(activeRole + "."),
+    );
+    if (!profile) return entries;
+    const rankOf = (id: string) => {
+      const imp = importanceById.get(id);
+      if (imp === "must_have") return 0;
+      if (imp === "nice_to_have") return 1;
+      return weightById.has(id) ? 2 : 3;
+    };
+    return [...entries].sort(([idA], [idB]) => {
+      const rankDiff = rankOf(idA) - rankOf(idB);
+      if (rankDiff !== 0) return rankDiff;
+      return (weightById.get(idB) ?? 0) - (weightById.get(idA) ?? 0);
+    });
+  }, [competencies, activeRole, profile, importanceById, weightById]);
 
   const defaultSelection = useMemo(() => {
     if (profile) {
@@ -364,18 +417,8 @@ function Configurator({
     () => new Set(profile?.gaps_to_probe ?? []),
     [profile],
   );
-  const weightById = useMemo(
-    () =>
-      new Map(
-        (profile?.required_competencies ?? []).map((item) => [
-          item.competency_id,
-          item.weight,
-        ]),
-      ),
-    [profile],
-  );
 
-  function buildRequestPayload() {
+  function buildRequestPayload(includeDocuments = false) {
     const validSelected = selectedIds.filter((id) =>
       id.startsWith(activeRole + "."),
     );
@@ -384,6 +427,8 @@ function Configurator({
         profile,
         duration_min: duration,
         selected_competencies: validSelected,
+        ...(includeDocuments && redactedCvText ? { cv_text: redactedCvText } : {}),
+        ...(includeDocuments && jdText ? { jd_text: jdText } : {}),
       };
     }
     if (!customSelection) {
@@ -511,7 +556,7 @@ function Configurator({
     try {
       const session = await api<Session>("practice/start", "POST", {
         consent: form.has("consent"),
-        request: buildRequestPayload(),
+        request: buildRequestPayload(true),
         coding: buildCodingPayload(),
         interview_round: round,
       });
@@ -533,15 +578,24 @@ function Configurator({
     selectedIds.length === 0 ||
     (preview !== undefined && !preview.can_start && !previewLoading);
 
+  const isProfileFlow = Boolean(profile);
+
   return (
     <div className="setup-grid">
-      <form className="panel" onSubmit={submit}>
-        <fieldset className="stack min-w-0" disabled={busy}>
+      <form
+        className={`panel${isProfileFlow ? " setup-form-compact" : ""}`}
+        onSubmit={submit}
+      >
+        <fieldset
+          className={`${isProfileFlow ? "setup-compact-stack" : "stack"} min-w-0`}
+          disabled={busy}
+        >
           <div>
-            <h2>Thiết lập buổi luyện tập</h2>
-            <p className="muted mt-1">
-              Chọn vòng phỏng vấn, năng lực muốn tập trung, thời lượng và tùy
-              chọn bài lập trình.
+            <h2>Thiết lập buổi phỏng vấn</h2>
+            <p className="muted mt-0.5 text-xs">
+              {isProfileFlow
+                ? `Tự động dùng ${selectedIds.length} năng lực từ JD đã phân tích. Chọn vòng phỏng vấn, thời lượng và tùy chọn bài lập trình.`
+                : "Chọn vòng phỏng vấn, năng lực muốn tập trung, thời lượng và tùy chọn bài lập trình."}
             </p>
           </div>
 
@@ -601,8 +655,8 @@ function Configurator({
             </div>
           )}
 
-          <div className="grid gap-2.5">
-            <label>
+          <div className="setup-duration-row">
+            <label className="setup-duration-input">
               Thời lượng (phút)
               <input
                 type="number"
@@ -614,7 +668,7 @@ function Configurator({
                 onChange={(e) => setDurationInput(e.target.value)}
               />
             </label>
-            <div className="flex flex-wrap gap-2">
+            <div className="setup-duration-presets">
               {DURATION_PRESETS.map((mins) => (
                 <button
                   key={mins}
@@ -633,109 +687,125 @@ function Configurator({
             </div>
           </div>
 
-          <section
-            className="setup-comp-box"
-            aria-label="Chọn năng lực muốn luyện"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div className="flex items-center gap-2">
-                <Layers size={16} className="text-indigo-600" aria-hidden />
-                <strong>Năng lực muốn luyện</strong>
-                <span className="pill">
-                  {selectedIds.length} / {roleCompetencies.length}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                {!profile && customSelection && (
+          {!profile && (
+            <section
+              className="setup-comp-box"
+              aria-label="Chọn năng lực muốn luyện"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2">
+                  <Layers size={16} className="text-indigo-600" aria-hidden />
+                  <strong>Năng lực muốn luyện</strong>
+                  <span className="pill">
+                    {selectedIds.length} / {roleCompetencies.length}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  {customSelection && (
+                    <button
+                      type="button"
+                      className="interview-ghost-btn"
+                      onClick={() => {
+                        setCustomSelection(false);
+                        setSelectedIds(roleCompetencies.map(([id]) => id));
+                      }}
+                    >
+                      Dùng phạm vi mặc định
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="interview-ghost-btn"
                     onClick={() => {
-                      setCustomSelection(false);
+                      setCustomSelection(true);
                       setSelectedIds(roleCompetencies.map(([id]) => id));
                     }}
                   >
-                    Dùng phạm vi mặc định
+                    Chọn tất cả
                   </button>
-                )}
-                <button
-                  type="button"
-                  className="interview-ghost-btn"
-                  onClick={() => {
-                    setCustomSelection(true);
-                    setSelectedIds(roleCompetencies.map(([id]) => id));
-                  }}
-                >
-                  Chọn tất cả
-                </button>
-                <button
-                  type="button"
-                  className="interview-ghost-btn"
-                  onClick={() => {
-                    setCustomSelection(true);
-                    setSelectedIds([]);
-                  }}
-                >
-                  Bỏ chọn hết
-                </button>
-              </div>
-            </div>
-            {memoryAutoActive ? (
-              <p className="setup-memory-inline">
-                <Brain size={14} className="shrink-0 text-indigo-600" />
-                <span>
-                  Đang tự động ưu tiên{" "}
-                  <strong>{memoryWeakForRole.length} năng lực yếu</strong> từ bộ
-                  nhớ dài hạn (≥ 60% câu hỏi). Thay đổi phạm vi bên dưới chỉ áp
-                  dụng cho buổi này.
-                </span>
-              </p>
-            ) : (
-              <p className="muted text-xs mb-3">
-                Bạn có thể chọn 1 năng lực duy nhất để luyện chuyên sâu hoặc kết
-                hợp nhiều năng lực tùy ý.
-              </p>
-            )}
-            <div className="setup-comp-grid">
-              {roleCompetencies.map(([id, labelText]) => {
-                const active = selectedIds.includes(id);
-                const isGap = gapSet.has(id);
-                const weight = weightById.get(id);
-                return (
                   <button
-                    key={id}
                     type="button"
-                    aria-pressed={active}
-                    className={
-                      active ? "setup-comp-btn selected" : "setup-comp-btn"
-                    }
-                    onClick={() => toggleCompetency(id)}
+                    className="interview-ghost-btn"
+                    onClick={() => {
+                      setCustomSelection(true);
+                      setSelectedIds([]);
+                    }}
                   >
-                    <span className="setup-comp-check" aria-hidden>
-                      {active && <Check size={12} />}
-                    </span>
-                    <span className="min-w-0 flex-1 text-left">
-                      <span className="block font-medium leading-snug">
-                        {labelText}
-                      </span>
-                      {(isGap || weight !== undefined) && (
-                        <span className="flex items-center gap-1.5 mt-1 flex-wrap">
-                          {isGap && (
-                            <span className="setup-gap-tag">Cần đào sâu</span>
-                          )}
-                          {weight !== undefined && (
-                            <span className="text-xs text-slate-500">
-                              Trọng số {Math.round(weight * 100)}%
-                            </span>
-                          )}
-                        </span>
-                      )}
-                    </span>
+                    Bỏ chọn hết
                   </button>
-                );
-              })}
-            </div>
-          </section>
+                </div>
+              </div>
+              {memoryAutoActive ? (
+                <p className="setup-memory-inline">
+                  <Brain size={14} className="shrink-0 text-indigo-600" />
+                  <span>
+                    Đang tự động ưu tiên{" "}
+                    <strong>{memoryWeakForRole.length} năng lực yếu</strong> từ
+                    bộ nhớ dài hạn (≥ 60% câu hỏi). Thay đổi phạm vi bên dưới
+                    chỉ áp dụng cho buổi này.
+                  </span>
+                </p>
+              ) : (
+                <p className="muted text-xs mb-3">
+                  Bạn có thể chọn 1 năng lực duy nhất để luyện chuyên sâu hoặc
+                  kết hợp nhiều năng lực tùy ý.
+                </p>
+              )}
+              <div className="setup-comp-grid">
+                {roleCompetencies.map(([id, labelText]) => {
+                  const active = selectedIds.includes(id);
+                  const isGap = gapSet.has(id);
+                  const weight = weightById.get(id);
+                  const importance = importanceById.get(id);
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={active}
+                      className={
+                        active ? "setup-comp-btn selected" : "setup-comp-btn"
+                      }
+                      onClick={() => toggleCompetency(id)}
+                    >
+                      <span className="setup-comp-check" aria-hidden>
+                        {active && <Check size={12} />}
+                      </span>
+                      <span className="min-w-0 flex-1 text-left">
+                        <span className="block font-medium leading-snug">
+                          {labelText}
+                        </span>
+                        {(importance || isGap || weight !== undefined) && (
+                          <span className="flex items-center gap-1.5 mt-1 flex-wrap">
+                            {importance && (
+                              <span
+                                className={`profile-imp-pill ${importance}`}
+                              >
+                                {importance === "must_have"
+                                  ? "Bắt buộc"
+                                  : "Ưu tiên"}
+                              </span>
+                            )}
+                            {isGap && (
+                              <span className="setup-gap-tag">Cần đào sâu</span>
+                            )}
+                            {weight !== undefined && (
+                              <span className="text-xs text-slate-500">
+                                Trọng số{" "}
+                                {Math.round(
+                                  (weight / totalProfileWeight) * 100,
+                                )}
+                                %
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           <section
             className="setup-coding-box"
@@ -824,20 +894,22 @@ function Configurator({
             )}
           </section>
 
-          <label className="!flex gap-3 items-start !font-normal">
+          <label className="setup-consent-label !flex gap-2.5 items-start !font-normal">
             <input
               type="checkbox"
               name="consent"
-              className="mt-1 shrink-0"
+              className="mt-0.5 shrink-0"
               required
             />
-            Tôi đồng ý lưu nội dung buổi luyện tập và sử dụng AI để phỏng vấn,
-            chấm điểm. Tôi sẽ không nhập dữ liệu cá nhân vào câu trả lời.
+            <span>
+              Tôi đồng ý lưu nội dung buổi luyện tập và sử dụng AI để phỏng vấn,
+              chấm điểm. Tôi sẽ không nhập dữ liệu cá nhân vào câu trả lời.
+            </span>
           </label>
 
           {error && <p role="alert">{error}</p>}
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="setup-form-actions flex flex-wrap items-center justify-between gap-3">
             {onBack ? (
               <button
                 type="button"
@@ -907,12 +979,19 @@ export function Setup({ onStart }: { onStart: (session: Session) => void }) {
           initialCvId={initialCvId}
           initialJobId={initialJobId}
           finalStepLabel="Thiết lập & Phỏng vấn"
-          renderResult={({ profile, backToConfirm, resetAll }) => (
+          renderResult={({
+            profile,
+            redactedCvText,
+            jdText,
+            backToConfirm,
+            resetAll,
+          }) => (
             <div className="stack">
               <Results
                 profile={profile}
                 clear={resetAll}
                 onBackToConfirm={backToConfirm}
+                mode="embedded"
               />
               {profile.injection_detected ? (
                 <p role="alert">
@@ -921,6 +1000,8 @@ export function Setup({ onStart }: { onStart: (session: Session) => void }) {
               ) : (
                 <Configurator
                   profile={profile}
+                  redactedCvText={redactedCvText}
+                  jdText={jdText}
                   onStart={onStart}
                   onBack={backToConfirm}
                 />

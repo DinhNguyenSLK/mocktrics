@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("hybrid interview keeps question pinned, collapses history, supports voice, skip and early end", async ({
+test("live chatbot conducts greeting, grounded follow-up, voice, skip, coding modal + chat explain, recovery offer, pause and early end without manual navigation", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -35,46 +35,58 @@ test("hybrid interview keeps question pinned, collapses history, supports voice,
       MockSpeechRecognition;
   });
 
-  const q1 = {
-    id: "backend.api.01",
-    competency: "backend.api_design",
-    text: "Làm thế nào để thiết kế REST API đảm bảo idempotency cho thao tác thanh toán?",
-  };
-  const q2 = {
-    id: "backend.db.01",
-    competency: "backend.database",
-    text: "Khi nào bạn nên đánh composite index thay vì index đơn lẻ trong PostgreSQL?",
-  };
-  const q3 = {
-    id: "backend.cache.01",
-    competency: "backend.caching",
-    text: "Bạn xử lý cache stampede khi khóa nóng hết hạn đồng loạt như thế nào?",
-  };
+  const q1Text =
+    "Làm thế nào để thiết kế REST API đảm bảo idempotency cho thao tác thanh toán?";
+  const q2Text =
+    "Khi nào bạn nên đánh composite index thay vì index đơn lẻ trong PostgreSQL?";
+
+  const chat: Record<string, unknown>[] = [
+    {
+      id: "msg-1",
+      role: "assistant",
+      kind: "greeting",
+      text: "Xin chào! Mình là AI Interviewer. Khi nào bạn sẵn sàng, hãy nhắn lại để mình bắt đầu nhé.",
+      at: 1735000000,
+    },
+  ];
 
   let state: Record<string, unknown> = {
     session_id: "11111111-1111-1111-1111-111111111111",
     version: 0,
     consent_at: 1735000000,
+    phase: "intro",
     status: "active",
     turn: 1,
+    can_skip: false,
     coding_active: false,
-    question_id: q1.id,
-    question_text: q1.text,
-    competency_id: q1.competency,
-    question_number: 1,
-    total_questions: 3,
+    coding_enabled: true,
+    coding_completed: false,
+    coding_pending: false,
+    coding_budget_min: 5,
+    coding_explain_index: null,
+    coding_explain_prompt: null,
+    question_id: null,
+    question_text: null,
+    competency_id: null,
+    question_number: null,
+    total_questions: 0,
     follow_ups: 0,
     remaining_seconds: 1500,
-    section_remaining_seconds: 252,
+    section_remaining_seconds: 1500,
     resume_until: null,
+    sections: [],
+    chat: [...chat],
     decision: {
       action: "start",
-      reason: "consent",
-      utterance: q1.text,
+      reason: "greeting",
+      utterance: chat[0].text,
       referenced_answer_span: null,
     },
     transcript: [],
   };
+
+  let codingAssigned = false;
+  let codingSubmitted = false;
 
   await page.route("**/api/practice/memory", (route) =>
     route.fulfill({
@@ -96,7 +108,6 @@ test("hybrid interview keeps question pinned, collapses history, supports voice,
       json: {
         "backend.api_design": "Thiết kế API",
         "backend.database": "Cơ sở dữ liệu",
-        "backend.caching": "Bộ nhớ đệm",
       },
     }),
   );
@@ -108,115 +119,219 @@ test("hybrid interview keeps question pinned, collapses history, supports voice,
     const method = route.request().method();
 
     if (url.endsWith("/coding")) {
+      if (method === "POST") {
+        codingAssigned = true;
+        const invite = chat.find((m) => m.kind === "coding_invite");
+        if (invite) {
+          invite.coding_status = "active";
+          invite.coding_task_title = "Tính tổng hai số";
+          invite.coding_language = "python";
+        }
+        state = {
+          ...state,
+          version: (state.version as number) + 1,
+          coding_active: true,
+          coding_pending: false,
+          chat: [...chat],
+        };
+      }
       return route.fulfill({
         json: {
+          version: state.version,
           available: [],
+          task: codingAssigned
+            ? {
+                meta: {
+                  task_id: "ct-01",
+                  title: "Tính tổng hai số",
+                  language: "python",
+                  difficulty: "easy",
+                  est_minutes: 5,
+                },
+                statement: "Viết hàm sum_two(a, b) trả về tổng hai số.",
+                starter: "def sum_two(a, b):\n    return a + b\n",
+                tests: [{ id: "t1", input: [1, 2], expected: 3 }],
+              }
+            : null,
+          public: codingSubmitted
+            ? { passed: 1, failed: 0, errors: 0, timeout: 0, runtime_ms: 12 }
+            : null,
+          hidden_passed: codingSubmitted ? 1 : null,
+          question_index: state.coding_explain_index,
+          question: state.coding_explain_prompt,
+          completed: state.coding_completed,
+        },
+      });
+    }
+
+    if (url.endsWith("/coding/run")) {
+      return route.fulfill({
+        json: { passed: 1, failed: 0, errors: 0, timeout: 0, runtime_ms: 12 },
+      });
+    }
+
+    if (url.endsWith("/coding/submit")) {
+      codingSubmitted = true;
+      const invite = chat.find((m) => m.kind === "coding_invite");
+      if (invite) invite.coding_status = "submitted";
+      chat.push(
+        {
+          id: `msg-${chat.length + 1}`,
+          role: "assistant",
+          kind: "coding_result",
+          text: "Đã nộp **Tính tổng hai số** (python). Kiểm thử công khai: 1 đạt, 0 sai, 0 lỗi, 0 quá giờ (12 ms).",
+          at: 1735000200,
+        },
+        {
+          id: `msg-${chat.length + 2}`,
+          role: "assistant",
+          kind: "coding_explain_prompt",
+          text: "Giải thích mã nguồn (1/3):\nĐộ phức tạp thời gian của hàm là bao nhiêu?",
+          at: 1735000201,
+        },
+      );
+      state = {
+        ...state,
+        version: (state.version as number) + 1,
+        coding_active: true,
+        coding_explain_index: 1,
+        coding_explain_prompt: "Độ phức tạp thời gian của hàm là bao nhiêu?",
+        chat: [...chat],
+      };
+      return route.fulfill({
+        json: {
+          version: state.version,
           task: null,
-          public: null,
-          hidden_passed: null,
-          question_index: null,
-          question: null,
+          public: { passed: 1, failed: 0, errors: 0, timeout: 0, runtime_ms: 12 },
+          hidden_passed: 1,
+          question_index: 1,
+          question: state.coding_explain_prompt,
           completed: false,
         },
       });
     }
+
+    if (url.endsWith("/coding/explain")) {
+      const body = route.request().postDataJSON();
+      chat.push({
+        id: `msg-${chat.length + 1}`,
+        role: "user",
+        kind: "coding_explain_answer",
+        text: body.answer,
+        at: 1735000220,
+      });
+      const invite = chat.find((m) => m.kind === "coding_invite");
+      if (invite) invite.coding_status = "completed";
+      chat.push({
+        id: `msg-${chat.length + 1}`,
+        role: "assistant",
+        kind: "wrap_up_offer",
+        text: "Buổi phỏng vấn vẫn còn khoảng 10 phút. Bạn có muốn thử thêm 1 câu mức cơ bản không?",
+        at: 1735000221,
+      });
+      state = {
+        ...state,
+        version: (state.version as number) + 1,
+        phase: "wrap_up_offer",
+        turn: 5,
+        coding_active: false,
+        coding_completed: true,
+        coding_explain_index: null,
+        coding_explain_prompt: null,
+        chat: [...chat],
+      };
+      return route.fulfill({ json: { version: state.version, completed: true } });
+    }
+
     if (method === "GET") {
       return route.fulfill({ json: state });
     }
+
     const body = route.request().postDataJSON();
     if (url.endsWith("/answers")) {
-      const transcript = [...(state.transcript as Record<string, unknown>[])];
+      chat.push({
+        id: `msg-${chat.length + 1}`,
+        role: "user",
+        kind: "answer",
+        text: body.answer,
+        at: 1735000030,
+      });
+
       if (body.turn === 1) {
-        const followUp = {
-          action: "follow_up",
-          reason: "grounded_probe",
-          utterance:
-            "Nếu hai request có cùng idempotency key đến đồng thời thì bạn khóa ở tầng nào?",
-          referenced_answer_span: "idempotency key",
-        };
-        transcript.push({
-          turn: 1,
-          at: 1735000030,
-          competency_id: q1.competency,
-          question_id: q1.id,
-          prompt: q1.text,
-          answer: body.answer,
-          guard: "clean",
-          decision: followUp,
+        chat.push({
+          id: `msg-${chat.length + 1}`,
+          role: "assistant",
+          kind: "question",
+          text: `Tuyệt vời, mình bắt đầu ngay nhé.\n\n${q1Text}`,
+          at: 1735000031,
         });
         state = {
           ...state,
           version: (state.version as number) + 1,
+          phase: "interview",
           turn: 2,
-          follow_ups: 1,
-          decision: followUp,
-          transcript,
+          can_skip: true,
+          chat: [...chat],
         };
         return route.fulfill({ json: state });
       }
       if (body.turn === 2) {
-        const nextDecision = {
-          action: "next_section",
-          reason: "clean",
-          utterance: q2.text,
-          referenced_answer_span: null,
-        };
-        transcript.push({
-          turn: 2,
-          at: 1735000090,
-          competency_id: q1.competency,
-          question_id: q1.id,
-          prompt: (state.decision as { utterance: string }).utterance,
-          answer: body.answer,
-          guard: "clean",
-          decision: nextDecision,
+        chat.push({
+          id: `msg-${chat.length + 1}`,
+          role: "assistant",
+          kind: "follow_up",
+          text: "Nếu hai request có cùng idempotency key đến đồng thời thì bạn khóa ở tầng nào?",
+          referenced_answer_span: "idempotency key",
+          at: 1735000060,
         });
         state = {
           ...state,
           version: (state.version as number) + 1,
           turn: 3,
-          question_id: q2.id,
-          question_text: q2.text,
-          competency_id: q2.competency,
-          question_number: 2,
-          follow_ups: 0,
-          decision: nextDecision,
-          transcript,
+          follow_ups: 1,
+          chat: [...chat],
         };
         return route.fulfill({ json: state });
       }
       if (body.turn === 3) {
-        const nextDecision = {
-          action: "next_section",
-          reason: "unknown",
-          utterance: q3.text,
-          referenced_answer_span: null,
-        };
-        transcript.push({
-          turn: 3,
-          at: 1735000120,
-          competency_id: q2.competency,
-          question_id: q2.id,
-          prompt: q2.text,
-          answer: body.answer,
-          guard: "unknown",
-          decision: nextDecision,
+        chat.push({
+          id: `msg-${chat.length + 1}`,
+          role: "assistant",
+          kind: "question",
+          text: `Cảm ơn bạn.\n\n${q2Text}`,
+          at: 1735000090,
         });
         state = {
           ...state,
           version: (state.version as number) + 1,
           turn: 4,
-          question_id: q3.id,
-          question_text: q3.text,
-          competency_id: q3.competency,
-          question_number: 3,
           follow_ups: 0,
-          decision: nextDecision,
-          transcript,
+          chat: [...chat],
+        };
+        return route.fulfill({ json: state });
+      }
+      if (body.turn === 4) {
+        chat.push({
+          id: `msg-${chat.length + 1}`,
+          role: "assistant",
+          kind: "coding_invite",
+          text: "Bạn đã hoàn thành phần hỏi đáp. Hãy nhấn vào **Bài tập code** bên dưới nhé.",
+          coding_status: "pending",
+          at: 1735000120,
+        });
+        state = {
+          ...state,
+          version: (state.version as number) + 1,
+          phase: "coding",
+          turn: null,
+          can_skip: false,
+          coding_pending: true,
+          chat: [...chat],
         };
         return route.fulfill({ json: state });
       }
     }
+
     if (url.endsWith("/pause")) {
       state = {
         ...state,
@@ -232,7 +347,7 @@ test("hybrid interview keeps question pinned, collapses history, supports voice,
         ...state,
         version: (state.version as number) + 1,
         status: "active",
-        turn: 4,
+        turn: 5,
         resume_until: null,
       };
       return route.fulfill({ json: state });
@@ -241,21 +356,29 @@ test("hybrid interview keeps question pinned, collapses history, supports voice,
       state = {
         ...state,
         version: (state.version as number) + 1,
+        phase: "ended",
         status: "ended",
         turn: null,
-        question_id: null,
-        question_text: null,
-        competency_id: null,
-        question_number: null,
+        total_questions: 2,
         remaining_seconds: 0,
         section_remaining_seconds: 0,
-        follow_ups: 0,
         decision: {
           action: "end",
           reason: "candidate_ended",
           utterance: "Cảm ơn bạn đã tham gia. Buổi phỏng vấn đã kết thúc.",
           referenced_answer_span: null,
         },
+        transcript: [
+          {
+            turn: 1,
+            at: 1735000060,
+            competency_id: "backend.api_design",
+            question_id: "backend.api.01",
+            prompt: q1Text,
+            answer: "Tôi dùng idempotency key để chống trùng lặp.",
+            guard: "clean",
+          },
+        ],
       };
       return route.fulfill({ json: state });
     }
@@ -264,66 +387,64 @@ test("hybrid interview keeps question pinned, collapses history, supports voice,
 
   await page.goto("/practice?session=11111111-1111-1111-1111-111111111111");
 
-  // Hard shell shows progress, topic, timer, and pinned original question
-  await expect(page.getByText("Câu 1 / 3")).toBeVisible();
-  await expect(page.getByText("Thiết kế API")).toBeVisible();
-  await expect(page.locator(".interview-pinned-text")).toHaveText(q1.text);
+  // No manual section navigator, no pinned question card, no question roadmap during live interview!
+  await expect(page.locator(".interview-nav")).toHaveCount(0);
+  await expect(page.locator(".interview-pinned")).toHaveCount(0);
+  await expect(page.getByText("AI Interviewer", { exact: true })).toBeVisible();
+  await expect(page.getByText("Chào hỏi")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Bỏ qua câu này" })).toHaveCount(0);
 
-  // Voice button works and appends recognized Vietnamese speech
-  const voiceButton = page.getByRole("button", {
-    name: "Bật nhập bằng giọng nói",
-  });
-  await expect(voiceButton).toBeVisible();
-  await voiceButton.click();
+  // Greeting turn -> enters Question 1
+  await page.getByLabel("Câu trả lời").fill("Em sẵn sàng");
+  await page.getByRole("button", { name: "Gửi" }).click();
+  await expect(page.getByText(q1Text)).toBeVisible();
+  await expect(page.getByText("Phỏng vấn trực tiếp", { exact: true })).toBeVisible();
+
+  // Voice STT appends Vietnamese speech and triggers grounded follow-up
+  await page.getByRole("button", { name: "Bật nhập bằng giọng nói" }).click();
   await expect(page.getByLabel("Câu trả lời")).toHaveValue(/idempotency key/);
+  await page.getByRole("button", { name: "Gửi" }).click();
+  await expect(page.getByText("Hỏi đào sâu")).toBeVisible();
+  await expect(page.locator(".interview-quote")).toContainText("idempotency key");
 
-  // Submit turn 1 -> AI probes while original question stays pinned
-  await page.getByRole("button", { name: "Gửi câu trả lời" }).click();
-  await expect(page.locator(".interview-pinned-text")).toHaveText(q1.text);
-  await expect(page.getByText("Câu hỏi xoáy")).toBeVisible();
-  await expect(page.locator(".interview-quote")).toContainText(
-    "idempotency key",
-  );
-  await expect(page.getByText("Hỏi xoáy 1/2")).toBeVisible();
+  // Answer follow-up -> moves to Q2
+  await page.getByLabel("Câu trả lời").fill("Tôi dùng unique constraint trên PostgreSQL.");
+  await page.getByRole("button", { name: "Gửi" }).click();
+  await expect(page.getByText(q2Text)).toBeVisible();
 
-  // Submit turn 2 -> automatically moves to Q2, resets thread, collapses Q1 into history
-  await page
-    .getByLabel("Câu trả lời")
-    .fill("Tôi dùng unique constraint trên bảng idempotency ở PostgreSQL.");
-  await page.getByRole("button", { name: "Gửi câu trả lời" }).click();
-  await expect(page.getByText("Câu 2 / 3")).toBeVisible();
-  await expect(page.locator(".interview-pinned-text")).toHaveText(q2.text);
+  // Skip Q2 -> AI sends bold "Bài tập code" card in chat
+  await page.getByRole("button", { name: "Bỏ qua câu này" }).click();
+  await page.getByRole("button", { name: "Xác nhận bỏ qua" }).click();
+  const codingCard = page.locator(".chat-coding-card");
+  await expect(codingCard).toContainText("Bài tập code");
+
+  // Click bold "Bài tập code" -> opens compact coding modal, runs & submits, closes modal
+  await codingCard.click();
+  const dialog = page.locator("dialog.chat-coding-dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("Tính tổng hai số");
+  await dialog.getByRole("button", { name: "Chạy thử" }).click();
+  await expect(dialog).toContainText("1 đạt");
+  await dialog.getByRole("button", { name: "Nộp bài" }).click();
+  await dialog.getByRole("button", { name: "Xác nhận nộp bài" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  // Code explanation question appears right in chat stream
+  await expect(page.getByText(/Giải thích mã nguồn \(1\/3\)/)).toBeVisible();
+  await page.getByLabel("Câu trả lời").fill("Độ phức tạp thời gian là O(1).");
+  await page.getByRole("button", { name: "Gửi" }).click();
+
+  // Recovery quick reply chips appear after coding completes with leftover time
   await expect(
-    page.getByText("Đã thu gọn Câu 1 vào lịch sử · Chuyển sang Câu 2"),
+    page.getByRole("button", { name: "Có, thử thêm câu cơ bản" }),
   ).toBeVisible();
 
-  // Expand collapsed Question 1 via transition link
-  await page.getByRole("button", { name: "Xem lại Câu 1" }).click();
-  await expect(page.locator(`[id="history-q-${q1.id}"]`)).toContainText(
-    "unique constraint",
-  );
-
-  // Skip Question 2 via confirmation modal
-  await page.getByRole("button", { name: "Bỏ qua câu này" }).click();
-  const skipRequest = page.waitForRequest("**/api/interviews/*/answers");
-  await page.getByRole("button", { name: "Xác nhận bỏ qua" }).click();
-  expect((await skipRequest).postDataJSON()).toEqual({
-    turn: 3,
-    answer: "Bỏ qua",
-  });
-  await expect(page.getByText("Câu 3 / 3")).toBeVisible();
-  await expect(page.locator(".interview-pinned-text")).toHaveText(q3.text);
-  await expect(page.locator(`[id="history-q-${q2.id}"]`)).toContainText(
-    "Đã bỏ qua",
-  );
-
-  // Pause and resume
+  // Pause & resume
   await page.getByRole("button", { name: "Tạm dừng" }).click();
   await expect(page.getByText("Buổi phỏng vấn đang tạm dừng")).toBeVisible();
   await page.getByRole("button", { name: "Tiếp tục phỏng vấn" }).click();
-  await expect(page.locator(".interview-pinned-text")).toHaveText(q3.text);
 
-  // Responsive check at 390px mobile width
+  // Mobile 390px overflow check
   await page.setViewportSize({ width: 390, height: 844 });
   expect(
     await page.evaluate(
@@ -331,21 +452,17 @@ test("hybrid interview keeps question pinned, collapses history, supports voice,
     ),
   ).toBeTruthy();
 
-  // End early via confirmation modal -> transitions to grading options
-  await page.getByRole("button", { name: "Kết thúc sớm" }).click();
-  const endRequest = page.waitForRequest("**/api/interviews/*/end");
+  // End early -> transitions to Evaluation + History review
+  await page.getByRole("button", { name: "Kết thúc", exact: true }).click();
   await page.getByRole("button", { name: "Kết thúc và chấm điểm" }).click();
-  expect((await endRequest).postDataJSON()).toHaveProperty("version");
   await expect(page.getByText("Buổi phỏng vấn đã kết thúc")).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Chấm theo rubric" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Chấm theo rubric" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Chấm bằng hội đồng" })).toBeVisible();
 });
 
-test("candidate previews competency allocation, configures coding budget, switches competencies freely, and admin edits coding task time", async ({
+test("candidate configures profile interview sending redacted CV and JD without free-order section switching", async ({
   page,
 }) => {
-  let lastPreviewBody: Record<string, unknown> | null = null;
   let lastStartBody: Record<string, unknown> | null = null;
 
   await page.route("**/api/session", (route) =>
@@ -363,7 +480,6 @@ test("candidate previews competency allocation, configures coding budget, switch
       json: {
         "backend.api_design": "Thiết kế API",
         "backend.database": "Cơ sở dữ liệu",
-        "backend.security_basics": "Bảo mật ứng dụng",
       },
     }),
   );
@@ -386,8 +502,8 @@ test("candidate previews competency allocation, configures coding budget, switch
           role: "backend",
           detected_role_label: "Backend Developer",
           role_supported: true,
-          role_reason: "JD yêu cầu REST API, SQL và bảo mật.",
-          role_quote: "REST API, SQL, Security",
+          role_reason: "JD yêu cầu REST API và SQL.",
+          role_quote: "REST API, SQL",
           level: "junior",
           detected_level_label: "Junior",
           level_source: "experience",
@@ -397,10 +513,10 @@ test("candidate previews competency allocation, configures coding budget, switch
           injection_detected: false,
           available_roles: ["backend", "frontend"],
         },
-        redacted_cv_text: "Built FastAPI services with PostgreSQL",
+        redacted_cv_text: "Built FastAPI order service with PostgreSQL",
         redacted_fields: [],
         cv_injection_detected: false,
-        cv_char_count: 38,
+        cv_char_count: 43,
         cv_error: null,
       },
     }),
@@ -421,11 +537,6 @@ test("candidate previews competency allocation, configures coding budget, switch
             weight: 1,
             source_quote_jd: "SQL",
           },
-          {
-            competency_id: "backend.security_basics",
-            weight: 1,
-            source_quote_jd: "Security",
-          },
         ],
         evidence_in_cv: [],
         gaps_to_probe: ["backend.api_design"],
@@ -440,38 +551,33 @@ test("candidate previews competency allocation, configures coding budget, switch
   );
   await page.route("**/api/practice/preview", (route) => {
     const body = route.request().postDataJSON();
-    lastPreviewBody = body;
     const codingEnabled = Boolean(body.coding?.enabled);
     const codingMin = codingEnabled ? (body.coding?.minutes ?? 5) : 0;
-    const selectedIds: string[] =
-      body.request.selected_competencies ??
-      body.request.required_competencies?.map(
-        (item: { competency_id: string }) => item.competency_id,
-      ) ?? ["backend.api_design", "backend.database", "backend.security_basics"];
     const oral = Math.max(0, body.request.duration_min - codingMin);
-    const perSection = selectedIds.length
-      ? Math.max(1, Math.floor(oral / selectedIds.length))
-      : 0;
     return route.fulfill({
       json: {
-        role: body.request.profile?.role ?? body.request.role,
-        level: body.request.profile?.target_level ?? body.request.target_level,
+        role: "backend",
+        level: "junior",
         total_duration_min: body.request.duration_min,
         oral_duration_min: oral,
-        total_questions: selectedIds.length * 2,
-        can_start: selectedIds.length > 0 && oral > 0,
-        sections: selectedIds.map((competency_id) => ({
-          competency_id,
-          name:
-            competency_id === "backend.api_design"
-              ? "Thiết kế API"
-              : competency_id === "backend.database"
-                ? "Cơ sở dữ liệu"
-                : "Bảo mật ứng dụng",
-          question_count: 2,
-          time_budget_min: perSection,
-          gap_to_probe: false,
-        })),
+        total_questions: 4,
+        can_start: true,
+        sections: [
+          {
+            competency_id: "backend.api_design",
+            name: "Thiết kế API",
+            question_count: 2,
+            time_budget_min: Math.floor(oral / 2),
+            gap_to_probe: true,
+          },
+          {
+            competency_id: "backend.database",
+            name: "Cơ sở dữ liệu",
+            question_count: 2,
+            time_budget_min: oral - Math.floor(oral / 2),
+            gap_to_probe: false,
+          },
+        ],
         uncovered_competencies: [],
         warnings: [],
         coding: {
@@ -481,7 +587,7 @@ test("candidate previews competency allocation, configures coding budget, switch
           eligible_count: 5,
           options: [
             { difficulty: "easy", task_count: 5, default_minutes: 5 },
-            { difficulty: "medium", task_count: 0, default_minutes: 10 },
+            { difficulty: "medium", task_count: 3, default_minutes: 10 },
             { difficulty: "hard", task_count: 0, default_minutes: 15 },
           ],
         },
@@ -490,52 +596,37 @@ test("candidate previews competency allocation, configures coding budget, switch
   });
 
   const sessionId = "22222222-2222-2222-2222-222222222222";
-  let activeSession: Record<string, unknown> = {
+  const activeSession = {
     session_id: sessionId,
     version: 0,
     consent_at: 1735000000,
+    phase: "intro",
     status: "active",
     turn: 1,
+    can_skip: false,
     coding_active: false,
     coding_enabled: true,
     coding_completed: false,
     coding_pending: false,
     coding_budget_min: 5,
     coding_difficulty: "easy",
-    section_index: 0,
-    question_id: "q-api-1",
-    question_text: "Câu hỏi gốc về Thiết kế API?",
-    competency_id: "backend.api_design",
-    question_number: 1,
-    total_questions: 4,
-    follow_ups: 0,
     remaining_seconds: 1800,
-    section_remaining_seconds: 750,
+    section_remaining_seconds: 1800,
     resume_until: null,
-    sections: [
+    sections: [],
+    chat: [
       {
-        index: 0,
-        competency_id: "backend.api_design",
-        question_count: 2,
-        answered_questions: 0,
-        time_budget_min: 12,
-        remaining_seconds: 720,
-        status: "active",
-      },
-      {
-        index: 1,
-        competency_id: "backend.database",
-        question_count: 2,
-        answered_questions: 0,
-        time_budget_min: 13,
-        remaining_seconds: 780,
-        status: "pending",
+        id: "msg-1",
+        role: "assistant",
+        kind: "greeting",
+        text: "Xin chào! Bạn sẵn sàng bắt đầu buổi phỏng vấn chưa?",
+        at: 1735000000,
       },
     ],
     decision: {
       action: "start",
-      reason: "consent",
-      utterance: "Câu hỏi gốc về Thiết kế API?",
+      reason: "greeting",
+      utterance: "Xin chào! Bạn sẵn sàng bắt đầu buổi phỏng vấn chưa?",
       referenced_answer_span: null,
     },
     transcript: [],
@@ -545,81 +636,14 @@ test("candidate previews competency allocation, configures coding budget, switch
     lastStartBody = route.request().postDataJSON();
     return route.fulfill({ status: 201, json: activeSession });
   });
-  await page.route("**/api/interviews/**", (route) => {
-    const url = route.request().url();
-    if (url.endsWith("/coding")) {
-      return route.fulfill({
-        json: {
-          version: 1,
-          available: [
-            {
-              task_id: "ct-01",
-              title: "Thêm phần tử vào danh sách",
-              language: "python",
-              difficulty: "easy",
-              est_minutes: 5,
-            },
-          ],
-          task: null,
-          public: null,
-          hidden_passed: null,
-          question_index: null,
-          question: null,
-          completed: false,
-        },
-      });
-    }
-    if (url.endsWith("/section")) {
-      const body = route.request().postDataJSON();
-      activeSession = {
-        ...activeSession,
-        version: 1,
-        section_index: body.section_index,
-        question_id: "q-db-1",
-        question_text: "Câu hỏi gốc về Cơ sở dữ liệu?",
-        competency_id: "backend.database",
-        question_number: 3,
-        sections: [
-          {
-            index: 0,
-            competency_id: "backend.api_design",
-            question_count: 2,
-            answered_questions: 0,
-            time_budget_min: 12,
-            remaining_seconds: 700,
-            status: "pending",
-          },
-          {
-            index: 1,
-            competency_id: "backend.database",
-            question_count: 2,
-            answered_questions: 0,
-            time_budget_min: 13,
-            remaining_seconds: 780,
-            status: "active",
-          },
-        ],
-        decision: {
-          action: "next_section",
-          reason: "section_switch",
-          utterance: "Câu hỏi gốc về Cơ sở dữ liệu?",
-          referenced_answer_span: null,
-        },
-      };
-      return route.fulfill({ json: activeSession });
-    }
-    return route.fulfill({ json: activeSession });
-  });
+  await page.route("**/api/interviews/**", (route) =>
+    route.fulfill({ json: activeSession }),
+  );
 
   await page.goto("/practice");
-
-  // Manual "Theo vị trí" switcher is hidden; JD & CV flow is the default on /practice
-  await expect(page.getByRole("button", { name: "Theo vị trí" })).toHaveCount(
-    0,
-  );
   await page
     .locator("#jd")
-    .fill("Backend Developer REST API, SQL, Security (1-2 năm kinh nghiệm)");
+    .fill("Backend Developer REST API, SQL (1-2 năm kinh nghiệm)");
   await page.locator("#cv").setInputFiles({
     name: "cv.pdf",
     mimeType: "application/pdf",
@@ -628,44 +652,24 @@ test("candidate previews competency allocation, configures coding budget, switch
   await page.getByRole("button", { name: "Tiếp tục xác nhận" }).click();
   await page.getByRole("button", { name: "Bắt đầu" }).click();
 
-  // Preview displays competencies, question counts, and allocated times
-  const preview = page.getByLabel("Xem trước kế hoạch phỏng vấn");
-  await expect(preview).toContainText("Thiết kế API");
-  await expect(preview).toContainText("2 câu");
-
-  // Deselect Security to practice only API + Database
-  await page.getByRole("button", { name: /Bảo mật ứng dụng/ }).click();
-  await expect(preview).not.toContainText("Bảo mật ứng dụng");
-
-  // Toggle coding on -> shows 5 min coding allocated inside 30 min total (25 min oral)
-  await page
-    .getByRole("switch", { name: "Bật hoặc tắt bài lập trình" })
-    .click();
-  await expect(preview).toContainText("Bài lập trình · Mức Dễ");
-  await expect(preview).toContainText("Hỏi đáp: 25 phút");
-  await expect(preview).toContainText("Bài lập trình: 5 phút");
-  expect(lastPreviewBody).toMatchObject({
-    coding: { enabled: true, difficulty: "easy" },
-  });
-
-  // Start practice (consent checkbox stays the single checkbox on the page!)
+  await page.getByRole("switch", { name: "Bật hoặc tắt bài lập trình" }).click();
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Bắt đầu phỏng vấn" }).click();
   await expect(page).toHaveURL(new RegExp(sessionId));
+
+  // Verify full redacted CV text and JD text were sent to backend for search_cv_jd tool.
   expect(lastStartBody).toMatchObject({
     coding: { enabled: true, difficulty: "easy" },
+    request: {
+      cv_text: "Built FastAPI order service with PostgreSQL",
+      jd_text: "Backend Developer REST API, SQL (1-2 năm kinh nghiệm)",
+    },
   });
-
-  // Switch freely to Database via Competency Navigator
-  const nav = page.getByRole("navigation", {
-    name: "Chọn năng lực để luyện tự do",
-  });
-  await expect(nav).toContainText("Bài lập trình · Dễ");
-  await nav.getByRole("button", { name: /Cơ sở dữ liệu/ }).click();
-  await expect(page.locator(".interview-pinned-text")).toHaveText(
-    "Câu hỏi gốc về Cơ sở dữ liệu?",
-  );
-  await expect(page.getByText("Câu 3 / 4")).toBeVisible();
+  // Live session renders centered chatbot without section switcher.
+  await expect(page.locator(".interview-nav")).toHaveCount(0);
+  await expect(
+    page.getByText("Xin chào! Bạn sẵn sàng bắt đầu buổi phỏng vấn chưa?"),
+  ).toBeVisible();
 });
 
 test("admin configures coding task difficulty and time budget", async ({

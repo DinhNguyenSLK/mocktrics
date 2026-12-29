@@ -341,9 +341,7 @@ test("cold-start dashboard displays unlock trend guide and 5-competency role roa
   ).toHaveCount(4);
 });
 
-test("ended session renders grounded per-answer quotes, expected signals and STAR model answer", async ({
-  page,
-}) => {
+async function mockEndedSession(page: import("@playwright/test").Page) {
   await page.route("**/api/practice/memory", (route) =>
     route.fulfill({
       json: { memory: { target_role: "backend", target_level: "intern" } },
@@ -397,6 +395,75 @@ test("ended session renders grounded per-answer quotes, expected signals and STA
       },
     }),
   );
+  return sid;
+}
+
+for (const first of ["single", "council"] as const) {
+  test(`switch saved reports after grading with ${first} first`, async ({
+    page,
+  }) => {
+    const sid = await mockEndedSession(page);
+    const other = first === "single" ? "council" : "single";
+    const labels = { single: "Một giám khảo", council: "Hội đồng" };
+    const saved = [first] as string[];
+    const posts: string[] = [];
+    await page.route(`**/api/practice/${sid}/feedback*`, (route) => {
+      const source =
+        new URL(route.request().url()).searchParams.get("source") ??
+        (saved.includes("council") ? "council" : "single");
+      if (!saved.includes(source)) return route.fulfill({ status: 404 });
+      return route.fulfill({
+        json: {
+          source,
+          available_sources: saved,
+          strengths: [],
+          clarification: [],
+          scores: [],
+          next_questions: {},
+          improvement_plan: [`Plan ${source}`],
+        },
+      });
+    });
+    await page.route(`**/api/interviews/${sid}/*`, (route) => {
+      posts.push(
+        route.request().method() + " " + route.request().url().split("/").pop(),
+      );
+      if (posts.length === 1) {
+        return route.fulfill({ status: 503, json: { detail: "Thử lại sau" } });
+      }
+      saved.push(other);
+      return route.fulfill({ json: {} });
+    });
+    await page.goto(`/practice?session=${sid}`);
+    const report = page.locator(".report-source");
+    await expect(report).toHaveText(labels[first]);
+    const grade = page.getByRole("button", {
+      name: other === "single" ? "Chấm theo rubric" : "Chấm bằng hội đồng",
+    });
+    await grade.click({ timeout: 5000 });
+    await expect(page.getByText("Thử lại sau")).toBeVisible();
+    await expect(report).toHaveText(labels[first]);
+    await grade.click();
+    await expect(report).toHaveText(labels[other]);
+    await expect(page.getByText(`Plan ${other}`)).toBeVisible();
+    await page.reload();
+    await expect(report).toHaveText(labels.council);
+    await page
+      .getByRole("button", { name: "Một giám khảo", exact: true })
+      .click();
+    await expect(report).toHaveText(labels.single);
+    await expect(page.getByText("Plan single")).toBeVisible();
+    await page.getByRole("button", { name: "Hội đồng", exact: true }).click();
+    await expect(report).toHaveText(labels.council);
+    const expected = other === "single" ? "POST grading" : "POST council";
+    expect(posts).toEqual([expected, expected]);
+  });
+}
+
+test("ended session renders grounded per-answer quotes, expected signals and STAR model answer", async ({
+  page,
+}) => {
+  const sid = await mockEndedSession(page);
   await page.route(`**/api/practice/${sid}/feedback`, (route) =>
     route.fulfill({
       json: {
@@ -450,6 +517,17 @@ test("ended session renders grounded per-answer quotes, expected signals and STA
                 "Nhóm chốt giải pháp trong ngày, hoàn thành đúng hạn không phát sinh lỗi.",
             },
           },
+          {
+            question_id: "tech-2",
+            competency_id: "backend.communication_collaboration",
+            question_type: "technical",
+            question_text: "Bạn ghi lại quyết định kỹ thuật như thế nào?",
+            turns: [2],
+            strengths: [],
+            missing: [],
+            sample_answer:
+              "Tôi ghi lại bối cảnh, quyết định và các phương án đã cân nhắc.",
+          },
         ],
       },
     }),
@@ -464,7 +542,19 @@ test("ended session renders grounded per-answer quotes, expected signals and STA
   await expect(
     page.getByText("Nêu rõ kết quả đo lường được và bài học rút ra"),
   ).toBeVisible();
-  await page.getByText("Xem câu trả lời mẫu tốt hơn theo khung STAR").click();
+  const cards = page.locator(".coach-answer-card");
+  const first = cards.first().getByRole("button", { name: /câu trả lời mẫu/ });
+  const second = cards.nth(1).getByRole("button", { name: /câu trả lời mẫu/ });
+  await expect(first).toHaveAttribute("aria-expanded", "false");
+  await first.click();
   await expect(page.getByText("Situation · Bối cảnh")).toBeVisible();
   await expect(page.getByText("Result · Kết quả")).toBeVisible();
+  await expect(second).toHaveAttribute("aria-expanded", "false");
+  await second.press("Enter");
+  const plain = page.getByText(/Tôi ghi lại bối cảnh/);
+  await expect(plain).toBeVisible();
+  await first.click();
+  await expect(page.getByText("Situation · Bối cảnh")).toBeHidden();
+  await expect(plain).toBeVisible();
+  await expect(page).toHaveURL(`/practice?session=${sid}`);
 });

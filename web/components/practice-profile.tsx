@@ -118,6 +118,8 @@ type StepNumber = 1 | 2 | 3;
 
 export type ProfileResultContext = {
   profile: Profile;
+  redactedCvText: string;
+  jdText: string;
   backToConfirm: () => void;
   backToInput: () => void;
   resetAll: () => void;
@@ -751,6 +753,8 @@ export function ProfileForm({
         />
         {renderResult({
           profile,
+          redactedCvText: prepared?.redacted_cv_text ?? "",
+          jdText: jdText.trim(),
           backToConfirm,
           backToInput,
           resetAll,
