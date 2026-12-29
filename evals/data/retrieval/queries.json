@@ -1,0 +1,522 @@
+{
+  "dataset_version": "1.0",
+  "language": "vi",
+  "total_queries": 50,
+  "queries": [
+    {
+      "query_id": "RQ-01",
+      "query": "Phân biệt hệ thống kiểu tĩnh và kiểu động trong ngôn ngữ lập trình backend, đặc biệt là thời điểm phát hiện lỗi sai kiểu",
+      "query_style": "clear",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-PF-INTERN-B01-06-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-02",
+      "query": "Cách lọc mảng object theo điều kiện boolean rồi trích xuất danh sách tên bằng JavaScript, kể cả trường hợp mảng đầu vào rỗng",
+      "query_style": "clear",
+      "role": "frontend",
+      "filters": {},
+      "expected_question_id": "FE-PF-INTERN-B01-01-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-03",
+      "query": "Cộng tiền hóa đơn với thuế hay bị hụt mất một hai đồng lẻ không khớp tổng, nên đổi cách lưu số tiền và làm tròn thế nào cho chuẩn cả lúc đơn trống hay ra số lẻ",
+      "query_style": "vague",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-PF-JUNIOR-B02-07-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-04",
+      "query": "Trong JS muốn gắn khóa tra cứu không chỉ là chữ mà dùng luôn object hay số làm khóa thì kiểu lưu cặp khóa-giá trị có sẵn nào khác với object thường",
+      "query_style": "vague",
+      "role": "frontend",
+      "filters": {},
+      "expected_question_id": "FE-PF-INTERN-B02-03-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-05",
+      "query": "Lập trình nền tảng và Cấu trúc dữ liệu — Thiết kế hợp đồng interface và kiểu trả về tường minh cho các luồng nghiệp vụ thanh toán, đảm bảo các implementation không phá vỡ cam kết với caller và phân biệt rõ trạng thái chờ xử lý với trạng thái đã hoàn tất.",
+      "query_style": "jd_like",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-PF-JUNIOR-B03-04-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-06",
+      "query": "Yêu cầu ứng viên Frontend có khả năng phân tích độ phức tạp thuật toán trên trình duyệt và tối ưu thao tác loại bỏ phần tử trùng lặp trên danh sách hàng chục nghìn bản ghi thay vì dùng cách duyệt lồng nhau kém hiệu quả.",
+      "query_style": "jd_like",
+      "role": "frontend",
+      "filters": {
+        "competency": "frontend.programming_fundamentals"
+      },
+      "expected_question_id": "FE-PF-JUNIOR-B03-04-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-07",
+      "query": "App mobile chỉ muốn sửa tên hiển thị của người dùng nhưng lại gửi request PUT thiếu các trường khác khiến dữ liệu hồ sơ cũ bị ghi đè mất. Cần câu hỏi đánh giá cách chọn giữa PUT và PATCH cũng như rủi ro gửi thiếu field khi cập nhật tài nguyên.",
+      "query_style": "scenario",
+      "role": "backend",
+      "filters": {
+        "competency": "backend.api_design"
+      },
+      "expected_question_id": "BE-API-INTERN-B01-02-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-08",
+      "query": "Một bạn intern đang lồng nhiều container Flexbox để dàn một bố cục hai chiều vừa canh hàng vừa canh cột khiến CSS rất rối. Cần hỏi ứng viên phân biệt bản chất giữa CSS Flexbox và CSS Grid để chọn đúng công cụ dàn trang cho từng trường hợp.",
+      "query_style": "scenario",
+      "role": "frontend",
+      "filters": {
+        "difficulty": "easy"
+      },
+      "expected_question_id": "FE-UI-INTERN-B01-03-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-09",
+      "query": "global error handler chuẩn hóa lỗi tầng service",
+      "query_style": "short_keyword",
+      "role": "backend",
+      "filters": {
+        "difficulty": "medium"
+      },
+      "expected_question_id": "BE-API-JUNIOR-B02-06-VI",
+      "acceptable_question_ids": [
+        "BE-API-JUNIOR-B02-01-VI"
+      ]
+    },
+    {
+      "query_id": "RQ-10",
+      "query": "CSS Modules xung đột global style responsive",
+      "query_style": "short_keyword",
+      "role": "frontend",
+      "filters": {
+        "competency": "frontend.ui_fundamentals",
+        "difficulty": "medium"
+      },
+      "expected_question_id": "FE-UI-JUNIOR-B01-01-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-11",
+      "query": "Hệ thống gọi sang dịch vụ ngoài nhưng bên kia hay bị đơ hoặc báo quá tải, lại có giới hạn thời gian trả kết quả gấp; câu nào kiểm tra cách đặt thời gian chờ, xử lý khi gặp sự cố và kiểm thử tích hợp?",
+      "query_style": "vague",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-API-JUNIOR-B03-01-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-12",
+      "query": "Trên giao diện có mấy nút chỉ hiện mỗi cái icon không có chữ mà dev lại bọc bằng thẻ thường rồi gắn click, tìm câu hỏi kiểm tra cách sửa lại để người không dùng chuột hay người dùng công cụ đọc màn hình vẫn bấm và hiểu được nút đó làm gì",
+      "query_style": "vague",
+      "role": "frontend",
+      "filters": {},
+      "expected_question_id": "FE-UI-JUNIOR-B02-03-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-13",
+      "query": "Thiết kế và Tối ưu Cơ sở dữ liệu: Hiểu bản chất và vai trò của ORM (Object-Relational Mapping) trong việc ánh xạ dữ liệu giữa mã nguồn backend hướng đối tượng và bảng cơ sở dữ liệu quan hệ.",
+      "query_style": "jd_like",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-DB-INTERN-B01-05-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-14",
+      "query": "Có tư duy nhận diện các khối giao diện lặp lại giữa nhiều trang để tách thành component tái sử dụng hợp lý, phân biệt rõ phần khung dùng chung và dữ liệu động cần truyền qua props.",
+      "query_style": "jd_like",
+      "role": "frontend",
+      "filters": {},
+      "expected_question_id": "FE-CD-INTERN-B03-01-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-15",
+      "query": "Truy vấn lịch sử giao dịch của một tài khoản trong 30 ngày gần nhất vẫn quét rất chậm dù team đã đánh index gộp trên hai cột ngày tạo và mã người dùng. Cần câu hỏi kiểm tra xem ứng viên có hiểu nguyên tắc sắp xếp thứ tự cột trong composite index cho điều kiện bằng kết hợp khoảng thời gian không.",
+      "query_style": "scenario",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-DB-JUNIOR-B02-03-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-16",
+      "query": "Khi review PR của thực tập sinh, mình thấy component con tự ý gán đè thuộc tính trên dữ liệu nhận từ component cha làm trạng thái giao diện lệch nhau khó lần vết. Tìm câu hỏi đánh giá hiểu biết về lý do không được sửa trực tiếp props.",
+      "query_style": "scenario",
+      "role": "frontend",
+      "filters": {
+        "competency": "frontend.component_design"
+      },
+      "expected_question_id": "FE-CD-INTERN-B01-02-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-17",
+      "query": "migration thêm cột bắt buộc zero downtime",
+      "query_style": "short_keyword",
+      "role": "backend",
+      "filters": {
+        "competency": "backend.database"
+      },
+      "expected_question_id": "BE-DB-JUNIOR-B01-01-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-18",
+      "query": "custom hook có chia sẻ state không",
+      "query_style": "short_keyword",
+      "role": "frontend",
+      "filters": {
+        "difficulty": "medium"
+      },
+      "expected_question_id": "FE-CD-JUNIOR-B02-03-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-19",
+      "query": "Chức năng và lợi ích của Reverse Proxy khi đứng trung gian trước máy chủ ứng dụng trong hệ thống web",
+      "query_style": "clear",
+      "role": "backend",
+      "filters": {
+        "difficulty": "easy"
+      },
+      "expected_question_id": "BE-SD-INTERN-B01-03-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-20",
+      "query": "Giải thích lý do cập nhật biến thông thường trong React component không kích hoạt re-render giao diện như state",
+      "query_style": "clear",
+      "role": "frontend",
+      "filters": {
+        "question_type": "technical"
+      },
+      "expected_question_id": "FE-SM-INTERN-B01-02-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-21",
+      "query": "Thiết kế hệ thống và Kiến trúc: Có kinh nghiệm đọc sơ đồ kiến trúc để xác định đúng module đảm nhận tính năng được giao, chủ động đối chiếu tài liệu kỹ thuật và xác nhận lại cách hiểu với mentor khi còn điểm chưa rõ.",
+      "query_style": "jd_like",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-SD-INTERN-B03-02-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-22",
+      "query": "Thành thạo luồng dữ liệu một chiều trong React, biết nâng state lên component cha chung (lifting state up) để đồng bộ lựa chọn giữa các component ngang cấp như thanh lọc và khu vực hiển thị danh sách.",
+      "query_style": "jd_like",
+      "role": "frontend",
+      "filters": {},
+      "expected_question_id": "FE-SM-JUNIOR-B03-01-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-23",
+      "query": "Codebase backend của team có một tính năng bị gom chung nhiều nhiệm vụ vào cùng một chỗ khiến mỗi lần chỉnh sửa dễ ảnh hưởng dây chuyền. Cần tìm câu hỏi khai thác kinh nghiệm thực tế ứng viên từng phân ranh giới module rõ ràng và kiểm chứng hành vi cũ không bị thay đổi sau khi tách.",
+      "query_style": "scenario",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-SD-JUNIOR-B01-02-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-24",
+      "query": "Khách đang xem danh sách sản phẩm ở trang số 4 rồi chuyển sang bộ lọc khác nhưng tham số trang cũ vẫn còn trên URL làm kết quả bị rỗng, hoặc người dùng tự sửa số trang thành ký tự chữ khiến giao diện lỗi. Tìm tình huống kiểm tra cách ứng viên xử lý các trường hợp biên khi đọc và cập nhật query string.",
+      "query_style": "scenario",
+      "role": "frontend",
+      "filters": {},
+      "expected_question_id": "FE-SM-JUNIOR-B02-03-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-25",
+      "query": "rủi ro hardcode API key trong code",
+      "query_style": "short_keyword",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-SEC-INTERN-B01-04-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-26",
+      "query": "ảnh lớn script đồng bộ chặn render",
+      "query_style": "short_keyword",
+      "role": "frontend",
+      "filters": {
+        "competency": "frontend.performance_optimization"
+      },
+      "expected_question_id": "FE-PO-INTERN-B02-01-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-27",
+      "query": "Nguyên tắc giới hạn HTTP method và custom header trong chính sách CORS bên cạnh việc kiểm soát origin được phép",
+      "query_style": "clear",
+      "role": "backend",
+      "filters": {
+        "competency": "backend.security_basics"
+      },
+      "expected_question_id": "BE-SEC-JUNIOR-B02-05-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-28",
+      "query": "Giải thích ý nghĩa của chỉ số Largest Contentful Paint (LCP) trong báo cáo hiệu năng Lighthouse",
+      "query_style": "clear",
+      "role": "frontend",
+      "filters": {
+        "difficulty": "easy"
+      },
+      "expected_question_id": "FE-PO-INTERN-B01-04-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-29",
+      "query": "Hỏi về trải nghiệm trước đây của ứng viên lúc gặp sự cố hệ thống lỡ phơi bày chi tiết kỹ thuật nhạy cảm ra bên ngoài hoặc trong bản ghi hệ thống, rồi họ đã khắc phục và rà soát lại ra sao",
+      "query_style": "vague",
+      "role": "backend",
+      "filters": {
+        "competency": "backend.security_basics",
+        "difficulty": "hard"
+      },
+      "expected_question_id": "BE-SEC-JUNIOR-B03-02-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-30",
+      "query": "Mạng điện thoại yếu khiến chữ trên web bị trống trắng lúc mới mở, làm sao để trình duyệt hiện tạm phông chữ có sẵn trước rồi đổi sang kiểu chữ thiết kế sau, và cách đó có nhược điểm gì cho giao diện?",
+      "query_style": "vague",
+      "role": "frontend",
+      "filters": {
+        "question_type": "technical"
+      },
+      "expected_question_id": "FE-PO-JUNIOR-B03-02-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-31",
+      "query": "Review PR thấy một số hàm unit test backend chỉ gọi hàm nghiệp vụ cho chạy qua chứ không đối chiếu đầu ra bằng assert hay expect, nên sửa sai logic mà bộ test vẫn báo xanh. Tình huống này cho thấy bước assertion thực chất giải quyết vấn đề gì?",
+      "query_style": "scenario",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-AT-INTERN-B01-05-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-32",
+      "query": "Viết test Vitest cho hàm lọc giỏ hàng trả về một mảng mới, dữ liệu in ra y hệt kỳ vọng nhưng dùng expect(...).toBe(...) lại liên tục fail do khác tham chiếu bộ nhớ. Cần đánh giá cách phân biệt so sánh tham chiếu với so sánh giá trị sâu trong matcher của Jest/Vitest.",
+      "query_style": "scenario",
+      "role": "frontend",
+      "filters": {},
+      "expected_question_id": "FE-AT-INTERN-B01-04-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-33",
+      "query": "kinh nghiệm test fail trước PR báo reviewer",
+      "query_style": "short_keyword",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-AT-INTERN-B02-02-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-34",
+      "query": "MSW mock API cách ly test CI",
+      "query_style": "short_keyword",
+      "role": "frontend",
+      "filters": {},
+      "expected_question_id": "FE-AT-JUNIOR-B02-01-VI",
+      "acceptable_question_ids": [
+        "FE-AT-JUNIOR-B02-02-VI"
+      ]
+    },
+    {
+      "query_id": "RQ-35",
+      "query": "Cách tận dụng stack trace cùng với application log để khoanh vùng điểm phát sinh lỗi ở backend trước khi vội kết luận nguyên nhân gốc",
+      "query_style": "clear",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-DBG-INTERN-B01-01-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-36",
+      "query": "Kiểm thử luồng hiển thị và xóa thông báo lỗi tương tác ở input mật khẩu có đồng thời client validation và lỗi submit từ API",
+      "query_style": "clear",
+      "role": "frontend",
+      "filters": {
+        "competency": "frontend.automated_testing"
+      },
+      "expected_question_id": "FE-AT-JUNIOR-B03-03-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-37",
+      "query": "Hệ thống tích hợp bên thứ ba lúc thì gửi dữ liệu về bị khuyết thông tin, lúc lại im lặng chờ mãi không thấy hồi âm thì nên tách bạch cách xử lý và lần ra nguyên nhân kiểu gì?",
+      "query_style": "vague",
+      "role": "backend",
+      "filters": {
+        "competency": "backend.debugging_problem_solving"
+      },
+      "expected_question_id": "BE-DBG-JUNIOR-B03-01-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-38",
+      "query": "Trong tình huống nào thì một trang web vô tình để kẻ xấu cài cắm đoạn mã lạ vào rồi tự chạy ngay trên trình duyệt của người dùng khác?",
+      "query_style": "vague",
+      "role": "frontend",
+      "filters": {
+        "difficulty": "easy"
+      },
+      "expected_question_id": "FE-SEC-INTERN-B01-02-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-39",
+      "query": "Quản lý mã nguồn và Code Review: Nắm vững nguyên tắc làm việc trên nhánh riêng cho từng tính năng hoặc bản vá lỗi, tránh đẩy mã trực tiếp vào nhánh chính để giữ ổn định và phục vụ review.",
+      "query_style": "jd_like",
+      "role": "backend",
+      "filters": {
+        "competency": "backend.version_control_code_review",
+        "difficulty": "easy"
+      },
+      "expected_question_id": "BE-VCR-INTERN-B01-04-VI",
+      "acceptable_question_ids": [
+        "BE-VCR-INTERN-B01-01-VI"
+      ]
+    },
+    {
+      "query_id": "RQ-40",
+      "query": "Yêu cầu hiểu rõ cơ chế duy trì phiên đăng nhập ở frontend qua HttpOnly Cookie thay vì lưu token trong localStorage, nắm được ưu nhược điểm cũng như cách cấu hình request gọi API.",
+      "query_style": "jd_like",
+      "role": "frontend",
+      "filters": {
+        "question_type": "technical"
+      },
+      "expected_question_id": "FE-SEC-JUNIOR-B03-01-VI",
+      "acceptable_question_ids": [
+        "FE-SEC-JUNIOR-B03-02-VI"
+      ]
+    },
+    {
+      "query_id": "RQ-41",
+      "query": "kiểm tra semantic conflict sau resolve Git",
+      "query_style": "short_keyword",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-VCR-JUNIOR-B02-05-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-42",
+      "query": "Route Guard trạng thái chờ auth khi F5",
+      "query_style": "short_keyword",
+      "role": "frontend",
+      "filters": {},
+      "expected_question_id": "FE-SEC-JUNIOR-B02-02-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-43",
+      "query": "Nguyên tắc phân tách quản lý cấu hình không nhạy cảm với secrets khi đưa service backend qua nhiều môi trường triển khai",
+      "query_style": "clear",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-OPS-JUNIOR-B02-05-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-44",
+      "query": "Mục đích của tệp lockfile trong quản lý phiên bản thư viện JavaScript và lý do nhóm frontend cần commit lên Git",
+      "query_style": "clear",
+      "role": "frontend",
+      "filters": {},
+      "expected_question_id": "FE-TD-INTERN-B01-03-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-45",
+      "query": "Hiện tại gửi code lên mới chỉ đóng gói được thôi chứ chưa tự kiểm tra gì cả, muốn chặn lỗi trước khi gộp nhánh và báo rõ chỗ sai thì bổ sung sao?",
+      "query_style": "vague",
+      "role": "backend",
+      "filters": {},
+      "expected_question_id": "BE-OPS-JUNIOR-B01-02-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-46",
+      "query": "Mấy lần đưa bản thử nghiệm lên mà giao diện cứ gọi nhầm sang máy chủ thật do để sẵn địa chỉ trong code, giờ muốn tách rạch ròi từng nơi và rà lại trước khi phát hành thì làm kiểu gì?",
+      "query_style": "vague",
+      "role": "frontend",
+      "filters": {
+        "competency": "frontend.tooling_delivery"
+      },
+      "expected_question_id": "FE-TD-JUNIOR-B01-01-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-47",
+      "query": "Giao tiếp kỹ thuật và Cộng tác: Chủ động cảnh báo sớm các điểm nghẽn kỹ thuật và nguy cơ trễ tiến độ với mentor hoặc nhóm thay vì giấu vấn đề đến sát hạn bàn giao.",
+      "query_style": "jd_like",
+      "role": "backend",
+      "filters": {
+        "competency": "backend.communication_collaboration"
+      },
+      "expected_question_id": "BE-COM-INTERN-B01-03-VI",
+      "acceptable_question_ids": [
+        "BE-COM-INTERN-B01-01-VI",
+        "BE-COM-JUNIOR-B03-05-VI"
+      ]
+    },
+    {
+      "query_id": "RQ-48",
+      "query": "Yêu cầu công việc: Cầu thị khi tham gia Code Review, biết tiếp nhận phản hồi về giao diện và cấu trúc mã nguồn, thực hiện chỉnh sửa và tự kiểm tra lại kỹ trước khi cập nhật Pull Request.",
+      "query_style": "jd_like",
+      "role": "frontend",
+      "filters": {
+        "difficulty": "easy"
+      },
+      "expected_question_id": "FE-CC-INTERN-B03-01-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-49",
+      "query": "Đồng đội tiếp nhận bàn giao một module backend nhưng không thể khởi chạy theo tài liệu hướng dẫn vì nhiều bước bị bỏ qua. Làm thế nào để viết hướng dẫn cài đặt, ghi chú bàn giao rõ ràng và kiểm chứng rằng người đọc thực sự thao tác theo được?",
+      "query_style": "scenario",
+      "role": "backend",
+      "filters": {
+        "difficulty": "medium"
+      },
+      "expected_question_id": "BE-COM-INTERN-B03-02-VI",
+      "acceptable_question_ids": []
+    },
+    {
+      "query_id": "RQ-50",
+      "query": "Figma đưa vào một animation phức tạp làm tụt FPS rõ rệt trên điện thoại tầm trung và tốn quá nhiều thời gian cài đặt so với kế hoạch sprint. Developer frontend cần thương lượng với team Design ra sao để chốt phương án nhẹ hơn mà vẫn giữ trải nghiệm tốt?",
+      "query_style": "scenario",
+      "role": "frontend",
+      "filters": {
+        "competency": "frontend.communication_collaboration",
+        "difficulty": "medium"
+      },
+      "expected_question_id": "FE-CC-JUNIOR-B01-02-VI",
+      "acceptable_question_ids": []
+    }
+  ]
+}

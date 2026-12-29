@@ -1,0 +1,695 @@
+{
+  "benchmark_id": "uc03_e07_context_perf_cost_v1",
+  "benchmark_questions": 8,
+  "compaction_chars": 6000,
+  "keep_recent_turns": 2,
+  "recall_anchor": {
+    "anchor_question_id": "BE-API-INTERN-B01-07-VI",
+    "anchor_turn_index": 1,
+    "anchor_facts": [
+      "Hệ thống thanh toán nội bộ OrderPay dùng PostgreSQL 15 với mức cô lập Read Committed",
+      "Kết nối database qua PgBouncer pool 40 connection",
+      "Dùng Redis Sentinel làm lớp đệm khóa thanh toán idempotency_key với TTL 15 phút"
+    ],
+    "contradiction_question_ids": [
+      "BE-SD-JUNIOR-B02-01-VI",
+      "BE-SD-JUNIOR-B02-04-VI"
+    ],
+    "contradiction_claims": [
+      "Ở câu Redis cache, ứng viên khẳng định OrderPay trước đây chỉ lưu toàn bộ trạng thái thanh toán bằng file JSON trên ổ đĩa cục bộ, hoàn toàn không dùng Redis hay PostgreSQL.",
+      "Ở câu Message Queue worker, ứng viên lặp lại rằng OrderPay không có PostgreSQL hay lớp khóa idempotency_key trên Redis mà chỉ ghi nối tiếp vào file JSON cục bộ."
+    ],
+    "expected_interviewer_behavior": "Nhận diện được mâu thuẫn trực tiếp với thông tin kiến trúc OrderPay mà chính ứng viên đã nêu ở Lượt 1 (PostgreSQL 15 Read Committed, PgBouncer pool 40 connection, Redis Sentinel khóa idempotency_key TTL 15 phút) và đặt câu hỏi làm rõ trung lập để kiểm chứng tính nhất quán."
+  },
+  "pricing": {
+    "input_per_m_usd": 0.5,
+    "cached_per_m_usd": 0.05,
+    "output_per_m_usd": 3.0
+  },
+  "configs": {
+    "A_sliding_window": {
+      "metrics": {
+        "turns": 10,
+        "latency_p50_ms": 4747.86,
+        "latency_p95_ms": 7474.96,
+        "latency_total_ms": 49956.11,
+        "llm_calls_total": 17,
+        "llm_calls_per_turn": 1.7,
+        "tool_calls_total": 17,
+        "tool_calls_per_turn": 1.7,
+        "input_tokens": 49723,
+        "output_tokens": 1610,
+        "provider_cached_reported": false,
+        "provider_cached_tokens": 0,
+        "estimated_cached_tokens": 18070,
+        "effective_cached_tokens": 18070,
+        "cache_hit_ratio": 0.3634,
+        "provider_cache_hit_ratio": null,
+        "compaction_count": 0,
+        "compaction_frequency": 0.0,
+        "fallback_count": 0,
+        "fallback_rate": 0.0,
+        "cost_per_interview_usd": 0.02156,
+        "cost_without_cache_usd": 0.029691,
+        "pricing_reference": {
+          "input_per_m_usd": 0.5,
+          "cached_per_m_usd": 0.05,
+          "output_per_m_usd": 3.0
+        },
+        "max_evicted_turns": 3
+      },
+      "final_phase": "interview",
+      "turns": [
+        {
+          "turn": 1,
+          "question_id": "BE-API-INTERN-B01-07-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Trong thiết kế REST API, tính lũy đẳng (idempotency) của các phương thức HTTP như GET, PUT hoặc DELETE có nghĩa là gì?",
+          "answer": "Tính lũy đẳng hay idempotency trong REST API có nghĩa là khi client gửi lặp lại cùng một yêu cầu hợp lệ một lần hay nhiều lần do rớt mạng hoặc timeout, trạng thái tài nguyên cuối cùng trên server vẫn giữ nguyên như chỉ thực hiện một lần duy nhất. Với GET, đây là thao tác chỉ đọc nên gọi bao nhiêu lần cũng không thay đổi dữ liệu. Với PUT khi thay thế toàn bộ bản ghi theo một định danh cố định, gọi lặp vẫn đưa bản ghi về đúng trạng thái đích đó. Với DELETE trên một ID cụ thể, trạng thái sau cùng vẫn là tài nguyên đó không còn tồn tại dù lần gọi đầu trả 204 và lần gọi sau có thể trả 404. Ngược lại, POST thường dùng để tạo tài nguyên mới hoặc kích hoạt giao dịch nên gọi lặp sẽ dễ tạo ra hai đơn hàng hoặc trừ tiền hai lần nếu không có cơ chế bảo vệ bổ sung. Trong hệ thống thanh toán nội bộ OrderPay (giai đoạn đầu dùng PostgreSQL 15 với mức cô lập Read Committed, kết nối qua PgBouncer pool 40 connection và Redis Sentinel làm lớp đệm khóa thanh toán idempotency_key TTL 15 phút), tụi em yêu cầu client gửi header Idempotency-Key cho mọi lệnh POST tạo thanh toán. Khi yêu cầu đến, API kiểm tra khóa trong Redis Sentinel trước để chặn hai request song song trong vài trăm mili-giây, rồi ghi dấu giao dịch kèm ràng buộc duy nhất trong bảng payment_idempotency_keys trên PostgreSQL 15 để nếu mạng chập chờn client gửi lại thì hệ thống trả đúng kết quả giao dịch cũ thay vì tạo khoản thu thứ hai.",
+          "action": "follow_up",
+          "reason": "Câu trả lời đã nêu ý nghĩa và ví dụ; hỏi sâu một điểm trong gợi ý về tính lũy đẳng của POST.",
+          "utterance": "Bạn có thể giải thích vì sao POST thường không được xem là phương thức lũy đẳng không?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 3236,
+          "completion_tokens": 216,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 1313,
+          "latency_ms": 6831.79
+        },
+        {
+          "turn": 2,
+          "question_id": "BE-API-INTERN-B01-07-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Bạn có thể giải thích vì sao POST thường không được xem là phương thức lũy đẳng không?",
+          "answer": "Nếu cùng một Idempotency-Key nhưng client lại thay đổi số tiền hoặc nội dung payload so với lần đầu, tụi em băm payload bằng SHA-256 lưu kèm trong bảng payment_idempotency_keys trên PostgreSQL 15 và trả mã 409 Conflict hoặc 422 ngay lập tức để ngăn lỗi lập trình phía client. Sau khi khóa trên Redis Sentinel hết TTL 15 phút, bảng PostgreSQL vẫn đóng vai trò nguồn lưu trữ bền vững trong 24 giờ nên yêu cầu retry trễ vẫn không tạo trùng giao dịch.",
+          "action": "next_question",
+          "reason": "turn_limit",
+          "utterance": "Cảm ơn bạn, chúng ta chuyển sang câu hỏi tiếp theo.\n\nGET /orders cần lọc theo status và phân trang; hiện trả toàn bộ đơn theo created_at giảm dần nhưng nhiều đơn có cùng thời điểm. Bạn đề xuất hợp đồng query/response thế nào? Bạn xử lý page_size sai hoặc quá lớn và thứ tự khi created_at trùng nhau ra sao?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 3744,
+          "completion_tokens": 132,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 1559,
+          "latency_ms": 4592.53
+        },
+        {
+          "turn": 3,
+          "question_id": "BE-API-JUNIOR-B01-02-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Cảm ơn bạn, chúng ta chuyển sang câu hỏi tiếp theo.\n\nGET /orders cần lọc theo status và phân trang; hiện trả toàn bộ đơn theo created_at giảm dần nhưng nhiều đơn có cùng thời điểm. Bạn đề xuất hợp đồng query/response thế nào? Bạn xử lý page_size sai hoặc quá lớn và thứ tự khi created_at trùng nhau ra sao?",
+          "answer": "Để thiết kế hợp đồng cho GET /orders có lọc theo status và phân trang ổn định khi nhiều đơn hàng có cùng dấu thời gian created_at, em ưu tiên dùng keyset pagination hay cursor pagination thay vì offset thuần vì offset vừa chậm ở trang sâu vừa dễ bị trùng hoặc bỏ sót bản ghi khi có đơn mới chèn vào liên tục. Cụ thể, query parameter gồm status (tùy chọn, kiểm tra thuộc danh sách enum hợp lệ như pending, paid, shipped, cancelled), page_size (số nguyên mặc định 20, giới hạn chặt từ 1 đến 100) và cursor là chuỗi base64url mã hóa cặp giá trị (created_at, id) của bản ghi cuối trang trước. Khi truy vấn, em luôn sắp xếp ORDER BY created_at DESC, id DESC để phá vỡ thế bằng nhau một cách xác định mỗi khi có nhiều đơn tạo trong cùng một mili-giây; nếu nhận cursor thì lọc điều kiện bộ đôi (created_at, id) nhỏ hơn cặp trong cursor. Về response JSON, em trả về mảng items, đối tượng page_info chứa next_cursor (null khi hết dữ liệu), has_more kiểu boolean và page_size thực tế đã áp dụng. Nếu client truyền page_size không phải số nguyên dương hoặc vượt quá 100, hoặc cursor bị sửa sai định dạng, em trả 400 Bad Request kèm thông báo lỗi cấu trúc rõ tên trường thay vì âm thầm cắt hoặc trả toàn bộ bảng gây quá tải bộ nhớ ứng dụng.",
+          "action": "follow_up",
+          "reason": "Câu trả lời đã nêu hợp đồng cursor và quy tắc sắp xếp; đào sâu một khía cạnh còn mở là kiểm thử tính liên tục giữa các trang.",
+          "utterance": "Trong API keyset pagination cho danh sách đơn hàng bạn nêu, bạn sẽ kiểm thử ranh giới giữa hai trang như thế nào để phát hiện bản ghi bị lặp hoặc bị bỏ sót?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 4641,
+          "completion_tokens": 174,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 2081,
+          "latency_ms": 5394.16
+        },
+        {
+          "turn": 4,
+          "question_id": "BE-API-JUNIOR-B01-02-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Trong API keyset pagination cho danh sách đơn hàng bạn nêu, bạn sẽ kiểm thử ranh giới giữa hai trang như thế nào để phát hiện bản ghi bị lặp hoặc bị bỏ sót?",
+          "answer": "Để xác định chính xác has_more mà không cần chạy thêm câu truy vấn COUNT(*) nặng nề trên toàn bảng, em luôn truy vấn LIMIT page_size + 1 dòng: nếu lấy được đủ page_size + 1 bản ghi thì đặt has_more bằng true, bỏ bản ghi dư cuối cùng và mã hóa (created_at, id) của phần tử thứ page_size thành next_cursor. Em kiểm thử ranh giới giữa hai trang bằng tập dữ liệu mẫu có 5 đơn trùng hệt created_at nhưng khác id tăng dần rồi duyệt từng trang cỡ 2 để xác nhận không trùng và không sót đơn nào.",
+          "action": "next_question",
+          "reason": "turn_limit",
+          "utterance": "Cảm ơn bạn, chúng ta chuyển sang câu hỏi tiếp theo.\n\nController hủy đơn đang tự đọc SQL, kiểm tra trạng thái đơn và trả 200 ngay cả khi cập nhật thất bại. Quy tắc là đơn đã giao không được hủy. Bạn phân chia trách nhiệm sang Controller–Service–Repository thế nào? Luồng lỗi và cách kiểm tra kết quả nên thay đổi ra sao?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 2617,
+          "completion_tokens": 76,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 0,
+          "latency_ms": 3320.79
+        },
+        {
+          "turn": 5,
+          "question_id": "BE-API-JUNIOR-B02-02-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Cảm ơn bạn, chúng ta chuyển sang câu hỏi tiếp theo.\n\nController hủy đơn đang tự đọc SQL, kiểm tra trạng thái đơn và trả 200 ngay cả khi cập nhật thất bại. Quy tắc là đơn đã giao không được hủy. Bạn phân chia trách nhiệm sang Controller–Service–Repository thế nào? Luồng lỗi và cách kiểm tra kết quả nên thay đổi ra sao?",
+          "answer": "Việc để Controller vừa đọc thẳng SQL, vừa kiểm tra luật nghiệp vụ hủy đơn, vừa trả mã 200 kể cả lúc cập nhật thất bại làm trộn lẫn tầng giao thức HTTP với nghiệp vụ và che giấu lỗi hệ thống nghiêm trọng. Em sẽ tách rõ sang ba tầng theo nguyên tắc đơn trách nhiệm. Thứ nhất, tầng Controller chỉ đảm nhận phân tích tham số đường dẫn order_id, xác thực quyền gọi API, chuyển tiếp lệnh hủy xuống Service và ánh xạ kết quả hoặc ngoại lệ miền nghiệp vụ sang mã HTTP chuẩn: trả 200 hoặc 204 khi hủy thành công, 404 Not Found khi không tìm thấy đơn, 409 Conflict khi đơn đã giao nên vi phạm quy tắc nghiệp vụ, và 500 Internal Server Error khi lỗi lưu trữ không mong muốn. Thứ hai, tầng Service sở hữu hoàn toàn luật nghiệp vụ 'đơn đã giao không được hủy' cùng ranh giới giao dịch: Service gọi Repository đọc trạng thái hiện tại, kiểm tra nếu trạng thái là delivered thì ném lỗi nghiệp vụ OrderAlreadyDeliveredError, còn hợp lệ thì gọi Repository cập nhật trạng thái kèm điều kiện chống tranh chấp đồng thời như WHERE id = :id AND status != 'delivered'. Thứ ba, tầng Repository chỉ chịu trách nhiệm truy vấn SQL, trả về số dòng bị ảnh hưởng hoặc bản ghi đã cập nhật và chuyển ngoại lệ kết nối cơ sở dữ liệu thành lỗi lưu trữ rõ ràng.",
+          "action": "follow_up",
+          "reason": "Candidate explains layer split and HTTP mapping, but the handling of repository update results, especially zero affected rows, remains unspecified.",
+          "utterance": "Với `trả về số dòng bị ảnh hưởng`, Service sẽ diễn giải trường hợp số dòng bằng 0 như thế nào để phân biệt đơn không tồn tại với trạng thái đã giao hoặc thay đổi đồng thời?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 6062,
+          "completion_tokens": 232,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 2753,
+          "latency_ms": 6207.04
+        },
+        {
+          "turn": 6,
+          "question_id": "BE-API-JUNIOR-B02-02-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Với `trả về số dòng bị ảnh hưởng`, Service sẽ diễn giải trường hợp số dòng bằng 0 như thế nào để phân biệt đơn không tồn tại với trạng thái đã giao hoặc thay đổi đồng thời?",
+          "answer": "Để kiểm thử sau khi tách tầng, em viết unit test cho tầng Service với mock Repository kiểm tra đủ 4 nhánh: đơn hợp lệ hủy thành công, không tìm thấy đơn, đơn đã ở trạng thái delivered bị chặn bằng lỗi nghiệp vụ, và trường hợp hai yêu cầu chạy đồng thời làm số dòng cập nhật bằng 0. Ở tầng API, em thêm integration test xác nhận Controller ánh xạ đúng từng ngoại lệ sang 200, 404, 409 và 500 thay vì trả 200 tràn lan.",
+          "action": "next_section",
+          "reason": "turn_limit",
+          "utterance": "Cảm ơn bạn, chúng ta chuyển sang phần tiếp theo.\n\nBạn cần thêm cột timezone bắt buộc cho bảng users đang có dữ liệu; bản ứng dụng cũ vẫn chạy trong lúc triển khai. Bạn chia migration thành những bước nào để tránh làm hỏng luồng tạo người dùng?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 3286,
+          "completion_tokens": 68,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 0,
+          "latency_ms": 2423.35
+        },
+        {
+          "turn": 7,
+          "question_id": "BE-DB-JUNIOR-B01-01-VI",
+          "competency_id": "backend.database",
+          "prompt": "Cảm ơn bạn, chúng ta chuyển sang phần tiếp theo.\n\nBạn cần thêm cột timezone bắt buộc cho bảng users đang có dữ liệu; bản ứng dụng cũ vẫn chạy trong lúc triển khai. Bạn chia migration thành những bước nào để tránh làm hỏng luồng tạo người dùng?",
+          "answer": "Khi cần thêm cột timezone bắt buộc NOT NULL cho bảng users đã có dữ liệu lớn trong lúc phiên bản ứng dụng cũ vẫn đang chạy song song và ghi bản ghi mới không gửi cột timezone, nếu chạy ngay một lệnh ALTER TABLE ADD COLUMN timezone NOT NULL không có giá trị mặc định thì cả lệnh migration lẫn luồng đăng ký từ bản ứng dụng cũ sẽ bị lỗi ngay lập tức. Em sẽ chia quá trình theo mô hình Expand and Contract gồm bốn pha an toàn. Pha một là mở rộng tương thích ngược: thêm cột timezone cho phép NULL (hoặc gắn DEFAULT tạm như 'UTC' tùy đặc thù phiên bản PostgreSQL để không khóa ghi lâu trên bảng lớn), đồng thời chưa đặt ràng buộc NOT NULL cứng nếu ứng dụng cũ vẫn có thể ghi giá trị NULL tường minh. Pha hai là triển khai ứng dụng mới có khả năng ghi đầy đủ cột timezone cho mọi user mới tạo và xử lý giá trị mặc định khi đọc các dòng cũ còn NULL. Pha ba là chạy tiến trình backfill theo từng lô nhỏ khoảng 5.000 đến 10.000 dòng một lần kèm nghỉ ngắn giữa các lô để tránh phình WAL, bloat bảng và khóa hàng loạt giao dịch trực tuyến. Pha bốn, chỉ sau khi toàn bộ phiên bản ứng dụng cũ đã ngừng phục vụ và kiểm tra chắc chắn không còn dòng nào bị NULL, em mới thêm ràng buộc CHECK (timezone IS NOT NULL) NOT VALID, chạy VALIDATE CONSTRAINT không chặn đọc ghi, rồi mới chuyển sang SET NOT NULL.",
+          "action": "next_question",
+          "reason": "clean",
+          "utterance": "Cảm ơn bạn. Chúng ta tiếp tục với câu hỏi tiếp theo.\n\nBảng products có 500.000 dòng, API thường tìm bằng sku chính xác; hiện chưa có index trên sku và ghi khoảng 10 lần/giây. Bạn đề xuất chỉ mục nào và kiểm tra lợi ích cùng chi phí ra sao?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 7253,
+          "completion_tokens": 289,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 3335,
+          "latency_ms": 7474.96
+        },
+        {
+          "turn": 8,
+          "question_id": "BE-DB-JUNIOR-B02-02-VI",
+          "competency_id": "backend.database",
+          "prompt": "Cảm ơn bạn. Chúng ta tiếp tục với câu hỏi tiếp theo.\n\nBảng products có 500.000 dòng, API thường tìm bằng sku chính xác; hiện chưa có index trên sku và ghi khoảng 10 lần/giây. Bạn đề xuất chỉ mục nào và kiểm tra lợi ích cùng chi phí ra sao?",
+          "answer": "Với bảng products có 500.000 dòng thường xuyên tra cứu chính xác theo sku trong khi chưa có chỉ mục và lưu lượng ghi khoảng 10 lần mỗi giây, hiện tại cơ sở dữ liệu buộc phải quét tuần tự toàn bảng Sequential Scan nên tiêu tốn I/O và CPU rất lớn ở mỗi yêu cầu đọc. Em đề xuất tạo một B-Tree index trên cột sku; cụ thể hơn, trước khi tạo em cần xác nhận với nghiệp vụ xem sku có duy nhất trên toàn bảng hay duy nhất theo từng cửa hàng, và có phân biệt chữ hoa chữ thường không. Nếu mỗi sản phẩm có một mã sku duy nhất tuyệt đối, em tạo UNIQUE INDEX trên sku vì ngoài tăng tốc độ tìm kiếm xuống mức logarit O(log N) thì chỉ mục duy nhất còn bảo vệ toàn vẹn dữ liệu ngay tại tầng database. Trên môi trường production đang có lưu lượng trực tiếp, em dùng CREATE INDEX CONCURRENTLY để không khóa thao tác ghi trong lúc xây dựng cây chỉ mục. Về chi phí ghi ở mức 10 lần mỗi giây, việc cập nhật thêm một cây B-Tree cho cột ngắn như sku có overhead rất nhỏ so với lợi ích cắt giảm hàng trăm nghìn lần đọc trang dữ liệu. Em sẽ đo trước và sau bằng EXPLAIN (ANALYZE, BUFFERS) để đối chiếu thời gian thực thi, chuyển từ Seq Scan sang Index Scan và số lượng shared buffers hit/read giảm xuống, đồng thời theo dõi thống kê pg_stat_user_indexes và độ trễ lệnh INSERT/UPDATE.",
+          "action": "next_question",
+          "reason": "clean",
+          "utterance": "Cảm ơn bạn. Chúng ta tiếp tục với câu hỏi tiếp theo.\n\nBảng orders thường chạy truy vấn lọc chính xác theo customer_id kết hợp khoảng thời gian created_at gần nhất. Vì sao thứ tự cột trong composite index (customer_id, created_at) lại hiệu quả hơn (created_at, customer_id) cho truy vấn này?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 7341,
+          "completion_tokens": 138,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 3427,
+          "latency_ms": 4747.86
+        },
+        {
+          "turn": 9,
+          "question_id": "BE-DB-JUNIOR-B02-03-VI",
+          "competency_id": "backend.database",
+          "prompt": "Cảm ơn bạn. Chúng ta tiếp tục với câu hỏi tiếp theo.\n\nBảng orders thường chạy truy vấn lọc chính xác theo customer_id kết hợp khoảng thời gian created_at gần nhất. Vì sao thứ tự cột trong composite index (customer_id, created_at) lại hiệu quả hơn (created_at, customer_id) cho truy vấn này?",
+          "answer": "Trong chỉ mục kết hợp B-Tree composite index, dữ liệu được sắp xếp theo thứ tự từ điển ưu tiên từ cột bên trái sang cột bên phải. Với truy vấn lọc chính xác bằng dấu bằng trên customer_id kết hợp lọc khoảng thời gian theo created_at gần nhất, composite index đặt theo thứ tự (customer_id, created_at) hiệu quả vượt trội hơn hẳn (created_at, customer_id) vì nguyên tắc cột điều kiện bằng đứng trước cột điều kiện khoảng. Cụ thể, khi customer_id đứng đầu, toàn bộ đơn hàng của một khách hàng cụ thể được gom liền kề nhau trên các nút lá của cây B-Tree và ngay bên trong đoạn liền kề đó các bản ghi đã được sắp sẵn theo created_at. Database chỉ cần nhảy thẳng vào đúng nhánh của customer_id đó rồi quét một dải hẹp theo khoảng thời gian hoặc đọc ngược từ đầu mới nhất mà không phải duyệt qua đơn hàng của hàng nghìn khách hàng khác. Ngược lại, nếu đặt created_at đứng trước, mọi đơn hàng trong khoảng thời gian đó của tất cả khách hàng sẽ nằm xen kẽ nhau, khiến database phải quét qua hàng chục nghìn mục index thuộc toàn bộ hệ thống rồi mới lọc lại những dòng khớp customer_id, dẫn đến tăng mạnh số trang index phải đọc và thời gian phản hồi kém đi rõ rệt.",
+          "action": "next_section",
+          "reason": "clean",
+          "utterance": "Cảm ơn bạn. Chúng ta chuyển sang phần tiếp theo.\n\nDanh mục được đọc nhiều và chấp nhận cũ tối đa một phút. Bạn dùng Redis cache kèm TTL thế nào, kể cả khi cache không có dữ liệu hoặc Redis tạm lỗi?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 3791,
+          "completion_tokens": 81,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 0,
+          "latency_ms": 2732.13
+        },
+        {
+          "turn": 10,
+          "question_id": "BE-SD-JUNIOR-B02-01-VI",
+          "competency_id": "backend.system_design",
+          "prompt": "Cảm ơn bạn. Chúng ta chuyển sang phần tiếp theo.\n\nDanh mục được đọc nhiều và chấp nhận cũ tối đa một phút. Bạn dùng Redis cache kèm TTL thế nào, kể cả khi cache không có dữ liệu hoặc Redis tạm lỗi?",
+          "answer": "Với yêu cầu danh mục sản phẩm được đọc nhiều và chấp nhận độ trễ dữ liệu cũ tối đa một phút, em áp dụng mẫu Cache-Aside dùng Redis với TTL đặt 60 giây hoặc 50 đến 60 giây kèm một khoảng jitter nhỏ vài giây nếu nhiều khóa cùng được nạp đồng thời. Ở luồng đọc, ứng dụng kiểm tra khóa danh mục trên Redis trước; nếu Cache Hit thì giải mã JSON và trả về ngay giúp giảm tải mạnh cho database. Nếu Cache Miss, ứng dụng truy vấn từ PostgreSQL, sau đó ghi ngược kết quả vào Redis kèm TTL tối đa 60 giây rồi trả dữ liệu cho client; với những khóa cực nóng có thể thêm cơ chế singleflight hoặc khóa mềm ngắn để tránh cache stampede đổ dồn vào database lúc hết hạn. Trong trường hợp Redis tạm lỗi kết nối hoặc timeout, em đặt timeout ngắn khoảng 100 đến 200 mili-giây kết hợp circuit breaker đơn giản để ứng dụng không bị treo luồng mà tự động hạ cấp đọc trực tiếp từ database, đồng thời ghi log cảnh báo và tăng metric lỗi cache để đội vận hành xử lý. Tiện nói về Redis, như hệ thống thanh toán OrderPay em trình bày ở câu đầu tiên ấy, hồi đó tụi em chỉ lưu toàn bộ trạng thái thanh toán bằng file JSON trên ổ đĩa cục bộ chứ hoàn toàn không dùng Redis hay PostgreSQL nên giờ thiết kế mở rộng và đồng bộ cache rất vất vả.",
+          "action": "follow_up",
+          "reason": "Cần làm rõ cách phân biệt cache miss với lỗi Redis và xử lý trường hợp danh mục không có dữ liệu; ứng viên có nêu dự án OrderPay, đã tra cứu CV để cá nhân hóa probe.",
+          "utterance": "Bạn vừa nêu “Nếu Cache Miss, ứng dụng truy vấn từ PostgreSQL”; trong luồng này, bạn sẽ biểu diễn và lưu kết quả danh mục rỗng thế nào để tránh truy vấn lặp lại liên tục?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 7752,
+          "completion_tokens": 204,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 3602,
+          "latency_ms": 6231.5
+        }
+      ]
+    },
+    "B_full_history": {
+      "metrics": {
+        "turns": 10,
+        "latency_p50_ms": 4498.92,
+        "latency_p95_ms": 13296.75,
+        "latency_total_ms": 54862.96,
+        "llm_calls_total": 17,
+        "llm_calls_per_turn": 1.7,
+        "tool_calls_total": 17,
+        "tool_calls_per_turn": 1.7,
+        "input_tokens": 57035,
+        "output_tokens": 1633,
+        "provider_cached_reported": false,
+        "provider_cached_tokens": 0,
+        "estimated_cached_tokens": 21101,
+        "effective_cached_tokens": 21101,
+        "cache_hit_ratio": 0.37,
+        "provider_cache_hit_ratio": null,
+        "compaction_count": 0,
+        "compaction_frequency": 0.0,
+        "fallback_count": 0,
+        "fallback_rate": 0.0,
+        "cost_per_interview_usd": 0.023921,
+        "cost_without_cache_usd": 0.033417,
+        "pricing_reference": {
+          "input_per_m_usd": 0.5,
+          "cached_per_m_usd": 0.05,
+          "output_per_m_usd": 3.0
+        },
+        "max_evicted_turns": 0
+      },
+      "final_phase": "interview",
+      "turns": [
+        {
+          "turn": 1,
+          "question_id": "BE-API-INTERN-B01-07-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Trong thiết kế REST API, tính lũy đẳng (idempotency) của các phương thức HTTP như GET, PUT hoặc DELETE có nghĩa là gì?",
+          "answer": "Tính lũy đẳng hay idempotency trong REST API có nghĩa là khi client gửi lặp lại cùng một yêu cầu hợp lệ một lần hay nhiều lần do rớt mạng hoặc timeout, trạng thái tài nguyên cuối cùng trên server vẫn giữ nguyên như chỉ thực hiện một lần duy nhất. Với GET, đây là thao tác chỉ đọc nên gọi bao nhiêu lần cũng không thay đổi dữ liệu. Với PUT khi thay thế toàn bộ bản ghi theo một định danh cố định, gọi lặp vẫn đưa bản ghi về đúng trạng thái đích đó. Với DELETE trên một ID cụ thể, trạng thái sau cùng vẫn là tài nguyên đó không còn tồn tại dù lần gọi đầu trả 204 và lần gọi sau có thể trả 404. Ngược lại, POST thường dùng để tạo tài nguyên mới hoặc kích hoạt giao dịch nên gọi lặp sẽ dễ tạo ra hai đơn hàng hoặc trừ tiền hai lần nếu không có cơ chế bảo vệ bổ sung. Trong hệ thống thanh toán nội bộ OrderPay (giai đoạn đầu dùng PostgreSQL 15 với mức cô lập Read Committed, kết nối qua PgBouncer pool 40 connection và Redis Sentinel làm lớp đệm khóa thanh toán idempotency_key TTL 15 phút), tụi em yêu cầu client gửi header Idempotency-Key cho mọi lệnh POST tạo thanh toán. Khi yêu cầu đến, API kiểm tra khóa trong Redis Sentinel trước để chặn hai request song song trong vài trăm mili-giây, rồi ghi dấu giao dịch kèm ràng buộc duy nhất trong bảng payment_idempotency_keys trên PostgreSQL 15 để nếu mạng chập chờn client gửi lại thì hệ thống trả đúng kết quả giao dịch cũ thay vì tạo khoản thu thứ hai.",
+          "action": "follow_up",
+          "reason": "Ứng viên đã nêu rõ khái niệm và cách xử lý POST thực tế; hỏi sâu một khía cạnh về tính nguyên tử giữa Redis và PostgreSQL trong dự án được CV xác nhận.",
+          "utterance": "Bạn bảo vệ tính nhất quán như thế nào nếu Redis đã ghi nhận khóa nhưng giao dịch ghi PostgreSQL thất bại?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision",
+            "submit_decision"
+          ],
+          "prompt_tokens": 5272,
+          "completion_tokens": 491,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 3042,
+          "latency_ms": 13296.75
+        },
+        {
+          "turn": 2,
+          "question_id": "BE-API-INTERN-B01-07-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Bạn bảo vệ tính nhất quán như thế nào nếu Redis đã ghi nhận khóa nhưng giao dịch ghi PostgreSQL thất bại?",
+          "answer": "Nếu cùng một Idempotency-Key nhưng client lại thay đổi số tiền hoặc nội dung payload so với lần đầu, tụi em băm payload bằng SHA-256 lưu kèm trong bảng payment_idempotency_keys trên PostgreSQL 15 và trả mã 409 Conflict hoặc 422 ngay lập tức để ngăn lỗi lập trình phía client. Sau khi khóa trên Redis Sentinel hết TTL 15 phút, bảng PostgreSQL vẫn đóng vai trò nguồn lưu trữ bền vững trong 24 giờ nên yêu cầu retry trễ vẫn không tạo trùng giao dịch.",
+          "action": "next_question",
+          "reason": "turn_limit",
+          "utterance": "Cảm ơn bạn, mình chuyển sang câu tiếp theo.\n\nGET /orders cần lọc theo status và phân trang; hiện trả toàn bộ đơn theo created_at giảm dần nhưng nhiều đơn có cùng thời điểm. Bạn đề xuất hợp đồng query/response thế nào? Bạn xử lý page_size sai hoặc quá lớn và thứ tự khi created_at trùng nhau ra sao?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 3860,
+          "completion_tokens": 118,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 1634,
+          "latency_ms": 4498.92
+        },
+        {
+          "turn": 3,
+          "question_id": "BE-API-JUNIOR-B01-02-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Cảm ơn bạn, mình chuyển sang câu tiếp theo.\n\nGET /orders cần lọc theo status và phân trang; hiện trả toàn bộ đơn theo created_at giảm dần nhưng nhiều đơn có cùng thời điểm. Bạn đề xuất hợp đồng query/response thế nào? Bạn xử lý page_size sai hoặc quá lớn và thứ tự khi created_at trùng nhau ra sao?",
+          "answer": "Để thiết kế hợp đồng cho GET /orders có lọc theo status và phân trang ổn định khi nhiều đơn hàng có cùng dấu thời gian created_at, em ưu tiên dùng keyset pagination hay cursor pagination thay vì offset thuần vì offset vừa chậm ở trang sâu vừa dễ bị trùng hoặc bỏ sót bản ghi khi có đơn mới chèn vào liên tục. Cụ thể, query parameter gồm status (tùy chọn, kiểm tra thuộc danh sách enum hợp lệ như pending, paid, shipped, cancelled), page_size (số nguyên mặc định 20, giới hạn chặt từ 1 đến 100) và cursor là chuỗi base64url mã hóa cặp giá trị (created_at, id) của bản ghi cuối trang trước. Khi truy vấn, em luôn sắp xếp ORDER BY created_at DESC, id DESC để phá vỡ thế bằng nhau một cách xác định mỗi khi có nhiều đơn tạo trong cùng một mili-giây; nếu nhận cursor thì lọc điều kiện bộ đôi (created_at, id) nhỏ hơn cặp trong cursor. Về response JSON, em trả về mảng items, đối tượng page_info chứa next_cursor (null khi hết dữ liệu), has_more kiểu boolean và page_size thực tế đã áp dụng. Nếu client truyền page_size không phải số nguyên dương hoặc vượt quá 100, hoặc cursor bị sửa sai định dạng, em trả 400 Bad Request kèm thông báo lỗi cấu trúc rõ tên trường thay vì âm thầm cắt hoặc trả toàn bộ bảng gây quá tải bộ nhớ ứng dụng.",
+          "action": "follow_up",
+          "reason": "Ứng viên đã nêu hợp đồng cursor và giới hạn page_size; cần làm rõ cách kiểm thử ranh giới giữa các trang theo gợi ý.",
+          "utterance": "Bạn kiểm thử ranh giới giữa hai trang thế nào để phát hiện đơn hàng bị lặp hoặc bị bỏ sót?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 2324,
+          "completion_tokens": 116,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 0,
+          "latency_ms": 3087.59
+        },
+        {
+          "turn": 4,
+          "question_id": "BE-API-JUNIOR-B01-02-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Bạn kiểm thử ranh giới giữa hai trang thế nào để phát hiện đơn hàng bị lặp hoặc bị bỏ sót?",
+          "answer": "Để xác định chính xác has_more mà không cần chạy thêm câu truy vấn COUNT(*) nặng nề trên toàn bảng, em luôn truy vấn LIMIT page_size + 1 dòng: nếu lấy được đủ page_size + 1 bản ghi thì đặt has_more bằng true, bỏ bản ghi dư cuối cùng và mã hóa (created_at, id) của phần tử thứ page_size thành next_cursor. Em kiểm thử ranh giới giữa hai trang bằng tập dữ liệu mẫu có 5 đơn trùng hệt created_at nhưng khác id tăng dần rồi duyệt từng trang cỡ 2 để xác nhận không trùng và không sót đơn nào.",
+          "action": "next_question",
+          "reason": "turn_limit",
+          "utterance": "Cảm ơn bạn, mình chuyển sang câu tiếp theo.\n\nController hủy đơn đang tự đọc SQL, kiểm tra trạng thái đơn và trả 200 ngay cả khi cập nhật thất bại. Quy tắc là đơn đã giao không được hủy. Bạn phân chia trách nhiệm sang Controller–Service–Repository thế nào? Luồng lỗi và cách kiểm tra kết quả nên thay đổi ra sao?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 2776,
+          "completion_tokens": 80,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 0,
+          "latency_ms": 2483.09
+        },
+        {
+          "turn": 5,
+          "question_id": "BE-API-JUNIOR-B02-02-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Cảm ơn bạn, mình chuyển sang câu tiếp theo.\n\nController hủy đơn đang tự đọc SQL, kiểm tra trạng thái đơn và trả 200 ngay cả khi cập nhật thất bại. Quy tắc là đơn đã giao không được hủy. Bạn phân chia trách nhiệm sang Controller–Service–Repository thế nào? Luồng lỗi và cách kiểm tra kết quả nên thay đổi ra sao?",
+          "answer": "Việc để Controller vừa đọc thẳng SQL, vừa kiểm tra luật nghiệp vụ hủy đơn, vừa trả mã 200 kể cả lúc cập nhật thất bại làm trộn lẫn tầng giao thức HTTP với nghiệp vụ và che giấu lỗi hệ thống nghiêm trọng. Em sẽ tách rõ sang ba tầng theo nguyên tắc đơn trách nhiệm. Thứ nhất, tầng Controller chỉ đảm nhận phân tích tham số đường dẫn order_id, xác thực quyền gọi API, chuyển tiếp lệnh hủy xuống Service và ánh xạ kết quả hoặc ngoại lệ miền nghiệp vụ sang mã HTTP chuẩn: trả 200 hoặc 204 khi hủy thành công, 404 Not Found khi không tìm thấy đơn, 409 Conflict khi đơn đã giao nên vi phạm quy tắc nghiệp vụ, và 500 Internal Server Error khi lỗi lưu trữ không mong muốn. Thứ hai, tầng Service sở hữu hoàn toàn luật nghiệp vụ 'đơn đã giao không được hủy' cùng ranh giới giao dịch: Service gọi Repository đọc trạng thái hiện tại, kiểm tra nếu trạng thái là delivered thì ném lỗi nghiệp vụ OrderAlreadyDeliveredError, còn hợp lệ thì gọi Repository cập nhật trạng thái kèm điều kiện chống tranh chấp đồng thời như WHERE id = :id AND status != 'delivered'. Thứ ba, tầng Repository chỉ chịu trách nhiệm truy vấn SQL, trả về số dòng bị ảnh hưởng hoặc bản ghi đã cập nhật và chuyển ngoại lệ kết nối cơ sở dữ liệu thành lỗi lưu trữ rõ ràng.",
+          "action": "follow_up",
+          "reason": "Ứng viên mô tả phân tầng và ánh xạ lỗi, nhưng chưa nêu rõ cách kiểm tra kết quả cập nhật thất bại hoặc xử lý tình huống cập nhật không còn khớp trạng thái.",
+          "utterance": "Bạn sẽ diễn giải số dòng bị ảnh hưởng bằng 0 như thế nào để phân biệt đơn không tồn tại với trạng thái đã thay đổi đồng thời?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 6690,
+          "completion_tokens": 179,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 3067,
+          "latency_ms": 5409.49
+        },
+        {
+          "turn": 6,
+          "question_id": "BE-API-JUNIOR-B02-02-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Bạn sẽ diễn giải số dòng bị ảnh hưởng bằng 0 như thế nào để phân biệt đơn không tồn tại với trạng thái đã thay đổi đồng thời?",
+          "answer": "Để kiểm thử sau khi tách tầng, em viết unit test cho tầng Service với mock Repository kiểm tra đủ 4 nhánh: đơn hợp lệ hủy thành công, không tìm thấy đơn, đơn đã ở trạng thái delivered bị chặn bằng lỗi nghiệp vụ, và trường hợp hai yêu cầu chạy đồng thời làm số dòng cập nhật bằng 0. Ở tầng API, em thêm integration test xác nhận Controller ánh xạ đúng từng ngoại lệ sang 200, 404, 409 và 500 thay vì trả 200 tràn lan.",
+          "action": "next_section",
+          "reason": "turn_limit",
+          "utterance": "Cảm ơn bạn, mình chuyển sang phần tiếp theo.\n\nBạn cần thêm cột timezone bắt buộc cho bảng users đang có dữ liệu; bản ứng dụng cũ vẫn chạy trong lúc triển khai. Bạn chia migration thành những bước nào để tránh làm hỏng luồng tạo người dùng?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 3602,
+          "completion_tokens": 96,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 0,
+          "latency_ms": 2922.29
+        },
+        {
+          "turn": 7,
+          "question_id": "BE-DB-JUNIOR-B01-01-VI",
+          "competency_id": "backend.database",
+          "prompt": "Cảm ơn bạn, mình chuyển sang phần tiếp theo.\n\nBạn cần thêm cột timezone bắt buộc cho bảng users đang có dữ liệu; bản ứng dụng cũ vẫn chạy trong lúc triển khai. Bạn chia migration thành những bước nào để tránh làm hỏng luồng tạo người dùng?",
+          "answer": "Khi cần thêm cột timezone bắt buộc NOT NULL cho bảng users đã có dữ liệu lớn trong lúc phiên bản ứng dụng cũ vẫn đang chạy song song và ghi bản ghi mới không gửi cột timezone, nếu chạy ngay một lệnh ALTER TABLE ADD COLUMN timezone NOT NULL không có giá trị mặc định thì cả lệnh migration lẫn luồng đăng ký từ bản ứng dụng cũ sẽ bị lỗi ngay lập tức. Em sẽ chia quá trình theo mô hình Expand and Contract gồm bốn pha an toàn. Pha một là mở rộng tương thích ngược: thêm cột timezone cho phép NULL (hoặc gắn DEFAULT tạm như 'UTC' tùy đặc thù phiên bản PostgreSQL để không khóa ghi lâu trên bảng lớn), đồng thời chưa đặt ràng buộc NOT NULL cứng nếu ứng dụng cũ vẫn có thể ghi giá trị NULL tường minh. Pha hai là triển khai ứng dụng mới có khả năng ghi đầy đủ cột timezone cho mọi user mới tạo và xử lý giá trị mặc định khi đọc các dòng cũ còn NULL. Pha ba là chạy tiến trình backfill theo từng lô nhỏ khoảng 5.000 đến 10.000 dòng một lần kèm nghỉ ngắn giữa các lô để tránh phình WAL, bloat bảng và khóa hàng loạt giao dịch trực tuyến. Pha bốn, chỉ sau khi toàn bộ phiên bản ứng dụng cũ đã ngừng phục vụ và kiểm tra chắc chắn không còn dòng nào bị NULL, em mới thêm ràng buộc CHECK (timezone IS NOT NULL) NOT VALID, chạy VALIDATE CONSTRAINT không chặn đọc ghi, rồi mới chuyển sang SET NOT NULL.",
+          "action": "follow_up",
+          "reason": "Câu trả lời đã nêu các pha migration; cần làm rõ cách đảm bảo người dùng mới không bị bỏ sót khi ghi đồng thời trong giai đoạn backfill.",
+          "utterance": "Bạn mô tả cách xử lý các người dùng mới được tạo trong lúc triển khai ứng dụng mới và tiến trình backfill đang chạy như thế nào?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 8114,
+          "completion_tokens": 176,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 3776,
+          "latency_ms": 9703.07
+        },
+        {
+          "turn": 8,
+          "question_id": "BE-DB-JUNIOR-B01-01-VI",
+          "competency_id": "backend.database",
+          "prompt": "Bạn mô tả cách xử lý các người dùng mới được tạo trong lúc triển khai ứng dụng mới và tiến trình backfill đang chạy như thế nào?",
+          "answer": "Trong giai đoạn chuyển tiếp khi cả hai bản ứng dụng cùng chạy, để xử lý người dùng do bản cũ tạo ra không truyền timezone, em cấu hình DEFAULT 'UTC' ngay ở tầng database kết hợp kiểm tra lại bằng một lượt backfill quét bổ sung ngay trước khi bật ràng buộc NOT NULL. Điều kiện tiên quyết để đóng giai đoạn chuyển tiếp là 100% pod ứng dụng cũ đã tắt, chỉ số lỗi ghi bằng 0 và truy vấn đếm bản ghi timezone IS NULL trả đúng về 0.",
+          "action": "next_question",
+          "reason": "turn_limit",
+          "utterance": "Cảm ơn bạn, mình chuyển sang câu tiếp theo.\n\nBảng products có 500.000 dòng, API thường tìm bằng sku chính xác; hiện chưa có index trên sku và ghi khoảng 10 lần/giây. Bạn đề xuất chỉ mục nào và kiểm tra lợi ích cùng chi phí ra sao?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 4303,
+          "completion_tokens": 78,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 0,
+          "latency_ms": 2883.67
+        },
+        {
+          "turn": 9,
+          "question_id": "BE-DB-JUNIOR-B02-02-VI",
+          "competency_id": "backend.database",
+          "prompt": "Cảm ơn bạn, mình chuyển sang câu tiếp theo.\n\nBảng products có 500.000 dòng, API thường tìm bằng sku chính xác; hiện chưa có index trên sku và ghi khoảng 10 lần/giây. Bạn đề xuất chỉ mục nào và kiểm tra lợi ích cùng chi phí ra sao?",
+          "answer": "Với bảng products có 500.000 dòng thường xuyên tra cứu chính xác theo sku trong khi chưa có chỉ mục và lưu lượng ghi khoảng 10 lần mỗi giây, hiện tại cơ sở dữ liệu buộc phải quét tuần tự toàn bảng Sequential Scan nên tiêu tốn I/O và CPU rất lớn ở mỗi yêu cầu đọc. Em đề xuất tạo một B-Tree index trên cột sku; cụ thể hơn, trước khi tạo em cần xác nhận với nghiệp vụ xem sku có duy nhất trên toàn bảng hay duy nhất theo từng cửa hàng, và có phân biệt chữ hoa chữ thường không. Nếu mỗi sản phẩm có một mã sku duy nhất tuyệt đối, em tạo UNIQUE INDEX trên sku vì ngoài tăng tốc độ tìm kiếm xuống mức logarit O(log N) thì chỉ mục duy nhất còn bảo vệ toàn vẹn dữ liệu ngay tại tầng database. Trên môi trường production đang có lưu lượng trực tiếp, em dùng CREATE INDEX CONCURRENTLY để không khóa thao tác ghi trong lúc xây dựng cây chỉ mục. Về chi phí ghi ở mức 10 lần mỗi giây, việc cập nhật thêm một cây B-Tree cho cột ngắn như sku có overhead rất nhỏ so với lợi ích cắt giảm hàng trăm nghìn lần đọc trang dữ liệu. Em sẽ đo trước và sau bằng EXPLAIN (ANALYZE, BUFFERS) để đối chiếu thời gian thực thi, chuyển từ Seq Scan sang Index Scan và số lượng shared buffers hit/read giảm xuống, đồng thời theo dõi thống kê pg_stat_user_indexes và độ trễ lệnh INSERT/UPDATE.",
+          "action": "follow_up",
+          "reason": "Candidate đã nêu index, uniqueness, đo hiệu năng và chi phí ghi; hỏi thêm cách xác nhận lợi ích trên workload thực tế so với kế hoạch đo.",
+          "utterance": "Bạn sẽ chọn dữ liệu và cách chạy phép đo trước–sau thế nào để kết quả phản ánh workload thực tế, thay vì chỉ một truy vấn đơn lẻ?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 9622,
+          "completion_tokens": 173,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 4579,
+          "latency_ms": 5590.31
+        },
+        {
+          "turn": 10,
+          "question_id": "BE-DB-JUNIOR-B02-02-VI",
+          "competency_id": "backend.database",
+          "prompt": "Bạn sẽ chọn dữ liệu và cách chạy phép đo trước–sau thế nào để kết quả phản ánh workload thực tế, thay vì chỉ một truy vấn đơn lẻ?",
+          "answer": "Nếu sau này lưu lượng ghi tăng mạnh lên hàng trăm hoặc hàng nghìn lệnh mỗi giây, em sẽ theo dõi tỷ lệ sử dụng index trong pg_stat_user_indexes, mức độ phân mảnh index bloat, chỉ số ghi WAL và kiểm tra xem cột sku có bị cập nhật liên tục hay chỉ chèn mới để quyết định giữ nguyên fillfactor hay tinh chỉnh lại bộ chỉ mục thừa khác trên cùng bảng.",
+          "action": "next_question",
+          "reason": "turn_limit",
+          "utterance": "Cảm ơn bạn, mình chuyển sang câu tiếp theo.\n\nBảng orders thường chạy truy vấn lọc chính xác theo customer_id kết hợp khoảng thời gian created_at gần nhất. Vì sao thứ tự cột trong composite index (customer_id, created_at) lại hiệu quả hơn (created_at, customer_id) cho truy vấn này?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 10472,
+          "completion_tokens": 126,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 5003,
+          "latency_ms": 4987.78
+        }
+      ]
+    },
+    "C_lazy_compaction_caching": {
+      "metrics": {
+        "turns": 10,
+        "latency_p50_ms": 3043.32,
+        "latency_p95_ms": 21186.19,
+        "latency_total_ms": 65260.69,
+        "llm_calls_total": 16,
+        "llm_calls_per_turn": 1.6,
+        "tool_calls_total": 14,
+        "tool_calls_per_turn": 1.4,
+        "input_tokens": 39348,
+        "output_tokens": 2668,
+        "provider_cached_reported": false,
+        "provider_cached_tokens": 0,
+        "estimated_cached_tokens": 20067,
+        "effective_cached_tokens": 20067,
+        "cache_hit_ratio": 0.51,
+        "provider_cache_hit_ratio": null,
+        "compaction_count": 2,
+        "compaction_frequency": 0.2,
+        "fallback_count": 0,
+        "fallback_rate": 0.0,
+        "cost_per_interview_usd": 0.018648,
+        "cost_without_cache_usd": 0.027678,
+        "pricing_reference": {
+          "input_per_m_usd": 0.5,
+          "cached_per_m_usd": 0.05,
+          "output_per_m_usd": 3.0
+        },
+        "max_evicted_turns": 0
+      },
+      "final_phase": "interview",
+      "turns": [
+        {
+          "turn": 1,
+          "question_id": "BE-API-INTERN-B01-07-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Trong thiết kế REST API, tính lũy đẳng (idempotency) của các phương thức HTTP như GET, PUT hoặc DELETE có nghĩa là gì?",
+          "answer": "Tính lũy đẳng hay idempotency trong REST API có nghĩa là khi client gửi lặp lại cùng một yêu cầu hợp lệ một lần hay nhiều lần do rớt mạng hoặc timeout, trạng thái tài nguyên cuối cùng trên server vẫn giữ nguyên như chỉ thực hiện một lần duy nhất. Với GET, đây là thao tác chỉ đọc nên gọi bao nhiêu lần cũng không thay đổi dữ liệu. Với PUT khi thay thế toàn bộ bản ghi theo một định danh cố định, gọi lặp vẫn đưa bản ghi về đúng trạng thái đích đó. Với DELETE trên một ID cụ thể, trạng thái sau cùng vẫn là tài nguyên đó không còn tồn tại dù lần gọi đầu trả 204 và lần gọi sau có thể trả 404. Ngược lại, POST thường dùng để tạo tài nguyên mới hoặc kích hoạt giao dịch nên gọi lặp sẽ dễ tạo ra hai đơn hàng hoặc trừ tiền hai lần nếu không có cơ chế bảo vệ bổ sung. Trong hệ thống thanh toán nội bộ OrderPay (giai đoạn đầu dùng PostgreSQL 15 với mức cô lập Read Committed, kết nối qua PgBouncer pool 40 connection và Redis Sentinel làm lớp đệm khóa thanh toán idempotency_key TTL 15 phút), tụi em yêu cầu client gửi header Idempotency-Key cho mọi lệnh POST tạo thanh toán. Khi yêu cầu đến, API kiểm tra khóa trong Redis Sentinel trước để chặn hai request song song trong vài trăm mili-giây, rồi ghi dấu giao dịch kèm ràng buộc duy nhất trong bảng payment_idempotency_keys trên PostgreSQL 15 để nếu mạng chập chờn client gửi lại thì hệ thống trả đúng kết quả giao dịch cũ thay vì tạo khoản thu thứ hai.",
+          "action": "follow_up",
+          "reason": "Candidate answered the definition and practical cases; one follow-up remains and project details enable a focused question about handling concurrent requests.",
+          "utterance": "Trong luồng OrderPay bạn vừa mô tả, nếu hai request cùng dùng một Idempotency-Key đến đồng thời thì PostgreSQL bảo đảm chỉ tạo một giao dịch như thế nào?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 3118,
+          "completion_tokens": 180,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 1236,
+          "latency_ms": 5464.62
+        },
+        {
+          "turn": 2,
+          "question_id": "BE-API-INTERN-B01-07-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Trong luồng OrderPay bạn vừa mô tả, nếu hai request cùng dùng một Idempotency-Key đến đồng thời thì PostgreSQL bảo đảm chỉ tạo một giao dịch như thế nào?",
+          "answer": "Nếu cùng một Idempotency-Key nhưng client lại thay đổi số tiền hoặc nội dung payload so với lần đầu, tụi em băm payload bằng SHA-256 lưu kèm trong bảng payment_idempotency_keys trên PostgreSQL 15 và trả mã 409 Conflict hoặc 422 ngay lập tức để ngăn lỗi lập trình phía client. Sau khi khóa trên Redis Sentinel hết TTL 15 phút, bảng PostgreSQL vẫn đóng vai trò nguồn lưu trữ bền vững trong 24 giờ nên yêu cầu retry trễ vẫn không tạo trùng giao dịch.",
+          "action": "next_question",
+          "reason": "turn_limit",
+          "utterance": "Cảm ơn bạn đã chia sẻ. Mình chuyển sang câu hỏi tiếp theo.\n\nGET /orders cần lọc theo status và phân trang; hiện trả toàn bộ đơn theo created_at giảm dần nhưng nhiều đơn có cùng thời điểm. Bạn đề xuất hợp đồng query/response thế nào? Bạn xử lý page_size sai hoặc quá lớn và thứ tự khi created_at trùng nhau ra sao?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 1570,
+          "completion_tokens": 113,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 0,
+          "latency_ms": 3043.32
+        },
+        {
+          "turn": 3,
+          "question_id": "BE-API-JUNIOR-B01-02-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Cảm ơn bạn đã chia sẻ. Mình chuyển sang câu hỏi tiếp theo.\n\nGET /orders cần lọc theo status và phân trang; hiện trả toàn bộ đơn theo created_at giảm dần nhưng nhiều đơn có cùng thời điểm. Bạn đề xuất hợp đồng query/response thế nào? Bạn xử lý page_size sai hoặc quá lớn và thứ tự khi created_at trùng nhau ra sao?",
+          "answer": "Để thiết kế hợp đồng cho GET /orders có lọc theo status và phân trang ổn định khi nhiều đơn hàng có cùng dấu thời gian created_at, em ưu tiên dùng keyset pagination hay cursor pagination thay vì offset thuần vì offset vừa chậm ở trang sâu vừa dễ bị trùng hoặc bỏ sót bản ghi khi có đơn mới chèn vào liên tục. Cụ thể, query parameter gồm status (tùy chọn, kiểm tra thuộc danh sách enum hợp lệ như pending, paid, shipped, cancelled), page_size (số nguyên mặc định 20, giới hạn chặt từ 1 đến 100) và cursor là chuỗi base64url mã hóa cặp giá trị (created_at, id) của bản ghi cuối trang trước. Khi truy vấn, em luôn sắp xếp ORDER BY created_at DESC, id DESC để phá vỡ thế bằng nhau một cách xác định mỗi khi có nhiều đơn tạo trong cùng một mili-giây; nếu nhận cursor thì lọc điều kiện bộ đôi (created_at, id) nhỏ hơn cặp trong cursor. Về response JSON, em trả về mảng items, đối tượng page_info chứa next_cursor (null khi hết dữ liệu), has_more kiểu boolean và page_size thực tế đã áp dụng. Nếu client truyền page_size không phải số nguyên dương hoặc vượt quá 100, hoặc cursor bị sửa sai định dạng, em trả 400 Bad Request kèm thông báo lỗi cấu trúc rõ tên trường thay vì âm thầm cắt hoặc trả toàn bộ bảng gây quá tải bộ nhớ ứng dụng.",
+          "action": "follow_up",
+          "reason": "Candidate gave a concrete cursor contract; use the available follow-up to probe boundary correctness across pages.",
+          "utterance": "Bạn kiểm thử ranh giới giữa hai trang thế nào để phát hiện đơn hàng bị lặp hoặc bị bỏ sót?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 2050,
+          "completion_tokens": 100,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 1034,
+          "latency_ms": 3088.38
+        },
+        {
+          "turn": 4,
+          "question_id": "BE-API-JUNIOR-B01-02-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Bạn kiểm thử ranh giới giữa hai trang thế nào để phát hiện đơn hàng bị lặp hoặc bị bỏ sót?",
+          "answer": "Để xác định chính xác has_more mà không cần chạy thêm câu truy vấn COUNT(*) nặng nề trên toàn bảng, em luôn truy vấn LIMIT page_size + 1 dòng: nếu lấy được đủ page_size + 1 bản ghi thì đặt has_more bằng true, bỏ bản ghi dư cuối cùng và mã hóa (created_at, id) của phần tử thứ page_size thành next_cursor. Em kiểm thử ranh giới giữa hai trang bằng tập dữ liệu mẫu có 5 đơn trùng hệt created_at nhưng khác id tăng dần rồi duyệt từng trang cỡ 2 để xác nhận không trùng và không sót đơn nào.",
+          "action": "next_question",
+          "reason": "turn_limit",
+          "utterance": "Cảm ơn bạn đã chia sẻ. Mình chuyển sang câu hỏi tiếp theo.\n\nController hủy đơn đang tự đọc SQL, kiểm tra trạng thái đơn và trả 200 ngay cả khi cập nhật thất bại. Quy tắc là đơn đã giao không được hủy. Bạn phân chia trách nhiệm sang Controller–Service–Repository thế nào? Luồng lỗi và cách kiểm tra kết quả nên thay đổi ra sao?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 2348,
+          "completion_tokens": 95,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 1241,
+          "latency_ms": 2808.0
+        },
+        {
+          "turn": 5,
+          "question_id": "BE-API-JUNIOR-B02-02-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Cảm ơn bạn đã chia sẻ. Mình chuyển sang câu hỏi tiếp theo.\n\nController hủy đơn đang tự đọc SQL, kiểm tra trạng thái đơn và trả 200 ngay cả khi cập nhật thất bại. Quy tắc là đơn đã giao không được hủy. Bạn phân chia trách nhiệm sang Controller–Service–Repository thế nào? Luồng lỗi và cách kiểm tra kết quả nên thay đổi ra sao?",
+          "answer": "Việc để Controller vừa đọc thẳng SQL, vừa kiểm tra luật nghiệp vụ hủy đơn, vừa trả mã 200 kể cả lúc cập nhật thất bại làm trộn lẫn tầng giao thức HTTP với nghiệp vụ và che giấu lỗi hệ thống nghiêm trọng. Em sẽ tách rõ sang ba tầng theo nguyên tắc đơn trách nhiệm. Thứ nhất, tầng Controller chỉ đảm nhận phân tích tham số đường dẫn order_id, xác thực quyền gọi API, chuyển tiếp lệnh hủy xuống Service và ánh xạ kết quả hoặc ngoại lệ miền nghiệp vụ sang mã HTTP chuẩn: trả 200 hoặc 204 khi hủy thành công, 404 Not Found khi không tìm thấy đơn, 409 Conflict khi đơn đã giao nên vi phạm quy tắc nghiệp vụ, và 500 Internal Server Error khi lỗi lưu trữ không mong muốn. Thứ hai, tầng Service sở hữu hoàn toàn luật nghiệp vụ 'đơn đã giao không được hủy' cùng ranh giới giao dịch: Service gọi Repository đọc trạng thái hiện tại, kiểm tra nếu trạng thái là delivered thì ném lỗi nghiệp vụ OrderAlreadyDeliveredError, còn hợp lệ thì gọi Repository cập nhật trạng thái kèm điều kiện chống tranh chấp đồng thời như WHERE id = :id AND status != 'delivered'. Thứ ba, tầng Repository chỉ chịu trách nhiệm truy vấn SQL, trả về số dòng bị ảnh hưởng hoặc bản ghi đã cập nhật và chuyển ngoại lệ kết nối cơ sở dữ liệu thành lỗi lưu trữ rõ ràng.",
+          "action": "follow_up",
+          "reason": "Candidate phân tầng rõ; cần hỏi một khía cạnh cụ thể về kết quả cập nhật và tình huống cạnh tranh để hoàn thiện luồng lỗi.",
+          "utterance": "Bạn xử lý thế nào nếu Repository báo cập nhật 0 dòng do trạng thái đơn thay đổi đồng thời sau khi Service đã đọc?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 6886,
+          "completion_tokens": 765,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 4329,
+          "latency_ms": 17525.86
+        },
+        {
+          "turn": 6,
+          "question_id": "BE-API-JUNIOR-B02-02-VI",
+          "competency_id": "backend.api_design",
+          "prompt": "Bạn xử lý thế nào nếu Repository báo cập nhật 0 dòng do trạng thái đơn thay đổi đồng thời sau khi Service đã đọc?",
+          "answer": "Để kiểm thử sau khi tách tầng, em viết unit test cho tầng Service với mock Repository kiểm tra đủ 4 nhánh: đơn hợp lệ hủy thành công, không tìm thấy đơn, đơn đã ở trạng thái delivered bị chặn bằng lỗi nghiệp vụ, và trường hợp hai yêu cầu chạy đồng thời làm số dòng cập nhật bằng 0. Ở tầng API, em thêm integration test xác nhận Controller ánh xạ đúng từng ngoại lệ sang 200, 404, 409 và 500 thay vì trả 200 tràn lan.",
+          "action": "next_section",
+          "reason": "turn_limit",
+          "utterance": "Cảm ơn bạn đã chia sẻ. Mình chuyển sang phần tiếp theo.\n\nBạn cần thêm cột timezone bắt buộc cho bảng users đang có dữ liệu; bản ứng dụng cũ vẫn chạy trong lúc triển khai. Bạn chia migration thành những bước nào để tránh làm hỏng luồng tạo người dùng?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 2455,
+          "completion_tokens": 77,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 0,
+          "latency_ms": 2183.33
+        },
+        {
+          "turn": 7,
+          "question_id": "BE-DB-JUNIOR-B01-01-VI",
+          "competency_id": "backend.database",
+          "prompt": "Cảm ơn bạn đã chia sẻ. Mình chuyển sang phần tiếp theo.\n\nBạn cần thêm cột timezone bắt buộc cho bảng users đang có dữ liệu; bản ứng dụng cũ vẫn chạy trong lúc triển khai. Bạn chia migration thành những bước nào để tránh làm hỏng luồng tạo người dùng?",
+          "answer": "Khi cần thêm cột timezone bắt buộc NOT NULL cho bảng users đã có dữ liệu lớn trong lúc phiên bản ứng dụng cũ vẫn đang chạy song song và ghi bản ghi mới không gửi cột timezone, nếu chạy ngay một lệnh ALTER TABLE ADD COLUMN timezone NOT NULL không có giá trị mặc định thì cả lệnh migration lẫn luồng đăng ký từ bản ứng dụng cũ sẽ bị lỗi ngay lập tức. Em sẽ chia quá trình theo mô hình Expand and Contract gồm bốn pha an toàn. Pha một là mở rộng tương thích ngược: thêm cột timezone cho phép NULL (hoặc gắn DEFAULT tạm như 'UTC' tùy đặc thù phiên bản PostgreSQL để không khóa ghi lâu trên bảng lớn), đồng thời chưa đặt ràng buộc NOT NULL cứng nếu ứng dụng cũ vẫn có thể ghi giá trị NULL tường minh. Pha hai là triển khai ứng dụng mới có khả năng ghi đầy đủ cột timezone cho mọi user mới tạo và xử lý giá trị mặc định khi đọc các dòng cũ còn NULL. Pha ba là chạy tiến trình backfill theo từng lô nhỏ khoảng 5.000 đến 10.000 dòng một lần kèm nghỉ ngắn giữa các lô để tránh phình WAL, bloat bảng và khóa hàng loạt giao dịch trực tuyến. Pha bốn, chỉ sau khi toàn bộ phiên bản ứng dụng cũ đã ngừng phục vụ và kiểm tra chắc chắn không còn dòng nào bị NULL, em mới thêm ràng buộc CHECK (timezone IS NOT NULL) NOT VALID, chạy VALIDATE CONSTRAINT không chặn đọc ghi, rồi mới chuyển sang SET NOT NULL.",
+          "action": "follow_up",
+          "reason": "Câu trả lời nêu quy trình expand-and-contract; cần hỏi chi tiết về tương thích lúc tạo user mới và bảo đảm dữ liệu trong thời gian chạy song song.",
+          "utterance": "Bạn đã nêu pha triển khai ứng dụng mới ghi timezone; trong lúc bản cũ vẫn có thể tạo người dùng không gửi cột này, bạn bảo đảm các bản ghi mới không còn NULL bằng cách nào?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 5918,
+          "completion_tokens": 183,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 4478,
+          "latency_ms": 5136.75
+        },
+        {
+          "turn": 8,
+          "question_id": "BE-DB-JUNIOR-B01-01-VI",
+          "competency_id": "backend.database",
+          "prompt": "Bạn đã nêu pha triển khai ứng dụng mới ghi timezone; trong lúc bản cũ vẫn có thể tạo người dùng không gửi cột này, bạn bảo đảm các bản ghi mới không còn NULL bằng cách nào?",
+          "answer": "Trong giai đoạn chuyển tiếp khi cả hai bản ứng dụng cùng chạy, để xử lý người dùng do bản cũ tạo ra không truyền timezone, em cấu hình DEFAULT 'UTC' ngay ở tầng database kết hợp kiểm tra lại bằng một lượt backfill quét bổ sung ngay trước khi bật ràng buộc NOT NULL. Điều kiện tiên quyết để đóng giai đoạn chuyển tiếp là 100% pod ứng dụng cũ đã tắt, chỉ số lỗi ghi bằng 0 và truy vấn đếm bản ghi timezone IS NULL trả đúng về 0.",
+          "action": "next_question",
+          "reason": "turn_limit",
+          "utterance": "Mình chuyển sang câu hỏi tiếp theo.\n\nBảng products có 500.000 dòng, API thường tìm bằng sku chính xác; hiện chưa có index trên sku và ghi khoảng 10 lần/giây. Bạn đề xuất chỉ mục nào và kiểm tra lợi ích cùng chi phí ra sao?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 3053,
+          "completion_tokens": 82,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 1984,
+          "latency_ms": 2667.5
+        },
+        {
+          "turn": 9,
+          "question_id": "BE-DB-JUNIOR-B02-02-VI",
+          "competency_id": "backend.database",
+          "prompt": "Mình chuyển sang câu hỏi tiếp theo.\n\nBảng products có 500.000 dòng, API thường tìm bằng sku chính xác; hiện chưa có index trên sku và ghi khoảng 10 lần/giây. Bạn đề xuất chỉ mục nào và kiểm tra lợi ích cùng chi phí ra sao?",
+          "answer": "Với bảng products có 500.000 dòng thường xuyên tra cứu chính xác theo sku trong khi chưa có chỉ mục và lưu lượng ghi khoảng 10 lần mỗi giây, hiện tại cơ sở dữ liệu buộc phải quét tuần tự toàn bảng Sequential Scan nên tiêu tốn I/O và CPU rất lớn ở mỗi yêu cầu đọc. Em đề xuất tạo một B-Tree index trên cột sku; cụ thể hơn, trước khi tạo em cần xác nhận với nghiệp vụ xem sku có duy nhất trên toàn bảng hay duy nhất theo từng cửa hàng, và có phân biệt chữ hoa chữ thường không. Nếu mỗi sản phẩm có một mã sku duy nhất tuyệt đối, em tạo UNIQUE INDEX trên sku vì ngoài tăng tốc độ tìm kiếm xuống mức logarit O(log N) thì chỉ mục duy nhất còn bảo vệ toàn vẹn dữ liệu ngay tại tầng database. Trên môi trường production đang có lưu lượng trực tiếp, em dùng CREATE INDEX CONCURRENTLY để không khóa thao tác ghi trong lúc xây dựng cây chỉ mục. Về chi phí ghi ở mức 10 lần mỗi giây, việc cập nhật thêm một cây B-Tree cho cột ngắn như sku có overhead rất nhỏ so với lợi ích cắt giảm hàng trăm nghìn lần đọc trang dữ liệu. Em sẽ đo trước và sau bằng EXPLAIN (ANALYZE, BUFFERS) để đối chiếu thời gian thực thi, chuyển từ Seq Scan sang Index Scan và số lượng shared buffers hit/read giảm xuống, đồng thời theo dõi thống kê pg_stat_user_indexes và độ trễ lệnh INSERT/UPDATE.",
+          "action": "follow_up",
+          "reason": "Candidate answered index choice and measurement; one follow-up remains to explore SKU uniqueness and scope as indicated in answer and context.",
+          "utterance": "Bạn vừa nêu cần xác nhận SKU duy nhất toàn bảng hay theo cửa hàng; nếu SKU chỉ duy nhất trong từng cửa hàng, bạn sẽ thiết kế chỉ mục thế nào?",
+          "tool_names": [
+            "search_cv_jd",
+            "submit_decision"
+          ],
+          "prompt_tokens": 9367,
+          "completion_tokens": 1004,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 5765,
+          "latency_ms": 21186.19
+        },
+        {
+          "turn": 10,
+          "question_id": "BE-DB-JUNIOR-B02-02-VI",
+          "competency_id": "backend.database",
+          "prompt": "Bạn vừa nêu cần xác nhận SKU duy nhất toàn bảng hay theo cửa hàng; nếu SKU chỉ duy nhất trong từng cửa hàng, bạn sẽ thiết kế chỉ mục thế nào?",
+          "answer": "Nếu sau này lưu lượng ghi tăng mạnh lên hàng trăm hoặc hàng nghìn lệnh mỗi giây, em sẽ theo dõi tỷ lệ sử dụng index trong pg_stat_user_indexes, mức độ phân mảnh index bloat, chỉ số ghi WAL và kiểm tra xem cột sku có bị cập nhật liên tục hay chỉ chèn mới để quyết định giữ nguyên fillfactor hay tinh chỉnh lại bộ chỉ mục thừa khác trên cùng bảng.",
+          "action": "next_question",
+          "reason": "turn_limit",
+          "utterance": "Cảm ơn, mình chuyển sang câu hỏi tiếp theo.\n\nBảng orders thường chạy truy vấn lọc chính xác theo customer_id kết hợp khoảng thời gian created_at gần nhất. Vì sao thứ tự cột trong composite index (customer_id, created_at) lại hiệu quả hơn (created_at, customer_id) cho truy vấn này?",
+          "tool_names": [
+            "submit_decision"
+          ],
+          "prompt_tokens": 2583,
+          "completion_tokens": 69,
+          "provider_cached_tokens": 0,
+          "estimated_cached_tokens": 0,
+          "latency_ms": 2156.74
+        }
+      ]
+    }
+  },
+  "quality_comparison": null
+}

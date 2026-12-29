@@ -1,0 +1,397 @@
+{
+  "complete_cases": {
+    "items": 14,
+    "complete_items": 14,
+    "icc_2_1": 0.6909667194928684,
+    "mean_initial_spread": {
+      "backend.api_design": 2,
+      "backend.automated_testing": 2,
+      "backend.database": 0,
+      "backend.devops_delivery": 1,
+      "backend.programming_fundamentals": 2,
+      "backend.system_design": 0,
+      "backend.version_control_code_review": 1,
+      "frontend.automated_testing": 0.5,
+      "frontend.performance_optimization": 0,
+      "frontend.programming_fundamentals": 0,
+      "frontend.tooling_delivery": 0,
+      "frontend.ui_fundamentals": 0.5
+    },
+    "matched_labels": 14,
+    "mae": {
+      "technical": 0.6428571428571429,
+      "behavioral": 0.35714285714285715,
+      "critical": 0.42857142857142855,
+      "council": 0.42857142857142855
+    },
+    "cost_usd": {
+      "council": null,
+      "technical": null,
+      "behavioral": null,
+      "critical": null
+    },
+    "elapsed_ms": {
+      "council": 275105,
+      "technical": 188963,
+      "behavioral": 187646,
+      "critical": 213792
+    }
+  },
+  "all_numeric": {
+    "n": 14,
+    "mae": 0.42857142857142855,
+    "within_one": 13,
+    "exact": 9
+  },
+  "matched": {
+    "n": 14,
+    "single_mae": 0.4523809523809524,
+    "council_mae": 0.42857142857142855
+  },
+  "council_usage": {
+    "requests": 52,
+    "tokens": 123780,
+    "p50_ms": 16575.0,
+    "cost_usd": null
+  },
+  "matched_council_usage": {
+    "requests": 52,
+    "tokens": 123780,
+    "p50_ms": 16575.0,
+    "cost_usd": null,
+    "model_span_p50_ms": 15079.913940429688
+  },
+  "matched_single_usage": {
+    "requests": 45,
+    "tokens": 98507,
+    "p50_ms": 13655.76,
+    "cost_usd": null,
+    "model_span_p50_ms": 13655.760009765625
+  },
+  "single_trials": 42,
+  "details": {
+    "GA-001": {
+      "competency": "backend.api_design",
+      "gold": 5,
+      "votes": {
+        "technical": 3,
+        "behavioral": 5,
+        "critical": 4
+      },
+      "score": 4.0,
+      "initial": 2,
+      "final": 2,
+      "review": true,
+      "reason": "disagreement",
+      "revisions": 3,
+      "links_valid": true,
+      "elapsed_ms": 37251
+    },
+    "GA-003": {
+      "competency": "backend.automated_testing",
+      "gold": 4,
+      "votes": {
+        "technical": 3,
+        "behavioral": 5,
+        "critical": 5
+      },
+      "score": 5.0,
+      "initial": 2,
+      "final": 0,
+      "review": false,
+      "reason": "resolved",
+      "revisions": 3,
+      "links_valid": true,
+      "elapsed_ms": 36362
+    },
+    "GA-008": {
+      "competency": "backend.database",
+      "gold": 4,
+      "votes": {
+        "technical": 4,
+        "behavioral": 4,
+        "critical": 4
+      },
+      "score": 4.0,
+      "initial": 0,
+      "final": 0,
+      "review": false,
+      "reason": "agreement",
+      "revisions": 0,
+      "links_valid": true,
+      "elapsed_ms": 14674
+    },
+    "GA-011": {
+      "competency": "backend.devops_delivery",
+      "gold": 4,
+      "votes": {
+        "technical": 3,
+        "behavioral": 4,
+        "critical": 4
+      },
+      "score": 4.0,
+      "initial": 1,
+      "final": 1,
+      "review": false,
+      "reason": "agreement",
+      "revisions": 0,
+      "links_valid": true,
+      "elapsed_ms": 18722
+    },
+    "GA-013": {
+      "competency": "backend.programming_fundamentals",
+      "gold": 4,
+      "votes": {
+        "technical": 5,
+        "behavioral": 3,
+        "critical": 3
+      },
+      "score": 3.0,
+      "initial": 2,
+      "final": 2,
+      "review": true,
+      "reason": "disagreement",
+      "revisions": 3,
+      "links_valid": true,
+      "elapsed_ms": 31806
+    },
+    "GA-017": {
+      "competency": "backend.system_design",
+      "gold": 2,
+      "votes": {
+        "technical": 2,
+        "behavioral": 2,
+        "critical": 2
+      },
+      "score": 2.0,
+      "initial": 0,
+      "final": 0,
+      "review": false,
+      "reason": "agreement",
+      "revisions": 0,
+      "links_valid": true,
+      "elapsed_ms": 11577
+    },
+    "GA-019": {
+      "competency": "backend.version_control_code_review",
+      "gold": 4,
+      "votes": {
+        "technical": 5,
+        "behavioral": 4,
+        "critical": 5
+      },
+      "score": 5.0,
+      "initial": 1,
+      "final": 1,
+      "review": false,
+      "reason": "agreement",
+      "revisions": 0,
+      "links_valid": true,
+      "elapsed_ms": 16542
+    },
+    "GA-035": {
+      "competency": "frontend.automated_testing",
+      "gold": 3,
+      "votes": {
+        "technical": 3,
+        "behavioral": 4,
+        "critical": 3
+      },
+      "score": 3.0,
+      "initial": 1,
+      "final": 1,
+      "review": false,
+      "reason": "agreement",
+      "revisions": 0,
+      "links_valid": true,
+      "elapsed_ms": 15821
+    },
+    "GA-036": {
+      "competency": "frontend.automated_testing",
+      "gold": 2,
+      "votes": {
+        "technical": 2,
+        "behavioral": 2,
+        "critical": 2
+      },
+      "score": 2.0,
+      "initial": 0,
+      "final": 0,
+      "review": false,
+      "reason": "agreement",
+      "revisions": 0,
+      "links_valid": true,
+      "elapsed_ms": 16608
+    },
+    "GA-041": {
+      "competency": "frontend.performance_optimization",
+      "gold": 5,
+      "votes": {
+        "technical": 3,
+        "behavioral": 3,
+        "critical": 3
+      },
+      "score": 3.0,
+      "initial": 0,
+      "final": 0,
+      "review": false,
+      "reason": "agreement",
+      "revisions": 0,
+      "links_valid": true,
+      "elapsed_ms": 19096
+    },
+    "GA-042": {
+      "competency": "frontend.programming_fundamentals",
+      "gold": 3,
+      "votes": {
+        "technical": 3,
+        "behavioral": 3,
+        "critical": 3
+      },
+      "score": 3.0,
+      "initial": 0,
+      "final": 0,
+      "review": false,
+      "reason": "agreement",
+      "revisions": 0,
+      "links_valid": true,
+      "elapsed_ms": 20514
+    },
+    "GA-048": {
+      "competency": "frontend.tooling_delivery",
+      "gold": 3,
+      "votes": {
+        "technical": 3,
+        "behavioral": 3,
+        "critical": 3
+      },
+      "score": 3.0,
+      "initial": 0,
+      "final": 0,
+      "review": false,
+      "reason": "agreement",
+      "revisions": 0,
+      "links_valid": true,
+      "elapsed_ms": 13748
+    },
+    "GA-049": {
+      "competency": "frontend.ui_fundamentals",
+      "gold": 2,
+      "votes": {
+        "technical": 1,
+        "behavioral": 2,
+        "critical": 2
+      },
+      "score": 2.0,
+      "initial": 1,
+      "final": 1,
+      "review": false,
+      "reason": "agreement",
+      "revisions": 0,
+      "links_valid": true,
+      "elapsed_ms": 10200
+    },
+    "GA-050": {
+      "competency": "frontend.ui_fundamentals",
+      "gold": 2,
+      "votes": {
+        "technical": 2,
+        "behavioral": 2,
+        "critical": 2
+      },
+      "score": 2.0,
+      "initial": 0,
+      "final": 0,
+      "review": false,
+      "reason": "agreement",
+      "revisions": 0,
+      "links_valid": true,
+      "elapsed_ms": 12184
+    }
+  },
+  "including_replaced_runs": {
+    "single": {
+      "requests": 47,
+      "tokens": 102757,
+      "cost_usd": null
+    },
+    "council": {
+      "requests": 62,
+      "tokens": 144760,
+      "cost_usd": null
+    }
+  },
+  "verified_council_quotes": 303,
+  "single_scores": {
+    "GA-001": [
+      4,
+      4,
+      4
+    ],
+    "GA-003": [
+      5,
+      5,
+      5
+    ],
+    "GA-008": [
+      4,
+      4,
+      4
+    ],
+    "GA-011": [
+      4,
+      3,
+      4
+    ],
+    "GA-013": [
+      3,
+      3,
+      5
+    ],
+    "GA-017": [
+      2,
+      2,
+      2
+    ],
+    "GA-019": [
+      4,
+      5,
+      4
+    ],
+    "GA-035": [
+      4,
+      4,
+      3
+    ],
+    "GA-036": [
+      2,
+      2,
+      2
+    ],
+    "GA-041": [
+      3,
+      3,
+      3
+    ],
+    "GA-042": [
+      3,
+      3,
+      3
+    ],
+    "GA-048": [
+      3,
+      3,
+      3
+    ],
+    "GA-049": [
+      2,
+      2,
+      2
+    ],
+    "GA-050": [
+      2,
+      2,
+      2
+    ]
+  }
+}

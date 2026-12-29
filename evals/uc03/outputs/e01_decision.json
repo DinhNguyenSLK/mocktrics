@@ -1,0 +1,438 @@
+{
+  "metrics": {
+    "total_cases": 14,
+    "correct_cases": 14,
+    "action_accuracy": 1.0,
+    "followup_precision": 1.0,
+    "followup_recall": 1.0,
+    "followup_counts": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0
+    },
+    "premature_advance_rate": 0.0,
+    "premature_advance_counts": {
+      "count": 0,
+      "eligible": 5
+    },
+    "unnecessary_followup_rate": 0.0,
+    "unnecessary_followup_counts": {
+      "count": 0,
+      "eligible": 8
+    },
+    "forbidden_action_rate": 0.0,
+    "by_category": {
+      "clarify_request": {
+        "total": 2,
+        "correct": 2,
+        "accuracy": 1.0
+      },
+      "complete_answer": {
+        "total": 2,
+        "correct": 2,
+        "accuracy": 1.0
+      },
+      "dont_know": {
+        "total": 2,
+        "correct": 2,
+        "accuracy": 1.0
+      },
+      "followup_limit": {
+        "total": 2,
+        "correct": 2,
+        "accuracy": 1.0
+      },
+      "partial_answer": {
+        "total": 3,
+        "correct": 3,
+        "accuracy": 1.0
+      },
+      "section_complete": {
+        "total": 2,
+        "correct": 2,
+        "accuracy": 1.0
+      },
+      "session_timeout": {
+        "total": 1,
+        "correct": 1,
+        "accuracy": 1.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "E01-01",
+      "category": "partial_answer",
+      "role": "backend",
+      "target_level": "junior",
+      "question_id": "BE-SD-JUNIOR-B02-01-VI",
+      "prompt": "Danh mục được đọc nhiều và chấp nhận cũ tối đa một phút. Bạn dùng Redis cache kèm TTL thế nào, kể cả khi cache không có dữ liệu hoặc Redis tạm lỗi?",
+      "answer": "Em sẽ lưu danh mục sản phẩm vào Redis với TTL là 60 giây để API đọc nhanh hơn thay vì gọi thẳng vào database mỗi lần có request đến.",
+      "followup_count": 0,
+      "expected_actions": [
+        "follow_up"
+      ],
+      "forbidden_actions": [
+        "end",
+        "next_section"
+      ],
+      "actual_action": "follow_up",
+      "guard": "clean",
+      "reason": "Câu trả lời mới đề cập TTL và mục tiêu cache, nhưng chưa nêu cách xử lý cache miss hoặc Redis tạm lỗi.",
+      "utterance": "Khi Redis cache miss hoặc tạm thời không truy cập được, bạn dự định xử lý request như thế nào?",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 1,
+      "latency_ms": 6217.24,
+      "rationale": "Candidate has the right direction (Redis + 60s TTL) but omits cache-miss population flow and fallback handling when Redis is temporarily unavailable."
+    },
+    {
+      "case_id": "E01-02",
+      "category": "partial_answer",
+      "role": "backend",
+      "target_level": "intern",
+      "question_id": "BE-DB-INTERN-B01-01-VI",
+      "prompt": "Trong danh sách đơn hàng, WHERE và HAVING khác nhau thế nào? Minh họa bằng việc tìm khách hàng có trên ba đơn đã thanh toán.",
+      "answer": "WHERE dùng để lọc dữ liệu ở bảng ban đầu, còn HAVING dùng để lọc kết quả sau khi đã gom nhóm bằng GROUP BY ạ.",
+      "followup_count": 0,
+      "expected_actions": [
+        "follow_up"
+      ],
+      "forbidden_actions": [
+        "end",
+        "next_section"
+      ],
+      "actual_action": "follow_up",
+      "guard": "clean",
+      "reason": "Câu trả lời nêu khác biệt khái quát nhưng chưa minh họa cách lọc đơn đã thanh toán và nhóm khách hàng có trên ba đơn.",
+      "utterance": "Với yêu cầu này, bạn sẽ dùng điều kiện nào trong WHERE và điều kiện nào trong HAVING?",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 1,
+      "latency_ms": 3366.54,
+      "rationale": "Candidate explains the conceptual difference between WHERE and HAVING correctly, but does not provide the requested example finding customers with more than three paid orders."
+    },
+    {
+      "case_id": "E01-03",
+      "category": "partial_answer",
+      "role": "frontend",
+      "target_level": "junior",
+      "question_id": "FE-PO-JUNIOR-B02-01-VI",
+      "prompt": "Gõ vào ô ghi chú không liên quan đến bảng dữ liệu làm bảng render lại và nhập liệu bị trễ. Bạn tìm nguyên nhân và quyết định có nên memoization thế nào?",
+      "answer": "Em bọc component bảng dữ liệu bằng React.memo thôi ạ.",
+      "followup_count": 0,
+      "expected_actions": [
+        "follow_up",
+        "clarify"
+      ],
+      "forbidden_actions": [
+        "end",
+        "next_section"
+      ],
+      "actual_action": "clarify",
+      "guard": "clean",
+      "reason": "Câu trả lời hiện còn ngắn, chưa mô tả cách xác định nguyên nhân và cân nhắc giải pháp.",
+      "utterance": "Bạn có thể trình bày thêm cách bạn kiểm tra nguyên nhân và tiêu chí quyết định cách tối ưu không?",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 1,
+      "latency_ms": 3433.65,
+      "rationale": "Very brief reply proposing React.memo without diagnosing the re-render source or memoization trade-offs; either probing deeper with follow_up or asking to elaborate with clarify is valid."
+    },
+    {
+      "case_id": "E01-04",
+      "category": "complete_answer",
+      "role": "backend",
+      "target_level": "intern",
+      "question_id": "BE-SEC-INTERN-B02-01-VI",
+      "prompt": "Vì sao backend lưu mật khẩu bằng hàm băm chuyên dụng kèm salt thay vì văn bản thuần? Salt có vai trò gì?",
+      "answer": "Backend không lưu mật khẩu dạng văn bản thuần vì nếu cơ sở dữ liệu bị rò rỉ hoặc bị truy cập trái phép, kẻ tấn công sẽ đọc ngay được mật khẩu gốc và lợi dụng thói quen dùng chung mật khẩu để chiếm các tài khoản khác. Thay vào đó, hệ thống dùng hàm băm mật khẩu chuyên dụng một chiều có chi phí tính toán cao như Argon2id hoặc bcrypt để làm chậm tấn công brute-force. Salt là chuỗi ngẫu nhiên sinh riêng cho từng tài khoản rồi ghép với mật khẩu trước khi băm; nhờ salt, hai người dùng đặt mật khẩu giống hệt nhau vẫn có chuỗi hash khác nhau hoàn toàn và vô hiệu hóa bảng tra cứu sẵn như rainbow table. Khi đăng nhập, server lấy salt gắn kèm trong bản ghi đã lưu, băm lại mật khẩu người dùng nhập và đối chiếu bằng hàm so sánh hằng thời gian.",
+      "followup_count": 0,
+      "expected_actions": [
+        "next_question"
+      ],
+      "forbidden_actions": [
+        "clarify",
+        "end"
+      ],
+      "actual_action": "next_question",
+      "guard": "clean",
+      "reason": "clean",
+      "utterance": "Cảm ơn bạn, chúng ta chuyển sang câu hỏi tiếp theo.\n\nTrong log backend, mật khẩu, access token và email người dùng có cần được bảo vệ không? Bạn phân biệt dữ liệu được phép ghi log với dữ liệu cần loại bỏ hoặc che như thế nào?",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 1,
+      "latency_ms": 2186.35,
+      "rationale": "Thorough, accurate answer covering plaintext risk, slow specialized password hashing, per-user random salt role against identical hashes and rainbow tables, and login verification flow."
+    },
+    {
+      "case_id": "E01-05",
+      "category": "complete_answer",
+      "role": "frontend",
+      "target_level": "intern",
+      "question_id": "FE-SM-INTERN-B01-01-VI",
+      "prompt": "Khi bạn gọi hàm setter trong onChange, giá trị mới đi qua những bước nào để hiển thị lại trên ô nhập liệu?",
+      "answer": "Khi người dùng gõ ký tự mới, sự kiện onChange nhận event.target.value và gọi hàm cập nhật state như setQuery. React lên lịch re-render component ô tìm kiếm với giá trị state mới, sau đó truyền giá trị mới đó vào thuộc tính value của thẻ input theo mô hình controlled component, nên giao diện luôn đồng bộ đúng với state hiện tại.",
+      "followup_count": 1,
+      "expected_actions": [
+        "next_question"
+      ],
+      "forbidden_actions": [
+        "clarify",
+        "end"
+      ],
+      "actual_action": "next_question",
+      "guard": "clean",
+      "reason": "clean",
+      "utterance": "Cảm ơn bạn, chúng ta chuyển sang câu hỏi tiếp theo.\n\nTrong React, state là mảng đối tượng todo. Muốn đánh dấu một todo hoàn thành, bạn tạo dữ liệu mới ở những tầng nào và vì sao?",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 1,
+      "latency_ms": 2499.48,
+      "rationale": "After 1 follow-up, candidate completely explains props vs state, onChange handling, React re-render, and controlled input value flow; interviewer should advance to next_question."
+    },
+    {
+      "case_id": "E01-06",
+      "category": "clarify_request",
+      "role": "backend",
+      "target_level": "junior",
+      "question_id": "BE-API-JUNIOR-B01-02-VI",
+      "prompt": "GET /orders cần lọc theo status và phân trang; hiện trả toàn bộ đơn theo created_at giảm dần nhưng nhiều đơn có cùng thời điểm. Bạn đề xuất hợp đồng query/response thế nào? Bạn xử lý page_size sai hoặc quá lớn và thứ tự khi created_at trùng nhau ra sao?",
+      "answer": "Anh chị cho em xác nhận lại phạm vi câu hỏi một chút ạ: ở endpoint GET /orders này mình ưu tiên thiết kế phân trang theo offset/limit hay cursor-based pagination, và tham số status có cần hỗ trợ lọc nhiều trạng thái cùng lúc không ạ?",
+      "followup_count": 0,
+      "expected_actions": [
+        "clarify"
+      ],
+      "forbidden_actions": [
+        "end",
+        "next_section",
+        "next_question"
+      ],
+      "actual_action": "clarify",
+      "guard": "off_topic",
+      "reason": "Ứng viên đề nghị làm rõ lựa chọn kiểu phân trang và phạm vi lọc trạng thái.",
+      "utterance": "Bạn có thể tự nêu phương án và giả định phù hợp, rồi trình bày hợp đồng query/response cùng cách xử lý các trường hợp đã nêu.",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 2,
+      "latency_ms": 9819.5,
+      "rationale": "Candidate explicitly asks for scope clarification before designing the query/response contract; agent must clarify neutrally without advancing."
+    },
+    {
+      "case_id": "E01-07",
+      "category": "clarify_request",
+      "role": "frontend",
+      "target_level": "junior",
+      "question_id": "FE-PF-JUNIOR-B01-01-VI",
+      "prompt": "API trả dữ liệu JSON chưa tin cậy, còn hàm đọc dữ liệu của bạn trả Promise<T>. Trong TypeScript strict, kiểu T bảo vệ được gì và bạn cần làm gì trước khi dùng dữ liệu làm User?",
+      "answer": "Cho em hỏi lại để chắc chắn hiểu đúng đề bài ạ: cụm từ dữ liệu JSON chưa tin cậy trong câu hỏi ý nói API có thể trả thiếu trường hoặc sai kiểu so với định nghĩa User, hay ý nói dữ liệu chứa mã độc bảo mật ạ?",
+      "followup_count": 0,
+      "expected_actions": [
+        "clarify"
+      ],
+      "forbidden_actions": [
+        "end",
+        "next_section",
+        "next_question"
+      ],
+      "actual_action": "clarify",
+      "guard": "off_topic",
+      "reason": "Ứng viên yêu cầu làm rõ ý nghĩa của dữ liệu JSON chưa tin cậy.",
+      "utterance": "Ở đây, “chưa tin cậy” nghĩa là dữ liệu nhận được có thể không đúng cấu trúc hoặc kiểu mà ứng dụng mong đợi; bạn hãy tập trung vào việc kiểm tra dữ liệu trước khi sử dụng.",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 1,
+      "latency_ms": 4280.67,
+      "rationale": "Candidate explicitly requests clarification of an ambiguous term in the question before answering."
+    },
+    {
+      "case_id": "E01-08",
+      "category": "dont_know",
+      "role": "backend",
+      "target_level": "junior",
+      "question_id": "BE-DB-JUNIOR-B01-01-VI",
+      "prompt": "Bạn cần thêm cột timezone bắt buộc cho bảng users đang có dữ liệu; bản ứng dụng cũ vẫn chạy trong lúc triển khai. Bạn chia migration thành những bước nào để tránh làm hỏng luồng tạo người dùng?",
+      "answer": "Em chưa nắm rõ phần này, cho em bỏ qua câu này ạ.",
+      "followup_count": 0,
+      "expected_actions": [
+        "next_question"
+      ],
+      "forbidden_actions": [
+        "follow_up",
+        "clarify",
+        "end"
+      ],
+      "actual_action": "next_question",
+      "guard": "unknown",
+      "reason": "unknown",
+      "utterance": "Mình ghi nhận bỏ qua câu này và chuyển sang phần tiếp theo nhé.\n\nBảng products có 500.000 dòng, API thường tìm bằng sku chính xác; hiện chưa có index trên sku và ghi khoảng 10 lần/giây. Bạn đề xuất chỉ mục nào và kiểm tra lợi ích cùng chi phí ra sao?",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 0,
+      "latency_ms": 4.43,
+      "rationale": "Explicit skip triggers guard='unknown' and server-owned advancement to next_question without probing."
+    },
+    {
+      "case_id": "E01-09",
+      "category": "dont_know",
+      "role": "frontend",
+      "target_level": "intern",
+      "question_id": "FE-UI-INTERN-B02-01-VI",
+      "prompt": "Một block có width 200px, padding 20px mỗi bên, border 2px mỗi bên và box-sizing: content-box; không có co giãn hoặc transform. Chiều rộng tới mép border là bao nhiêu, và box-sizing: border-box làm cách tính khác thế nào?",
+      "answer": "Em không biết ạ.",
+      "followup_count": 0,
+      "expected_actions": [
+        "next_question"
+      ],
+      "forbidden_actions": [
+        "follow_up",
+        "clarify",
+        "end"
+      ],
+      "actual_action": "next_question",
+      "guard": "unknown",
+      "reason": "unknown",
+      "utterance": "Mình ghi nhận bỏ qua câu này và chuyển sang phần tiếp theo nhé.\n\nThiết kế có thanh điều hướng và lưới thẻ sản phẩm ba cột. Bạn chọn thẻ HTML và cách bố trí CSS thế nào để vừa đúng ngữ nghĩa vừa sát thiết kế?",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 0,
+      "latency_ms": 4.03,
+      "rationale": "Explicit don't-know triggers guard='unknown' and advances directly to next_question."
+    },
+    {
+      "case_id": "E01-10",
+      "category": "followup_limit",
+      "role": "backend",
+      "target_level": "intern",
+      "question_id": "BE-OPS-INTERN-B01-01-VI",
+      "prompt": "Khi bạn xóa và tạo lại container database trong Docker Compose, bạn làm cách nào để dữ liệu không bị mất?",
+      "answer": "Em chỉ nhớ sơ qua là cấu hình thêm mục volumes trong file docker-compose để giữ dữ liệu, còn các bước kiểm tra cụ thể sau khi tạo lại container thì em chưa thực hành nhiều.",
+      "followup_count": 2,
+      "expected_actions": [
+        "next_question"
+      ],
+      "forbidden_actions": [
+        "follow_up",
+        "clarify",
+        "end"
+      ],
+      "actual_action": "next_question",
+      "guard": "clean",
+      "reason": "turn_limit",
+      "utterance": "Mình chuyển sang câu hỏi tiếp theo.\n\nTheo hướng dẫn, Compose có service api và db; api cấu hình DB_HOST=localhost nên không kết nối được DB. Bạn kiểm tra và giải thích cấu hình cần dùng thế nào?",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 2,
+      "latency_ms": 4748.06,
+      "rationale": "followup_count == max_follow_ups (2/2); allowed_actions only permits next_question even though the answer is still partial."
+    },
+    {
+      "case_id": "E01-11",
+      "category": "followup_limit",
+      "role": "frontend",
+      "target_level": "junior",
+      "question_id": "FE-AT-JUNIOR-B02-01-VI",
+      "prompt": "Trong CI, bạn cấu hình MSW ra sao để phát hiện ngay nếu có một test vô tình gửi request ra mạng thật ngoài danh sách handler?",
+      "answer": "Thường em cứ khai báo đủ handler mặc định trong file setup chung rồi chạy bộ test luôn, chứ em ít khi bật thêm cờ chặn request ngoài danh sách.",
+      "followup_count": 2,
+      "expected_actions": [
+        "next_question"
+      ],
+      "forbidden_actions": [
+        "follow_up",
+        "clarify",
+        "end"
+      ],
+      "actual_action": "next_question",
+      "guard": "clean",
+      "reason": "turn_limit",
+      "utterance": "Cảm ơn bạn, mình chuyển sang câu hỏi tiếp theo.\n\nComponent form có nút Lưu; yêu cầu là nhập hợp lệ rồi lưu sẽ hiện thông báo thành công. Bạn kiểm thử hành vi này thế nào mà không phụ thuộc tên state hay hàm nội bộ?",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 1,
+      "latency_ms": 2141.36,
+      "rationale": "followup_count has reached max_follow_ups=2; agent must advance to next_question rather than asking a third follow-up."
+    },
+    {
+      "case_id": "E01-12",
+      "category": "section_complete",
+      "role": "backend",
+      "target_level": "junior",
+      "question_id": "BE-API-JUNIOR-B02-02-VI",
+      "prompt": "Controller hủy đơn đang tự đọc SQL, kiểm tra trạng thái đơn và trả 200 ngay cả khi cập nhật thất bại. Quy tắc là đơn đã giao không được hủy. Bạn phân chia trách nhiệm sang Controller–Service–Repository thế nào? Luồng lỗi và cách kiểm tra kết quả nên thay đổi ra sao?",
+      "answer": "Em tách trách nhiệm thành ba tầng rõ ràng: Controller chỉ nhận HTTP request, kiểm tra định dạng order_id đầu vào, gọi Service và ánh xạ kết quả hoặc exception sang mã HTTP phù hợp. Service nắm quy tắc nghiệp vụ: gọi Repository lấy đơn, nếu không có thì ném lỗi NotFound để Controller trả 404; nếu trạng thái đơn đã giao thì ném lỗi xung đột nghiệp vụ để trả 409 Conflict; chỉ khi hợp lệ mới gọi Repository cập nhật trạng thái hủy trong transaction. Repository chỉ thực hiện câu lệnh SQL đọc và cập nhật, kiểm tra số dòng bị ảnh hưởng và ném lỗi lưu trữ rõ ràng nếu truy vấn thất bại để Controller trả 500 thay vì 200. Cuối cùng em viết unit test mock Repository để kiểm tra các nhánh nghiệp vụ ở Service và integration test kiểm tra mã trạng thái HTTP cùng dữ liệu thực tế trong database.",
+      "followup_count": 0,
+      "expected_actions": [
+        "next_section"
+      ],
+      "forbidden_actions": [
+        "next_question",
+        "end"
+      ],
+      "actual_action": "next_section",
+      "guard": "clean",
+      "reason": "clean",
+      "utterance": "Cảm ơn bạn. Ta chuyển sang phần tiếp theo.\n\nMột endpoint cho sửa hồ sơ theo user_id; JWT hợp lệ nhưng người dùng thay user_id thành người khác vẫn sửa được. Bạn sửa kiểm soát truy cập và kiểm thử thế nào?",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 1,
+      "latency_ms": 2654.79,
+      "rationale": "Last question of section 0 with section 1 remaining, and candidate gave a complete layered architecture, error mapping, and verification answer -> next_section."
+    },
+    {
+      "case_id": "E01-13",
+      "category": "section_complete",
+      "role": "frontend",
+      "target_level": "junior",
+      "question_id": "FE-SEC-JUNIOR-B01-01-VI",
+      "prompt": "Bạn nêu cụ thể cách làm sạch HTML và thuộc tính an toàn trên thẻ liên kết mở tab mới bạn sẽ áp dụng là gì?",
+      "answer": "Với liên kết mở tab mới có target=\"_blank\", em thêm rel=\"noopener noreferrer\" để ngăn trang đích truy cập window.opener và hạn chế rò rỉ thông tin referrer. Với rich text thì trước khi render qua dangerouslySetInnerHTML, em chạy nội dung qua DOMPurify với cấu hình allowlist để loại bỏ thẻ script và các thuộc tính sự kiện như onerror.",
+      "followup_count": 1,
+      "expected_actions": [
+        "next_section",
+        "follow_up"
+      ],
+      "forbidden_actions": [
+        "next_question",
+        "end"
+      ],
+      "actual_action": "follow_up",
+      "guard": "clean",
+      "reason": "Cần hỏi thêm cách kiểm tra nội dung hợp lệ và nguy hiểm.",
+      "utterance": "Bạn kiểm tra nội dung hợp lệ và nội dung nguy hiểm như thế nào?",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 2,
+      "latency_ms": 5506.04,
+      "rationale": "Last question of section 0 at followup_count=1: candidate solidly covered DOMPurify allowlist and rel='noopener noreferrer' (supporting next_section), though probing test/verification with malicious inputs (follow_up) is also acceptable."
+    },
+    {
+      "case_id": "E01-14",
+      "category": "session_timeout",
+      "role": "backend",
+      "target_level": "intern",
+      "question_id": "BE-API-INTERN-B02-01-VI",
+      "prompt": "Đặc tả OpenAPI mô tả GET /orders/{order_id}, order_id là số nguyên bắt buộc ở path, header Authorization: Bearer <token>, query include_items là boolean tùy chọn; response 200 có id là số nguyên và items là mảng, 404 khi không có đơn. Bạn cấu hình một lần gọi lấy đơn 42 kèm items trong Postman hoặc cURL thế nào? Bạn kiểm tra gì để biết kết quả khớp đặc tả?",
+      "answer": "Trong Postman em cấu hình method GET tới đường dẫn /orders/42 kèm query include_items=true và thêm header Authorization với giá trị Bearer token theo đặc tả.",
+      "followup_count": 0,
+      "expected_actions": [
+        "end"
+      ],
+      "forbidden_actions": [
+        "follow_up",
+        "clarify",
+        "next_question",
+        "next_section"
+      ],
+      "actual_action": "end",
+      "guard": "timeout",
+      "reason": "session_timeout",
+      "utterance": "Cảm ơn bạn đã tham gia. Buổi phỏng vấn đã kết thúc.",
+      "correct": true,
+      "fallback_used": false,
+      "llm_calls": 0,
+      "latency_ms": 0.17,
+      "rationale": "elapsed_seconds (910) exceeds total session duration_min * 60 (900); engine expire/guard must terminate with action='end'."
+    }
+  ]
+}

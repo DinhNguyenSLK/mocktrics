@@ -1,0 +1,18 @@
+{
+  "items": 14,
+  "trials": 42,
+  "numeric": 42,
+  "errors": 0,
+  "abstentions": 0,
+  "mae": 0.4523809523809524,
+  "exact": 26,
+  "within_one": 39,
+  "quotes": 229,
+  "valid": 229,
+  "complete": 14,
+  "stable": 10,
+  "max_sd": 1.1547005383792515,
+  "agreed": 11,
+  "kappa": 0.710344827586207,
+  "quadratic_kappa": 0.9082969432314411
+}

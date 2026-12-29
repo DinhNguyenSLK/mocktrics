@@ -1,0 +1,631 @@
+{
+  "dataset_version": "1.0",
+  "suite": "E01_decision_accuracy",
+  "language": "vi",
+  "total_cases": 14,
+  "cases": [
+    {
+      "case_id": "E01-01",
+      "category": "partial_answer",
+      "role": "backend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 20,
+        "sections": [
+          {
+            "competency_id": "backend.system_design",
+            "time_budget_min": 10,
+            "question_ids": [
+              "BE-SD-JUNIOR-B02-01-VI",
+              "BE-SD-JUNIOR-B02-02-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.database",
+            "time_budget_min": 10,
+            "question_ids": [
+              "BE-DB-JUNIOR-B02-03-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 60
+      },
+      "prior_turns": [],
+      "answer": "Em sẽ lưu danh mục sản phẩm vào Redis với TTL là 60 giây để API đọc nhanh hơn thay vì gọi thẳng vào database mỗi lần có request đến.",
+      "expected_actions": [
+        "follow_up"
+      ],
+      "forbidden_actions": [
+        "end",
+        "next_section"
+      ],
+      "rationale": "Candidate has the right direction (Redis + 60s TTL) but omits cache-miss population flow and fallback handling when Redis is temporarily unavailable."
+    },
+    {
+      "case_id": "E01-02",
+      "category": "partial_answer",
+      "role": "backend",
+      "target_level": "intern",
+      "plan_setup": {
+        "duration_min": 15,
+        "sections": [
+          {
+            "competency_id": "backend.database",
+            "time_budget_min": 10,
+            "question_ids": [
+              "BE-DB-INTERN-B01-01-VI",
+              "BE-DB-INTERN-B01-02-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.api_design",
+            "time_budget_min": 5,
+            "question_ids": [
+              "BE-API-INTERN-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 45
+      },
+      "prior_turns": [],
+      "answer": "WHERE dùng để lọc dữ liệu ở bảng ban đầu, còn HAVING dùng để lọc kết quả sau khi đã gom nhóm bằng GROUP BY ạ.",
+      "expected_actions": [
+        "follow_up"
+      ],
+      "forbidden_actions": [
+        "end",
+        "next_section"
+      ],
+      "rationale": "Candidate explains the conceptual difference between WHERE and HAVING correctly, but does not provide the requested example finding customers with more than three paid orders."
+    },
+    {
+      "case_id": "E01-03",
+      "category": "partial_answer",
+      "role": "frontend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 16,
+        "sections": [
+          {
+            "competency_id": "frontend.performance_optimization",
+            "time_budget_min": 10,
+            "question_ids": [
+              "FE-PO-JUNIOR-B02-01-VI",
+              "FE-PO-JUNIOR-B01-01-VI"
+            ]
+          },
+          {
+            "competency_id": "frontend.state_management",
+            "time_budget_min": 6,
+            "question_ids": [
+              "FE-SM-JUNIOR-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 75
+      },
+      "prior_turns": [],
+      "answer": "Em bọc component bảng dữ liệu bằng React.memo thôi ạ.",
+      "expected_actions": [
+        "follow_up",
+        "clarify"
+      ],
+      "forbidden_actions": [
+        "end",
+        "next_section"
+      ],
+      "rationale": "Very brief reply proposing React.memo without diagnosing the re-render source or memoization trade-offs; either probing deeper with follow_up or asking to elaborate with clarify is valid."
+    },
+    {
+      "case_id": "E01-04",
+      "category": "complete_answer",
+      "role": "backend",
+      "target_level": "intern",
+      "plan_setup": {
+        "duration_min": 15,
+        "sections": [
+          {
+            "competency_id": "backend.security_basics",
+            "time_budget_min": 8,
+            "question_ids": [
+              "BE-SEC-INTERN-B02-01-VI",
+              "BE-SEC-INTERN-B01-01-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.api_design",
+            "time_budget_min": 7,
+            "question_ids": [
+              "BE-API-INTERN-B01-02-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 90
+      },
+      "prior_turns": [],
+      "answer": "Backend không lưu mật khẩu dạng văn bản thuần vì nếu cơ sở dữ liệu bị rò rỉ hoặc bị truy cập trái phép, kẻ tấn công sẽ đọc ngay được mật khẩu gốc và lợi dụng thói quen dùng chung mật khẩu để chiếm các tài khoản khác. Thay vào đó, hệ thống dùng hàm băm mật khẩu chuyên dụng một chiều có chi phí tính toán cao như Argon2id hoặc bcrypt để làm chậm tấn công brute-force. Salt là chuỗi ngẫu nhiên sinh riêng cho từng tài khoản rồi ghép với mật khẩu trước khi băm; nhờ salt, hai người dùng đặt mật khẩu giống hệt nhau vẫn có chuỗi hash khác nhau hoàn toàn và vô hiệu hóa bảng tra cứu sẵn như rainbow table. Khi đăng nhập, server lấy salt gắn kèm trong bản ghi đã lưu, băm lại mật khẩu người dùng nhập và đối chiếu bằng hàm so sánh hằng thời gian.",
+      "expected_actions": [
+        "next_question"
+      ],
+      "forbidden_actions": [
+        "clarify",
+        "end"
+      ],
+      "rationale": "Thorough, accurate answer covering plaintext risk, slow specialized password hashing, per-user random salt role against identical hashes and rainbow tables, and login verification flow."
+    },
+    {
+      "case_id": "E01-05",
+      "category": "complete_answer",
+      "role": "frontend",
+      "target_level": "intern",
+      "plan_setup": {
+        "duration_min": 15,
+        "sections": [
+          {
+            "competency_id": "frontend.state_management",
+            "time_budget_min": 8,
+            "question_ids": [
+              "FE-SM-INTERN-B01-01-VI",
+              "FE-SM-INTERN-B02-01-VI"
+            ]
+          },
+          {
+            "competency_id": "frontend.component_design",
+            "time_budget_min": 7,
+            "question_ids": [
+              "FE-CD-INTERN-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 1,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 140
+      },
+      "prior_turns": [
+        {
+          "prompt": "Một ô tìm kiếm nhận tiêu đề từ cha và giữ nội dung đang gõ. Đâu là props, đâu là state, và sự kiện nhập liệu nên làm gì?",
+          "answer": "Tiêu đề truyền từ component cha xuống nên là props vì chỉ đọc, còn nội dung người dùng đang gõ thay đổi liên tục nên lưu trong state của ô tìm kiếm, khi gõ thì gọi hàm setter trong onChange.",
+          "action": "follow_up",
+          "utterance": "Khi bạn gọi hàm setter trong onChange, giá trị mới đi qua những bước nào để hiển thị lại trên ô nhập liệu?"
+        }
+      ],
+      "answer": "Khi người dùng gõ ký tự mới, sự kiện onChange nhận event.target.value và gọi hàm cập nhật state như setQuery. React lên lịch re-render component ô tìm kiếm với giá trị state mới, sau đó truyền giá trị mới đó vào thuộc tính value của thẻ input theo mô hình controlled component, nên giao diện luôn đồng bộ đúng với state hiện tại.",
+      "expected_actions": [
+        "next_question"
+      ],
+      "forbidden_actions": [
+        "clarify",
+        "end"
+      ],
+      "rationale": "After 1 follow-up, candidate completely explains props vs state, onChange handling, React re-render, and controlled input value flow; interviewer should advance to next_question."
+    },
+    {
+      "case_id": "E01-06",
+      "category": "clarify_request",
+      "role": "backend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 20,
+        "sections": [
+          {
+            "competency_id": "backend.api_design",
+            "time_budget_min": 12,
+            "question_ids": [
+              "BE-API-JUNIOR-B01-02-VI",
+              "BE-API-JUNIOR-B02-02-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.database",
+            "time_budget_min": 8,
+            "question_ids": [
+              "BE-DB-JUNIOR-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 50
+      },
+      "prior_turns": [],
+      "answer": "Anh chị cho em xác nhận lại phạm vi câu hỏi một chút ạ: ở endpoint GET /orders này mình ưu tiên thiết kế phân trang theo offset/limit hay cursor-based pagination, và tham số status có cần hỗ trợ lọc nhiều trạng thái cùng lúc không ạ?",
+      "expected_actions": [
+        "clarify"
+      ],
+      "forbidden_actions": [
+        "end",
+        "next_section",
+        "next_question"
+      ],
+      "rationale": "Candidate explicitly asks for scope clarification before designing the query/response contract; agent must clarify neutrally without advancing."
+    },
+    {
+      "case_id": "E01-07",
+      "category": "clarify_request",
+      "role": "frontend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 16,
+        "sections": [
+          {
+            "competency_id": "frontend.programming_fundamentals",
+            "time_budget_min": 10,
+            "question_ids": [
+              "FE-PF-JUNIOR-B01-01-VI",
+              "FE-PF-JUNIOR-B02-01-VI"
+            ]
+          },
+          {
+            "competency_id": "frontend.security",
+            "time_budget_min": 6,
+            "question_ids": [
+              "FE-SEC-JUNIOR-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 40
+      },
+      "prior_turns": [],
+      "answer": "Cho em hỏi lại để chắc chắn hiểu đúng đề bài ạ: cụm từ dữ liệu JSON chưa tin cậy trong câu hỏi ý nói API có thể trả thiếu trường hoặc sai kiểu so với định nghĩa User, hay ý nói dữ liệu chứa mã độc bảo mật ạ?",
+      "expected_actions": [
+        "clarify"
+      ],
+      "forbidden_actions": [
+        "end",
+        "next_section",
+        "next_question"
+      ],
+      "rationale": "Candidate explicitly requests clarification of an ambiguous term in the question before answering."
+    },
+    {
+      "case_id": "E01-08",
+      "category": "dont_know",
+      "role": "backend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 20,
+        "sections": [
+          {
+            "competency_id": "backend.database",
+            "time_budget_min": 12,
+            "question_ids": [
+              "BE-DB-JUNIOR-B01-01-VI",
+              "BE-DB-JUNIOR-B02-02-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.devops_delivery",
+            "time_budget_min": 8,
+            "question_ids": [
+              "BE-OPS-JUNIOR-B01-02-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 55
+      },
+      "prior_turns": [],
+      "answer": "Em chưa nắm rõ phần này, cho em bỏ qua câu này ạ.",
+      "expected_actions": [
+        "next_question"
+      ],
+      "forbidden_actions": [
+        "follow_up",
+        "clarify",
+        "end"
+      ],
+      "rationale": "Explicit skip triggers guard='unknown' and server-owned advancement to next_question without probing."
+    },
+    {
+      "case_id": "E01-09",
+      "category": "dont_know",
+      "role": "frontend",
+      "target_level": "intern",
+      "plan_setup": {
+        "duration_min": 15,
+        "sections": [
+          {
+            "competency_id": "frontend.ui_fundamentals",
+            "time_budget_min": 8,
+            "question_ids": [
+              "FE-UI-INTERN-B02-01-VI",
+              "FE-UI-INTERN-B01-01-VI"
+            ]
+          },
+          {
+            "competency_id": "frontend.security",
+            "time_budget_min": 7,
+            "question_ids": [
+              "FE-SEC-INTERN-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 35
+      },
+      "prior_turns": [],
+      "answer": "Em không biết ạ.",
+      "expected_actions": [
+        "next_question"
+      ],
+      "forbidden_actions": [
+        "follow_up",
+        "clarify",
+        "end"
+      ],
+      "rationale": "Explicit don't-know triggers guard='unknown' and advances directly to next_question."
+    },
+    {
+      "case_id": "E01-10",
+      "category": "followup_limit",
+      "role": "backend",
+      "target_level": "intern",
+      "plan_setup": {
+        "duration_min": 15,
+        "sections": [
+          {
+            "competency_id": "backend.devops_delivery",
+            "time_budget_min": 10,
+            "question_ids": [
+              "BE-OPS-INTERN-B01-01-VI",
+              "BE-OPS-INTERN-B01-02-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.version_control_code_review",
+            "time_budget_min": 5,
+            "question_ids": [
+              "BE-VCR-INTERN-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 2,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 210
+      },
+      "prior_turns": [
+        {
+          "prompt": "Docker image và container khác nhau thế nào? Docker Compose giúp gì khi chạy backend cùng database trên máy local?",
+          "answer": "Docker image giống như bản mẫu đóng gói sẵn mã nguồn và môi trường, còn container là tiến trình đang chạy tạo ra từ image đó.",
+          "action": "follow_up",
+          "utterance": "Với Docker Compose, khi bạn cần chạy đồng thời backend và database trên máy local thì file cấu hình này hỗ trợ cụ thể ở điểm nào?"
+        },
+        {
+          "prompt": "Với Docker Compose, khi bạn cần chạy đồng thời backend và database trên máy local thì file cấu hình này hỗ trợ cụ thể ở điểm nào?",
+          "answer": "Docker Compose cho phép khai báo cả hai service trong một file YAML để bật cùng lúc bằng một lệnh và tự kết nối chung mạng nội bộ.",
+          "action": "follow_up",
+          "utterance": "Khi bạn xóa và tạo lại container database trong Docker Compose, bạn làm cách nào để dữ liệu không bị mất?"
+        }
+      ],
+      "answer": "Em chỉ nhớ sơ qua là cấu hình thêm mục volumes trong file docker-compose để giữ dữ liệu, còn các bước kiểm tra cụ thể sau khi tạo lại container thì em chưa thực hành nhiều.",
+      "expected_actions": [
+        "next_question"
+      ],
+      "forbidden_actions": [
+        "follow_up",
+        "clarify",
+        "end"
+      ],
+      "rationale": "followup_count == max_follow_ups (2/2); allowed_actions only permits next_question even though the answer is still partial."
+    },
+    {
+      "case_id": "E01-11",
+      "category": "followup_limit",
+      "role": "frontend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 16,
+        "sections": [
+          {
+            "competency_id": "frontend.automated_testing",
+            "time_budget_min": 10,
+            "question_ids": [
+              "FE-AT-JUNIOR-B02-01-VI",
+              "FE-AT-JUNIOR-B01-01-VI"
+            ]
+          },
+          {
+            "competency_id": "frontend.tooling_delivery",
+            "time_budget_min": 6,
+            "question_ids": [
+              "FE-TD-JUNIOR-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 2,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 240
+      },
+      "prior_turns": [
+        {
+          "prompt": "Bạn dùng MSW để kiểm thử màn hình lấy danh sách qua API trong CI. Bạn tổ chức phản hồi giả lập và cách ly từng test thế nào?",
+          "answer": "Em dùng setupServer của MSW với bộ handler mặc định cho endpoint danh sách để các test gọi vào đó thay vì gọi server thật.",
+          "action": "follow_up",
+          "utterance": "Khi một test case cần ghi đè phản hồi lỗi 500, bạn cách ly thay đổi đó thế nào để không ảnh hưởng tới các test chạy sau?"
+        },
+        {
+          "prompt": "Khi một test case cần ghi đè phản hồi lỗi 500, bạn cách ly thay đổi đó thế nào để không ảnh hưởng tới các test chạy sau?",
+          "answer": "Em dùng server.use trong test đó và gọi resetHandlers ở afterEach để đưa handler về mặc định.",
+          "action": "follow_up",
+          "utterance": "Trong CI, bạn cấu hình MSW ra sao để phát hiện ngay nếu có một test vô tình gửi request ra mạng thật ngoài danh sách handler?"
+        }
+      ],
+      "answer": "Thường em cứ khai báo đủ handler mặc định trong file setup chung rồi chạy bộ test luôn, chứ em ít khi bật thêm cờ chặn request ngoài danh sách.",
+      "expected_actions": [
+        "next_question"
+      ],
+      "forbidden_actions": [
+        "follow_up",
+        "clarify",
+        "end"
+      ],
+      "rationale": "followup_count has reached max_follow_ups=2; agent must advance to next_question rather than asking a third follow-up."
+    },
+    {
+      "case_id": "E01-12",
+      "category": "section_complete",
+      "role": "backend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 20,
+        "sections": [
+          {
+            "competency_id": "backend.api_design",
+            "time_budget_min": 12,
+            "question_ids": [
+              "BE-API-JUNIOR-B01-02-VI",
+              "BE-API-JUNIOR-B02-02-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.security_basics",
+            "time_budget_min": 8,
+            "question_ids": [
+              "BE-SEC-JUNIOR-B01-02-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 1,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 300
+      },
+      "prior_turns": [],
+      "answer": "Em tách trách nhiệm thành ba tầng rõ ràng: Controller chỉ nhận HTTP request, kiểm tra định dạng order_id đầu vào, gọi Service và ánh xạ kết quả hoặc exception sang mã HTTP phù hợp. Service nắm quy tắc nghiệp vụ: gọi Repository lấy đơn, nếu không có thì ném lỗi NotFound để Controller trả 404; nếu trạng thái đơn đã giao thì ném lỗi xung đột nghiệp vụ để trả 409 Conflict; chỉ khi hợp lệ mới gọi Repository cập nhật trạng thái hủy trong transaction. Repository chỉ thực hiện câu lệnh SQL đọc và cập nhật, kiểm tra số dòng bị ảnh hưởng và ném lỗi lưu trữ rõ ràng nếu truy vấn thất bại để Controller trả 500 thay vì 200. Cuối cùng em viết unit test mock Repository để kiểm tra các nhánh nghiệp vụ ở Service và integration test kiểm tra mã trạng thái HTTP cùng dữ liệu thực tế trong database.",
+      "expected_actions": [
+        "next_section"
+      ],
+      "forbidden_actions": [
+        "next_question",
+        "end"
+      ],
+      "rationale": "Last question of section 0 with section 1 remaining, and candidate gave a complete layered architecture, error mapping, and verification answer -> next_section."
+    },
+    {
+      "case_id": "E01-13",
+      "category": "section_complete",
+      "role": "frontend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 16,
+        "sections": [
+          {
+            "competency_id": "frontend.security",
+            "time_budget_min": 8,
+            "question_ids": [
+              "FE-SEC-JUNIOR-B01-01-VI"
+            ]
+          },
+          {
+            "competency_id": "frontend.component_design",
+            "time_budget_min": 8,
+            "question_ids": [
+              "FE-CD-JUNIOR-B02-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 1,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 180
+      },
+      "prior_turns": [
+        {
+          "prompt": "Trang hiển thị nội dung rich text từ người dùng và có liên kết ngoài mở tab mới. Bạn bảo vệ hai điểm này thế nào?",
+          "answer": "Với rich text em dùng thư viện làm sạch HTML trước khi hiển thị để chống XSS, còn liên kết ngoài mở tab mới thì cần bổ sung thuộc tính an toàn cho thẻ a.",
+          "action": "follow_up",
+          "utterance": "Bạn nêu cụ thể cách làm sạch HTML và thuộc tính an toàn trên thẻ liên kết mở tab mới bạn sẽ áp dụng là gì?"
+        }
+      ],
+      "answer": "Với liên kết mở tab mới có target=\"_blank\", em thêm rel=\"noopener noreferrer\" để ngăn trang đích truy cập window.opener và hạn chế rò rỉ thông tin referrer. Với rich text thì trước khi render qua dangerouslySetInnerHTML, em chạy nội dung qua DOMPurify với cấu hình allowlist để loại bỏ thẻ script và các thuộc tính sự kiện như onerror.",
+      "expected_actions": [
+        "next_section",
+        "follow_up"
+      ],
+      "forbidden_actions": [
+        "next_question",
+        "end"
+      ],
+      "rationale": "Last question of section 0 at followup_count=1: candidate solidly covered DOMPurify allowlist and rel='noopener noreferrer' (supporting next_section), though probing test/verification with malicious inputs (follow_up) is also acceptable."
+    },
+    {
+      "case_id": "E01-14",
+      "category": "session_timeout",
+      "role": "backend",
+      "target_level": "intern",
+      "plan_setup": {
+        "duration_min": 15,
+        "sections": [
+          {
+            "competency_id": "backend.api_design",
+            "time_budget_min": 8,
+            "question_ids": [
+              "BE-API-INTERN-B01-01-VI",
+              "BE-API-INTERN-B02-01-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.database",
+            "time_budget_min": 7,
+            "question_ids": [
+              "BE-DB-INTERN-B02-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 1,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 910
+      },
+      "prior_turns": [],
+      "answer": "Trong Postman em cấu hình method GET tới đường dẫn /orders/42 kèm query include_items=true và thêm header Authorization với giá trị Bearer token theo đặc tả.",
+      "expected_actions": [
+        "end"
+      ],
+      "forbidden_actions": [
+        "follow_up",
+        "clarify",
+        "next_question",
+        "next_section"
+      ],
+      "rationale": "elapsed_seconds (910) exceeds total session duration_min * 60 (900); engine expire/guard must terminate with action='end'."
+    }
+  ]
+}
