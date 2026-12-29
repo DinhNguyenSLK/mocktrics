@@ -6,7 +6,7 @@ from pathlib import Path
 import yaml
 from pydantic import TypeAdapter, ValidationError
 
-from .schemas import LEVELS, ROLES, Case, Record
+from .schemas import ROLES, Case, Record
 
 
 def children(directory: Path) -> dict[str, Path]:
@@ -54,26 +54,23 @@ def read_yaml[T: Record](path: Path, model: type[T]) -> T:
         raise ValueError(f"Invalid {model.__name__} in {path.name}") from None
 
 
-def records[T: Record](directory: Path, model: type[T]) -> Iterator[tuple[str, str, T]]:
-    roles = children(directory)
-    if roles.keys() != set(ROLES):
+def records[T: Record](directory: Path, model: type[T]) -> Iterator[tuple[str, T]]:
+    files = children(directory)
+    allowed = {f"{role}.jsonl" for role in ROLES}
+    if files.keys() != allowed:
         raise ValueError(f"Invalid roles in {directory.name}")
-    allowed = {f"{level}.jsonl" for level in LEVELS}
-    for role, folder in roles.items():
-        files = children(folder)
-        if files.keys() != allowed:
-            raise ValueError(f"Invalid levels in {directory.name}/{role}")
-        for path in files.values():
-            for line, value in enumerate(read_text(path).splitlines(), 1):
-                if not value.strip():
-                    continue
-                try:
-                    record = model.model_validate_json(value)
-                except ValidationError:
-                    raise ValueError(
-                        f"Invalid {model.__name__} in {role}/{path.name}:{line}"
-                    ) from None
-                yield role, path.stem, record
+    for path in sorted(files.values()):
+        role = path.stem
+        for line, value in enumerate(read_text(path).splitlines(), 1):
+            if not value.strip():
+                continue
+            try:
+                record = model.model_validate_json(value)
+            except ValidationError:
+                raise ValueError(
+                    f"Invalid {model.__name__} in {path.name}:{line}"
+                ) from None
+            yield role, record
 
 
 def read_cases[T: Case](path: Path, model: type[T]) -> list[T]:

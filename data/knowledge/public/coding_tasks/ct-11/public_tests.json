@@ -1,0 +1,5 @@
+[
+  {"id": "public_1", "input": [[1, -1, 1], 1], "expected": 3},
+  {"id": "public_2", "input": [[0, 0, 0], 0], "expected": 6},
+  {"id": "public_3", "input": [[1, 2], 4], "expected": 0}
+]

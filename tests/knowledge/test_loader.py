@@ -13,9 +13,9 @@ CORPUS = Path(__file__).resolve().parents[2] / "data" / "knowledge"
 def test_filtered_corpus_is_consistent() -> None:
     counts = validate_knowledge(CORPUS)
 
-    assert counts["questions"] == counts["question_keys"] == 203
+    assert counts["coding_tasks"] == 10
+    assert counts["questions"] == counts["question_keys"] == 545
     assert counts["competencies"] == counts["rubrics"] == 19
-    assert counts["coding_tasks"] == 5
 
 
 @pytest.fixture
@@ -30,13 +30,14 @@ def test_public_loader_works_without_private_files(public_root: Path) -> None:
     assert {q.language for q in public.questions.values()} == {"vi"}
     assert {q.role for q in public.questions.values()} == {"backend", "frontend"}
     assert {q.difficulty for q in public.questions.values()} == {"easy", "medium", "hard"}
-    assert len(public.coding_tasks) == 5
+    assert len(public.coding_tasks) == 10
 
 
 @pytest.mark.parametrize(
     ("field", "value"),
     [
         ("role", "data_analyst"),
+        ("difficulty", "expert"),
         ("level", "senior"),
         ("language", "en"),
         ("competency_id", "backend.unknown"),
@@ -46,14 +47,14 @@ def test_public_loader_works_without_private_files(public_root: Path) -> None:
 def test_rejects_invalid_public_question(
     public_root: Path, field: str, value: object
 ) -> None:
-    path = public_root / "public/question_bank/backend/intern.jsonl"
+    path = public_root / "public/question_bank/backend.jsonl"
     lines = path.read_text(encoding="utf-8").splitlines()
     question = json.loads(lines[0])
     question[field] = value
     lines[0] = json.dumps(question)
     path.write_text("\n".join(lines), encoding="utf-8")
 
-    with pytest.raises(ValueError, match=r"backend/intern\.jsonl") as error:
+    with pytest.raises(ValueError, match=r"backend\.jsonl") as error:
         load_public(public_root)
     assert "private_marker" not in str(error.value)
 
@@ -65,7 +66,7 @@ def append_record_copy(path: Path, **updates: str) -> None:
 
 
 def test_rejects_duplicate_question(public_root: Path) -> None:
-    append_record_copy(public_root / "public/question_bank/backend/intern.jsonl")
+    append_record_copy(public_root / "public/question_bank/backend.jsonl")
 
     with pytest.raises(ValueError, match="duplicate"):
         load_public(public_root)
@@ -78,18 +79,18 @@ def full_root(public_root: Path) -> Path:
 
 
 def test_rejects_orphan_key(full_root: Path) -> None:
-    path = full_root / "private/question_keys/backend/intern.jsonl"
+    path = full_root / "private/question_keys/backend.jsonl"
     append_record_copy(path, question_id="missing-question")
 
-    with pytest.raises(ValueError, match="intern.jsonl"):
+    with pytest.raises(ValueError, match=r"backend\.jsonl"):
         validate_knowledge(full_root)
 
 
 def test_malformed_key_reports_location_without_content(full_root: Path) -> None:
-    path = full_root / "private/question_keys/backend/intern.jsonl"
+    path = full_root / "private/question_keys/backend.jsonl"
     path.write_text('{"private_marker":', encoding="utf-8")
 
-    with pytest.raises(ValueError, match=r"backend/intern\.jsonl:1") as error:
+    with pytest.raises(ValueError, match=r"backend\.jsonl:1") as error:
         validate_knowledge(full_root)
     assert "private_marker" not in str(error.value)
 

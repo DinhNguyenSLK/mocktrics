@@ -41,8 +41,8 @@ def _load_keys(
     directory: Path, public: PublicKnowledge, rubrics: dict[str, Rubric]
 ) -> dict[str, QuestionKey]:
     keys = {}
-    for role, level, key in records(directory, QuestionKey):
-        source = f"{role}/{level}.jsonl"
+    for role, key in records(directory, QuestionKey):
+        source = f"{role}.jsonl"
         question = public.questions.get(key.question_id)
         if not question or question.role != role:
             raise ValueError(f"Unknown or misplaced question_id in {source}")

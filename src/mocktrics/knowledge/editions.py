@@ -56,6 +56,16 @@ def published() -> tuple[int, list[Question]]:
     return revision, [Question.model_validate(item) for item in questions]
 
 
+def public_revision(revision: int) -> list[Question]:
+    with Database().connect(Scope.PUBLIC) as db:
+        row = db.execute(
+            "SELECT questions FROM interview.editions WHERE revision=%s", (revision,)
+        ).fetchone()
+    if not row:
+        raise LookupError("Missing archived public edition")
+    return [Question.model_validate(item) for item in row[0]]
+
+
 def current() -> Edition:
     revision, questions = published()
     with Database().connect(Scope.GRADING) as db:

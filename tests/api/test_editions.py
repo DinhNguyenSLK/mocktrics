@@ -22,7 +22,7 @@ def editor(monkeypatch, tmp_path):
     monkeypatch.setenv("RAG_EDITOR_PASSWORD", "test-only")
     settings.cache_clear()
     competency = "backend.demo"
-    question = QUESTION.model_dump(exclude={"source"})
+    question = QUESTION.model_dump(exclude={"source", "based_on", "original_text"})
     pair = synthetic_lookup("demo")
     example = {
         "candidate_answer": "example",
@@ -127,13 +127,19 @@ def test_publishing_only_affects_future_practice(editor):
     assert snapshots[2].rubrics != snapshots[1].rubrics
     user.role = "candidate"
     fresh = client.post("/api/practice/start", json=body)
-    assert fresh.json()["decision"]["utterance"] == "New question"
+    assert fresh.status_code == 201
+    fresh_url = "/api/interviews/" + fresh.json()["session_id"]
+    fresh_q1 = client.post(
+        fresh_url + "/answers", json={"turn": 1, "answer": "Em sẵn sàng"}
+    )
+    assert "New question" in fresh_q1.json()["decision"]["utterance"]
     user.role = "admin"
     assert client.delete(path + "?revision=3").status_code == 204
     user.role = "candidate"
     assert client.post("/api/practice/start", json=body).status_code == 422
     url = "/api/interviews/" + old.json()["session_id"]
-    assert client.get(url).json()["decision"]["utterance"] == QUESTION.text
+    old_q1 = client.post(url + "/answers", json={"turn": 1, "answer": "Em sẵn sàng"})
+    assert QUESTION.text in old_q1.json()["decision"]["utterance"]
     assert len(client.get("/api/practice").json()) == 2
     user.id = uuid4()
     user.role = "candidate"

@@ -1,0 +1,11 @@
+task_id: ct-10
+title: "Độ dài đoạn ký tự không lặp"
+difficulty: medium
+est_minutes: 10
+language: python
+entrypoint: longest_distinct
+limits: {time_s_per_test: 10, memory_mb: 256, network: false}
+public_tests: public_tests.json
+discussion_prompts:
+  - "Bạn điều chỉnh đầu trái của đoạn thế nào khi gặp ký tự lặp?"
+  - "Vì sao lần xuất hiện nằm trước đoạn hiện tại không làm thay đổi kết quả?"

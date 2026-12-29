@@ -1,0 +1,11 @@
+task_id: ct-08
+title: "Chỉ số cân bằng"
+difficulty: easy
+est_minutes: 5
+language: python
+entrypoint: balance_index
+limits: {time_s_per_test: 10, memory_mb: 256, network: false}
+public_tests: public_tests.json
+discussion_prompts:
+  - "Khi nào chỉ số đầu tiên là đáp án?"
+  - "Bạn cập nhật hai tổng thế nào khi chuyển sang chỉ số tiếp theo?"

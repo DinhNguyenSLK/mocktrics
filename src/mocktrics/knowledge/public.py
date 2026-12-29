@@ -50,8 +50,8 @@ def _load_questions(
     directory: Path, competencies: dict[str, Competency]
 ) -> dict[str, Question]:
     questions = {}
-    for role, level, question in records(directory, Question):
-        source = f"{role}/{level}.jsonl"
+    for role, question in records(directory, Question):
+        source = f"{role}.jsonl"
         if question.role != role:
             raise ValueError(f"Invalid role in {source}")
         if (

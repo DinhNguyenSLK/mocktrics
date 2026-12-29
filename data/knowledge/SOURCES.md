@@ -7,18 +7,13 @@ Independent human calibration and redistribution rights remain unverified.
 
 ## Selection
 
-| Role | Level | Vietnamese questions | Private keys |
-| --- | --- | ---: | ---: |
-| Backend | Intern | 75 | 75 |
-| Backend | Junior | 74 | 74 |
-| Frontend | Intern | 27 | 27 |
-| Frontend | Junior | 27 | 27 |
+| Role | Easy | Medium | Hard | Total Vietnamese questions | Private keys |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Backend | 124 | 156 | 49 | 329 | 329 |
+| Frontend | 108 | 108 | 0 | 216 | 216 |
+| **Total** | **232** | **264** | **49** | **545** | **545** |
 
-The role catalog and version 1.3 frameworks retain only the selected roles and
-levels. The 19 version v1.0 rubrics retain the original scoring scales and omit
-framework descriptors for other levels. Both testing rubrics use the historical
-ID suffix `testing_quality` for the competency `automated_testing`. Resolve
-rubrics by key and version. Keep the original question IDs across files.
+Questions are stored per role in `public/question_bank/{backend,frontend}.jsonl` with paired private grading keys in `private/question_keys/{backend,frontend}.jsonl` (361 technical, 158 situational, 26 behavioral). The role catalog and version 1.3 frameworks define **19 competencies** (10 Backend, 9 Frontend) for Intern and Junior levels. The **19 version v1.0 rubrics** retain the original 1–5 scoring scales and omit framework descriptors for other levels. Both testing rubrics use the historical ID suffix `testing_quality` for the competency `automated_testing`. Resolve rubrics by key and version and keep question IDs stable across files.
 
 Unreviewed sample answers are excluded.
 Keep keys, rubrics, hidden tests and reference solutions private
@@ -27,8 +22,11 @@ policy. Their presence does not establish enforcement in Mocktrics.
 
 Coding tasks ct-01, ct-02, ct-03, ct-05 and ct-06 retain their public
 statements, starters and tests alongside separate private evaluation files.
-Their language field identifies the programming language. Generation audits,
-historical builds and generated chunks are excluded.
+Tasks ct-07 through ct-11 are original Vietnamese Python exercises written
+for Mocktrics. Their statements, examples, solutions and cases were authored
+locally without copying third-party problem sets. All ten exercises now have
+30 private cases each. The language field identifies the programming language.
+Generation audits, historical builds and generated chunks are excluded.
 
 ## Attribution and limits
 
