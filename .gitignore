@@ -51,3 +51,8 @@ Thumbs.db
 /web/*.tsbuildinfo
 /web/test-results/
 /web/playwright-report/
+
+# Slidev presentation build artifacts
+/slides/node_modules/
+/slides/dist/
+/slides/public/diagrams/
