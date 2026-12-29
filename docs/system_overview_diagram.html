@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mocktrics · Kiến trúc Tổng quan Hệ thống</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --canvas: #f4f1ea;
+      --paper: #fbfaf7;
+      --ink: #1c1917;
+      --muted: #78716c;
+      --line: #e7e5e4;
+      --line-strong: #d6d3d1;
+      --vio-soft: #f5f3ff;
+      --vio-border: #c4b5fd;
+      --rose-soft: #fff1f2;
+      --amb-soft: #fffbeb;
+      --ind-soft: #eef2ff;
+      --eme-soft: #ecfdf5;
+      --sky-soft: #f0f9ff;
+      --teal-soft: #f0fdfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(124, 58, 237, 0.065), transparent 42%),
+        radial-gradient(circle at 88% 86%, rgba(217, 119, 6, 0.055), transparent 44%),
+        var(--canvas);
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 20px 26px;
+      gap: 14px;
+    }
+
+    .toolbar {
+      width: 100%;
+      max-width: 1460px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(214, 211, 209, 0.85);
+      box-shadow: 0 10px 30px -14px rgba(28, 25, 23, 0.14);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-right: 10px;
+      border-right: 1px solid var(--line);
+    }
+
+    .toolbar-group:last-child {
+      padding-right: 0;
+      border-right: none;
+    }
+
+    .toolbar-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 0 5px 0 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #44403c;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f5f5f4;
+      color: var(--ink);
+    }
+
+    .btn.active {
+      background: var(--vio-soft);
+      color: #5b21b6;
+      border-color: var(--vio-border);
+    }
+
+    .btn.active[data-scen="1"] {
+      background: var(--ind-soft);
+      color: #3730a3;
+      border-color: #a5b4fc;
+    }
+
+    .btn.active[data-scen="2"] {
+      background: var(--eme-soft);
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    .btn.active[data-scen="3"] {
+      background: var(--vio-soft);
+      color: #5b21b6;
+      border-color: var(--vio-border);
+    }
+
+    .btn.primary {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: #292524;
+      color: #ffffff;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      max-width: 1460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .diagram-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--paper);
+      border-radius: 24px;
+      border: 1px solid var(--line-strong);
+      box-shadow:
+        0 26px 64px -22px rgba(28, 25, 23, 0.16),
+        0 4px 16px -4px rgba(28, 25, 23, 0.06);
+      overflow: hidden;
+    }
+
+    svg#diagram {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    .inspector {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 10px 26px -14px rgba(28, 25, 23, 0.1);
+      min-height: 68px;
+      transition: border-color 0.2s ease;
+    }
+
+    .inspector.has-selection {
+      border-color: var(--vio-border);
+    }
+
+    .inspector-empty {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 4px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .kbd {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f5f5f4;
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+    }
+
+    .inspector-body {
+      display: none;
+      width: 100%;
+      grid-template-columns: minmax(220px, 27%) 1fr auto;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .inspector.has-selection .inspector-empty {
+      display: none;
+    }
+
+    .inspector.has-selection .inspector-body {
+      display: grid;
+    }
+
+    .ins-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .tone-vio { background: var(--vio-soft); color: #5b21b6; border: 1px solid var(--vio-border); }
+    .tone-rose { background: var(--rose-soft); color: #9f1239; border: 1px solid #fda4af; }
+    .tone-amb { background: var(--amb-soft); color: #92400e; border: 1px solid #fcd34d; }
+    .tone-ind { background: var(--ind-soft); color: #3730a3; border: 1px solid #a5b4fc; }
+    .tone-eme { background: var(--eme-soft); color: #065f46; border: 1px solid #6ee7b7; }
+    .tone-sky { background: var(--sky-soft); color: #075985; border: 1px solid #7dd3fc; }
+    .tone-teal { background: var(--teal-soft); color: #115e59; border: 1px solid #5eead4; }
+    .tone-ink { background: #1c1917; color: #fbbf24; border: 1px solid #1c1917; }
+    .tone-stone { background: #f5f5f4; color: #44403c; border: 1px solid #d6d3d1; }
+
+    .ins-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .ins-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #44403c;
+    }
+
+    .ins-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .ins-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: #f5f5f4;
+      border: 1px solid var(--line);
+      color: #44403c;
+    }
+
+    .ins-close {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #fafaf9;
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ins-close:hover {
+      color: var(--ink);
+      background: #f5f5f4;
+    }
+
+    /* Clean / Slide / Embed mode */
+    body.clean-mode {
+      padding: 0;
+      background: var(--paper);
+      gap: 0;
+    }
+
+    body.clean-mode .toolbar,
+    body.clean-mode .inspector {
+      display: none !important;
+    }
+
+    body.clean-mode .stage-wrap {
+      max-width: 100vw;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+    }
+
+    body.clean-mode .diagram-frame {
+      width: min(100vw, calc(100vh * 16 / 10));
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+
+    body.embed-mode .diagram-frame {
+      width: min(100vw, calc(100vh * 16 / 9));
+      aspect-ratio: 16 / 9;
+    }
+
+    body.embed-mode #footer {
+      display: none;
+    }
+
+    .exit-clean {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 20;
+      background: rgba(28, 25, 23, 0.84);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    body.clean-mode:not(.embed-mode) .exit-clean {
+      display: inline-flex;
+    }
+
+    @media (max-width: 900px) {
+      .inspector-body {
+        grid-template-columns: 1fr;
+      }
+      .ins-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+      }
+      .inspector {
+        position: relative;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="exit-clean" id="btn-exit-clean" type="button">Thoát trình chiếu (Esc)</button>
+
+  <div class="toolbar" role="toolbar" aria-label="Điều khiển sơ đồ kiến trúc tổng quan Mocktrics">
+    <div class="toolbar-row">
+      <div class="toolbar-group">
+        <button class="btn primary" id="btn-play" type="button" title="Tạm dừng / Chạy (Space)">
+          <span id="play-icon">⏸</span>
+          <span id="play-label">Tạm dừng</span>
+        </button>
+      </div>
+
+      <div class="toolbar-group" aria-label="Chọn kịch bản mô phỏng">
+        <span class="toolbar-label">Kịch bản</span>
+        <button class="btn scen-btn active" data-scen="all" type="button">Tất cả (3)</button>
+        <button class="btn scen-btn" data-scen="1" type="button"><span class="dot" style="background:#4f46e5"></span>1 · Phiên trực tuyến</button>
+        <button class="btn scen-btn" data-scen="2" type="button"><span class="dot" style="background:#059669"></span>2 · Chấm điểm hậu kỳ</button>
+        <button class="btn scen-btn" data-scen="3" type="button"><span class="dot" style="background:#7c3aed"></span>3 · Bộ nhớ UC-08</button>
+      </div>
+
+      <div class="toolbar-group" aria-label="Tiêu điểm vùng kiến trúc">
+        <span class="toolbar-label">Vùng</span>
+        <button class="btn spot-btn active" data-spot="all" type="button">Toàn cảnh</button>
+        <button class="btn spot-btn" data-spot="online" type="button">Phỏng vấn trực tuyến</button>
+        <button class="btn spot-btn" data-spot="private" type="button">Chấm điểm &amp; UC-08</button>
+        <button class="btn spot-btn" data-spot="platform" type="button">Nền tảng dùng chung</button>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <button class="btn" id="btn-clean" type="button" title="Chế độ trình chiếu (C)">⛶ Trình chiếu</button>
+      <button class="btn" id="btn-export" type="button" title="Tải file SVG độc lập">↓ Tải SVG</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="diagram-frame">
+      <svg id="diagram" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">Mocktrics · Kiến trúc Phỏng vấn &amp; Đánh giá Kỹ thuật End-to-End</title>
+<desc id="desc">Kiến trúc tổng quan toàn bộ hệ thống Mocktrics gồm 8 phân hệ UC-01 đến UC-08, tích hợp điều khiển phiên tạm dừng 24h (UC-07), chấm dẫn chứng hậu kỳ, Docker Sandbox cô lập và vòng lặp Coaching STAR kèm bộ nhớ luyện tập dài hạn (UC-08).</desc>
+<defs>
+<style>
+text{font-family:'Plus Jakarta Sans','Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}
+.mono{font-family:'JetBrains Mono','Cascadia Code',ui-monospace,monospace}
+.flow{stroke-dasharray:6 6;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.flow-rev{stroke-dasharray:6 6;animation:flow-rev 1.2s linear infinite}
+@keyframes flow-rev{to{stroke-dashoffset:24}}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.8s ease-out infinite}
+@keyframes halo{0%{transform:scale(1);opacity:.58}100%{transform:scale(1.055,1.11);opacity:0}}
+.blink{animation:blink 1.8s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.28}}
+.static-note{display:none}
+@media (prefers-reduced-motion:reduce){.flow,.flow-rev,.halo,.blink{animation:none}.anim{display:none}.static-note{display:inline}}
+
+.interactive-node{cursor:pointer;outline:none;transition:opacity .26s ease,filter .22s ease}
+.interactive-node:hover{filter:drop-shadow(0 6px 16px rgba(28,25,23,.14))}
+.interactive-node:focus-visible rect:first-of-type{stroke:#7c3aed;stroke-width:3}
+.interactive-node.is-selected>rect:first-of-type{stroke:#7c3aed !important;stroke-width:2.8 !important}
+.interactive-node.is-selected{filter:drop-shadow(0 8px 20px rgba(124,58,237,.22))}
+.interactive-node.is-xref{filter:drop-shadow(0 6px 14px rgba(217,119,6,.22))}
+.interactive-node.is-xref>rect:first-of-type{stroke:#d97706 !important;stroke-width:2.4 !important}
+.zone-group,.scen-el{transition:opacity .28s ease,filter .28s ease}
+svg.paused .flow,svg.paused .flow-rev,svg.paused .halo,svg.paused .blink{animation-play-state:paused}
+svg.spot-online .zone-group:not([data-zone="online"]),
+svg.spot-private .zone-group:not([data-zone="private"]),
+svg.spot-platform .zone-group:not([data-zone="platform"]){opacity:.18;filter:saturate(.35)}
+svg.scen-1 .scen-el:not(.s1),svg.scen-1 .interactive-node.flow-node:not(.s1){opacity:.22;filter:saturate(.3)}
+svg.scen-2 .scen-el:not(.s2),svg.scen-2 .interactive-node.flow-node:not(.s2){opacity:.22;filter:saturate(.3)}
+svg.scen-3 .scen-el:not(.s3),svg.scen-3 .interactive-node.flow-node:not(.s3){opacity:.22;filter:saturate(.3)}
+</style>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#d6d3d1" opacity="0.6"/></pattern>
+<linearGradient id="g-brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient>
+<linearGradient id="g-reason" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b21b6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+<linearGradient id="g-dark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1917"/><stop offset="1" stop-color="#292524"/></linearGradient>
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1c1917" flood-opacity="0.07"/></filter>
+
+<marker id="m-vio" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#7c3aed"/></marker>
+<marker id="m-ind" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#4f46e5"/></marker>
+<marker id="m-rose" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#e11d48"/></marker>
+<marker id="m-amb" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#d97706"/></marker>
+<marker id="m-eme" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#059669"/></marker>
+<marker id="m-teal" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#0d9488"/></marker>
+<marker id="m-ink" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#57534e"/></marker>
+</defs>
+
+<!-- Paper background + subtle dot grid -->
+<rect width="1600" height="1000" fill="#fbfaf7"/>
+<rect width="1600" height="1000" fill="url(#dots)"/>
+
+<!-- ===================== HEADER (y=40..124) ===================== -->
+<g id="header">
+  <rect x="48" y="40" width="52" height="52" rx="15" fill="url(#g-brand)"/>
+  <path d="M60 77 V56 L74 68 L88 56 V77" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle class="blink" cx="88" cy="51" r="3.4" fill="#fbbf24"/>
+
+  <text x="118" y="57" font-size="11.5" font-weight="700" fill="#78716c" letter-spacing="1.4">MOCKTRICS · KIẾN TRÚC TỔNG QUAN HỆ THỐNG</text>
+  <text x="118" y="91" font-size="30" font-weight="800" fill="#1c1917">Kiến trúc Phỏng vấn &amp; Đánh giá Kỹ thuật End-to-End</text>
+  <text x="118" y="114" font-size="14" fill="#78716c">8 phân hệ (UC-01 → UC-08) từ hồ sơ CV–JD đến chấm dẫn chứng &amp; bộ nhớ luyện tập dài hạn — tách biệt Công khai và Bảo mật.</text>
+
+  <!-- 3 Header Pills -->
+  <rect x="994" y="52" width="148" height="32" rx="16" fill="#f0f9ff" stroke="#7dd3fc"/>
+  <circle cx="1010" cy="68" r="4" fill="#0284c7"/>
+  <text x="1022" y="72.5" font-size="12" font-weight="700" fill="#075985">Che PII cục bộ</text>
+
+  <rect x="1152" y="52" width="184" height="32" rx="16" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <circle cx="1168" cy="68" r="4" fill="#7c3aed"/>
+  <text x="1180" y="72.5" font-size="12" font-weight="700" fill="#5b21b6">545 câu · 10 bài code</text>
+
+  <rect x="1346" y="52" width="206" height="32" rx="16" fill="#fff1f2" stroke="#fda4af"/>
+  <circle cx="1362" cy="68" r="4" fill="#e11d48"/>
+  <text x="1374" y="72.5" font-size="12" font-weight="700" fill="#9f1239">Cách ly đáp án &amp; test ẩn</text>
+
+  <line x1="48" y1="124" x2="1552" y2="124" stroke="#e7e5e4" stroke-width="1.2"/>
+</g>
+
+<!-- ===================== LAYER 1: PUBLIC ONLINE RUNTIME (y=138..384) ===================== -->
+<g id="zone-online" class="zone-group" data-zone="online">
+  <rect x="48" y="138" width="1504" height="246" rx="22" fill="#ffffff" fill-opacity="0.78" stroke="#e7e5e4" stroke-width="1.3"/>
+  <circle cx="70" cy="159" r="4.5" fill="#7c3aed"/>
+  <text x="83" y="163" font-size="11.2" font-weight="800" fill="#5b21b6" letter-spacing="1.0">VÙNG CÔNG KHAI · PHỎNG VẤN TRỰC TUYẾN<tspan font-weight="600" fill="#78716c" letter-spacing="0"> · Điều khiển phiên (UC-07) · Không có quyền đọc đáp án hay test ẩn</tspan></text>
+
+  <!-- Live Scenario Status Ticker (21s 3-act cycle) -->
+  <rect x="1200" y="146" width="330" height="26" rx="13" fill="#fafaf9" stroke="#e7e5e4"/>
+  <circle class="blink" cx="1216" cy="159" r="3.6" fill="#7c3aed"/>
+  <g class="anim" opacity="1">
+    <text x="1228" y="163" font-size="11" font-weight="700" fill="#3730a3">Mô phỏng: Phiên trực tuyến</text>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.375;0.385;0.992;0.998;1" values="1;1;0;0;1;1"/>
+  </g>
+  <g class="anim" opacity="0">
+    <text x="1228" y="163" font-size="11" font-weight="700" fill="#065f46">Mô phỏng: Chấm điểm hậu kỳ</text>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.382;0.39;0.755;0.765;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim" opacity="0">
+    <text x="1228" y="163" font-size="11" font-weight="700" fill="#5b21b6">Mô phỏng: Bộ nhớ UC-08</text>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.762;0.77;0.988;0.995;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="static-note">
+    <text x="1228" y="163" font-size="11" font-weight="700" fill="#44403c">Trực tuyến → Hậu kỳ → Bộ nhớ</text>
+  </g>
+  <rect x="1442" y="156.5" width="26" height="5" rx="2.5" fill="#a5b4fc"/>
+  <rect x="1470" y="156.5" width="26" height="5" rx="2.5" fill="#6ee7b7"/>
+  <rect x="1498" y="156.5" width="22" height="5" rx="2.5" fill="#c4b5fd"/>
+  <circle class="anim" cy="159" r="3.8" fill="#1c1917" stroke="#ffffff" stroke-width="1.2">
+    <animate attributeName="cx" from="1442" to="1520" dur="21s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Horizontal Pipeline Arrows (Layer 1) -->
+  <g class="scen-el s1">
+    <path id="e-12" d="M396 274 H440" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" marker-end="url(#m-ind)"/>
+    <path id="e-23" d="M774 274 H818" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" marker-end="url(#m-vio)"/>
+    <path id="e-34" d="M1152 274 H1196" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" marker-end="url(#m-eme)"/>
+  </g>
+
+  <!-- Card 01 · UC-01 · Phân tích CV & JD -->
+  <g id="node-uc01" class="interactive-node flow-node s1" data-node="node-uc01" data-xref="node-privacy" role="button" tabindex="0" aria-label="01 · UC-01 · Phân tích CV và JD">
+    <rect x="68" y="180" width="328" height="188" rx="18" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.6" filter="url(#shadow)"/>
+    <circle cx="94" cy="205" r="12" fill="#0284c7"/>
+    <text x="94" y="209" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">01</text>
+    <text x="114" y="209" font-size="10.5" font-weight="700" fill="#075985" letter-spacing="0.7">UC-01 · HỒ SƠ</text>
+    <rect x="318" y="194" width="62" height="22" rx="11" fill="#e0f2fe" stroke="#7dd3fc"/>
+    <text x="349" y="208.5" font-size="10.2" font-weight="700" fill="#075985" text-anchor="middle" class="mono">0 PII</text>
+
+    <text x="86" y="239" font-size="17" font-weight="800" fill="#0c4a6e">Phân tích CV &amp; JD</text>
+    <text x="86" y="264" font-size="12" fill="#44403c">• Che PII &amp; lọc lệnh 100% cục bộ</text>
+    <text x="86" y="285" font-size="12" fill="#44403c">• Suy luận JD + trích bằng chứng CV</text>
+    <text x="86" y="306" font-size="12" fill="#44403c">• Khoanh vùng lỗ hổng năng lực</text>
+
+    <rect x="84" y="324" width="296" height="30" rx="9" fill="#ffffff" stroke="#bae6fd"/>
+    <text x="98" y="343" font-size="11" font-weight="700" fill="#075985">Đầu ra:<tspan font-weight="600" fill="#1c1917" class="mono"> CompetencyProfile</tspan></text>
+  </g>
+
+  <!-- Card 02 · UC-02 · Lập kế hoạch -->
+  <g id="node-uc02" class="interactive-node flow-node s1 s3" data-node="node-uc02" data-xref="node-pub-rag" role="button" tabindex="0" aria-label="02 · UC-02 · Lập kế hoạch phỏng vấn">
+    <rect x="446" y="180" width="328" height="188" rx="18" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.6" filter="url(#shadow)"/>
+    <circle cx="472" cy="205" r="12" fill="#4f46e5"/>
+    <text x="472" y="209" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">02</text>
+    <text x="492" y="209" font-size="10.5" font-weight="700" fill="#3730a3" letter-spacing="0.7">UC-02 · KẾ HOẠCH</text>
+    <rect x="688" y="194" width="70" height="22" rx="11" fill="#e0e7ff" stroke="#a5b4fc"/>
+    <text x="723" y="208.5" font-size="10.2" font-weight="700" fill="#3730a3" text-anchor="middle" class="mono">Hybrid</text>
+
+    <text x="464" y="239" font-size="17" font-weight="800" fill="#312e81">Lập kế hoạch Phỏng vấn</text>
+    <text x="464" y="264" font-size="12" fill="#44403c">• Truy hồi Jina v5 + BM25 (RRF)</text>
+    <text x="464" y="285" font-size="12" fill="#44403c">• Chọn &amp; ngữ cảnh hóa 1–1 theo JD</text>
+    <text x="464" y="306" font-size="12" fill="#44403c">• Dự phòng 0 LLM · Nạp ưu tiên UC-08</text>
+
+    <rect x="462" y="324" width="296" height="30" rx="9" fill="#ffffff" stroke="#c7d2fe"/>
+    <text x="476" y="343" font-size="11" font-weight="700" fill="#3730a3">Đầu ra:<tspan font-weight="600" fill="#1c1917" class="mono"> InterviewPlan</tspan></text>
+  </g>
+
+  <!-- Card 03 · UC-03 & UC-07 · Interview Agent (Hero Violet Gradient) -->
+  <g id="node-uc03" class="interactive-node flow-node s1 s2" data-node="node-uc03" data-xref="node-checkpoint" role="button" tabindex="0" aria-label="03 · UC-03 và UC-07 · Interview Agent và Điều khiển phiên">
+    <rect class="halo" x="824" y="180" width="328" height="188" rx="18" fill="none" stroke="#7c3aed" stroke-width="2.2"/>
+    <rect x="824" y="180" width="328" height="188" rx="18" fill="url(#g-reason)" stroke="#4c1d95" stroke-width="1.3" filter="url(#shadow)"/>
+    <circle cx="850" cy="205" r="12" fill="#ffffff"/>
+    <text x="850" y="209" font-size="11.5" font-weight="800" fill="#5b21b6" text-anchor="middle">03</text>
+    <text x="870" y="209" font-size="10.2" font-weight="700" fill="#ede9fe" letter-spacing="0.6">UC-03 &amp; UC-07 · ĐIỀU PHỐI</text>
+    <rect x="1058" y="194" width="78" height="22" rx="11" fill="#ffffff" fill-opacity="0.16" stroke="#c4b5fd" stroke-opacity="0.6"/>
+    <text x="1097" y="208.5" font-size="10.2" font-weight="700" fill="#ffffff" text-anchor="middle" class="mono">≤ 4 bước</text>
+
+    <text x="842" y="239" font-size="17.5" font-weight="800" fill="#ffffff">Interview Agent</text>
+    <text x="842" y="264" font-size="11.8" fill="#f5f3ff">• Guard cục bộ 0 AI trước mọi lượt</text>
+    <text x="842" y="285" font-size="11.8" fill="#ede9fe">• Tra cứu CV–JD · Hỏi đào sâu ≤ 2</text>
+    <text x="842" y="306" font-size="11.8" font-weight="600" fill="#fde68a">• UC-07 · Tạm dừng/Tiếp tục 24h (2 đồng hồ)</text>
+
+    <rect x="840" y="324" width="296" height="30" rx="9" fill="#ffffff" fill-opacity="0.14" stroke="#c4b5fd" stroke-opacity="0.55"/>
+    <text x="854" y="343" font-size="11" font-weight="700" fill="#fbbf24">Lưu trữ:<tspan font-weight="600" fill="#ffffff"> Hội thoại đã che PII</tspan></text>
+  </g>
+
+  <!-- Card 04 · UC-04 · Bài tập Lập trình -->
+  <g id="node-uc04" class="interactive-node flow-node s1 s2" data-node="node-uc04" data-xref="node-sandbox" role="button" tabindex="0" aria-label="04 · UC-04 · Bài tập Lập trình">
+    <rect x="1202" y="180" width="328" height="188" rx="18" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.6" filter="url(#shadow)"/>
+    <circle cx="1228" cy="205" r="12" fill="#059669"/>
+    <text x="1228" y="209" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">04</text>
+    <text x="1248" y="209" font-size="10.5" font-weight="700" fill="#065f46" letter-spacing="0.7">UC-04 · THỰC HÀNH</text>
+    <rect x="1444" y="194" width="70" height="22" rx="11" fill="#d1fae5" stroke="#6ee7b7"/>
+    <text x="1479" y="208.5" font-size="10.2" font-weight="700" fill="#065f46" text-anchor="middle" class="mono">Public</text>
+
+    <text x="1220" y="239" font-size="17" font-weight="800" fill="#064e3b">Bài tập Lập trình</text>
+    <text x="1220" y="264" font-size="12" fill="#44403c">• Chạy &amp; nộp bài trên Public tests</text>
+    <text x="1220" y="285" font-size="12" fill="#44403c">• 3 câu giải thích trích dòng code</text>
+    <text x="1220" y="306" font-size="12" fill="#44403c">• Từ chối lộ bộ test ẩn &amp; đáp án</text>
+
+    <rect x="1218" y="324" width="296" height="30" rx="9" fill="#ffffff" stroke="#a7f3d0"/>
+    <text x="1232" y="343" font-size="11" font-weight="700" fill="#065f46">Đầu ra:<tspan font-weight="600" fill="#1c1917"> Mã nguồn cuối + 3 giải thích</tspan></text>
+  </g>
+</g>
+
+<!-- ===================== TRUST BOUNDARY BARRIER (y=399..429) ===================== -->
+<g id="trust-boundary">
+  <line x1="48" y1="414" x2="1552" y2="414" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="7 6" opacity="0.65"/>
+  <rect x="564" y="399" width="400" height="30" rx="15" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4" filter="url(#shadow)"/>
+  <!-- Shield Icon -->
+  <path d="M580 409 L586 406 L592 409 V414.5 C592 418.5 586 421 586 421 C586 421 580 418.5 580 414.5 Z" fill="none" stroke="#e11d48" stroke-width="1.7" stroke-linejoin="round"/>
+  <text x="601" y="418" font-size="10.8" font-weight="800" fill="#9f1239">RANH GIỚI CÔNG KHAI ↔ BẢO MẬT<tspan font-weight="600" fill="#be123c"> · Sau kết phiên</tspan></text>
+</g>
+
+<!-- ===================== LAYER 2: PRIVATE GRADING, SANDBOX & UC-08 MEMORY (y=486..766) ===================== -->
+<g id="zone-private" class="zone-group" data-zone="private">
+  <rect x="48" y="486" width="1504" height="280" rx="22" fill="#ffffff" fill-opacity="0.78" stroke="#e7e5e4" stroke-width="1.3"/>
+  <circle cx="70" cy="501" r="4.5" fill="#e11d48"/>
+  <text x="83" y="505" font-size="11.2" font-weight="800" fill="#9f1239" letter-spacing="1.0">VÙNG BẢO MẬT &amp; ĐÁNH GIÁ HẬU KỲ</text>
+  <text x="1150" y="505" font-size="10.8" font-weight="600" fill="#78716c" text-anchor="end">Đọc đáp án/test ẩn qua SQLite Audit · Lưu bộ nhớ 0 PII (UC-08)</text>
+
+  <!-- Internal Horizontal & Bus Connectors (Layer 2) -->
+  <g class="scen-el s2">
+    <!-- Private Store -> UC-05 & UC-06 -->
+    <path id="e-priv-uc05" d="M396 660 H414 Q422 660 422 652 V574 Q422 566 430 566 H442" fill="none" stroke="#e11d48" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-rose)"/>
+    <path id="e-priv-uc06" d="M396 682 H442" fill="none" stroke="#e11d48" stroke-width="1.9" stroke-linecap="round" marker-end="url(#m-rose)"/>
+    <!-- Private Store -> Code Eval (clean bottom bus at y=748) -->
+    <path id="e-priv-code" d="M232 732 V740 Q232 748 240 748 H1358 Q1366 748 1366 740 V736" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#m-rose)"/>
+    <rect x="698" y="738" width="212" height="18" rx="9" fill="#fbfaf7"/>
+    <text x="804" y="750.5" font-size="10.2" font-weight="700" fill="#9f1239" text-anchor="middle">30 test ẩn / bài · Cấp qua Audit</text>
+
+    <!-- UC-05 -> UC-06 shared validated extraction link -->
+    <path id="e-uc05-uc06" d="M610 616 V628" fill="none" stroke="#a8a29e" stroke-width="1.6" stroke-dasharray="3 3" marker-end="url(#m-ink)"/>
+
+    <!-- UC-05 & UC-06 -> Report (Col 3 Top) -->
+    <path id="e-uc05-rep" d="M774 552 H818" fill="none" stroke="#4f46e5" stroke-width="2.1" stroke-linecap="round" marker-end="url(#m-ind)"/>
+    <path id="e-uc06-rep" d="M774 666 H788 Q796 666 796 658 V590 Q796 582 804 582 H818" fill="none" stroke="#d97706" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-amb)"/>
+
+    <!-- Sandbox -> Code Eval & Code Eval -> Report (Col 3 Top) -->
+    <path id="e-sb-eval" d="M1366 616 V628" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" marker-end="url(#m-eme)"/>
+    <path id="e-eval-rep" d="M1202 652 H1174 Q1168 652 1168 646 V572 Q1168 566 1162 566 H1158" fill="none" stroke="#0d9488" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-teal)"/>
+  </g>
+
+  <!-- Report -> UC-08 Coaching & Memory (active in S2 handoff and S3 coaching loop) -->
+  <g class="scen-el s2 s3">
+    <path id="e-rep-uc08" d="M988 616 V628" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" marker-end="url(#m-vio)"/>
+  </g>
+
+  <!-- Col 1 Top: Public RAG (PostgreSQL + pgvector) -->
+  <g id="node-pub-rag" class="interactive-node flow-node s1" data-node="node-pub-rag" data-xref="node-uc02" role="button" tabindex="0" aria-label="Kho Công khai: PostgreSQL và pgvector">
+    <rect x="68" y="516" width="328" height="100" rx="16" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.6" filter="url(#shadow)"/>
+    <text x="86" y="537" font-size="10" font-weight="800" fill="#0d9488" letter-spacing="0.7">KHO CÔNG KHAI · PGVECTOR</text>
+    <rect x="314" y="524" width="66" height="20" rx="10" fill="#ccfbf1" stroke="#5eead4"/>
+    <text x="347" y="537.5" font-size="9.8" font-weight="700" fill="#115e59" text-anchor="middle" class="mono">Public</text>
+    <text x="86" y="562" font-size="15.5" font-weight="800" fill="#115e59">PostgreSQL + pgvector</text>
+    <text x="86" y="583" font-size="11.4" fill="#44403c">• 545 câu hỏi · 19 năng lực · 10 bài code</text>
+    <text x="86" y="601" font-size="11.4" fill="#44403c">• Đồng bộ 1 transaction · Chỉ đọc Public</text>
+  </g>
+
+  <!-- Col 1 Bottom: Private Reader & SQLite Audit -->
+  <g id="node-priv-store" class="interactive-node flow-node s2" data-node="node-priv-store" data-xref="node-audit" role="button" tabindex="0" aria-label="Kho Bảo mật: Private Reader và SQLite Audit">
+    <rect x="68" y="632" width="328" height="100" rx="16" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6" filter="url(#shadow)"/>
+    <text x="86" y="653" font-size="10" font-weight="800" fill="#e11d48" letter-spacing="0.7">KHO BẢO MẬT · CÓ KIỂM TOÁN</text>
+    <rect x="318" y="640" width="62" height="20" rx="10" fill="#ffe4e6" stroke="#fda4af"/>
+    <text x="349" y="653.5" font-size="9.8" font-weight="700" fill="#9f1239" text-anchor="middle" class="mono">Audit</text>
+    <text x="86" y="678" font-size="15.5" font-weight="800" fill="#881337">Private Reader &amp; SQLite Audit</text>
+    <text x="86" y="699" font-size="11.4" fill="#44403c">• Đáp án · Rubric · 30 test ẩn / bài</text>
+    <text x="86" y="717" font-size="11.4" fill="#9f1239" font-weight="600">• Ghi Audit bất biến trước khi cho đọc</text>
+  </g>
+
+  <!-- Col 2 Top: 05 · UC-05 · Single Grader -->
+  <g id="node-uc05" class="interactive-node flow-node s2" data-node="node-uc05" data-xref="node-report" role="button" tabindex="0" aria-label="05 · UC-05 · Single Grader">
+    <rect x="446" y="516" width="328" height="100" rx="16" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.6" filter="url(#shadow)"/>
+    <circle cx="468" cy="535" r="10.5" fill="#4f46e5"/>
+    <text x="468" y="538.5" font-size="10.2" font-weight="800" fill="#ffffff" text-anchor="middle">05</text>
+    <text x="486" y="538.5" font-size="10" font-weight="800" fill="#3730a3" letter-spacing="0.7">UC-05 · CHẤM ĐIỂM ĐƠN</text>
+    <rect x="706" y="524" width="52" height="20" rx="10" fill="#e0e7ff" stroke="#a5b4fc"/>
+    <text x="732" y="537.5" font-size="9.8" font-weight="700" fill="#3730a3" text-anchor="middle" class="mono">1–5</text>
+    <text x="464" y="562" font-size="15.5" font-weight="800" fill="#312e81">Single Grader (Dẫn chứng)</text>
+    <text x="464" y="583" font-size="11.4" fill="#44403c">• Trích dẫn nguyên văn · Tự sửa ≤ 1 lần</text>
+    <text x="464" y="601" font-size="11.4" fill="#44403c">• Kiểm join Private · Máy chủ tính điểm</text>
+  </g>
+
+  <!-- Col 2 Bottom: 06 · UC-06 · Grading Council -->
+  <g id="node-uc06" class="interactive-node flow-node s2" data-node="node-uc06" data-xref="node-report" role="button" tabindex="0" aria-label="06 · UC-06 · Grading Council">
+    <rect x="446" y="632" width="328" height="100" rx="16" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.6" filter="url(#shadow)"/>
+    <circle cx="468" cy="651" r="10.5" fill="#d97706"/>
+    <text x="468" y="654.5" font-size="10.2" font-weight="800" fill="#ffffff" text-anchor="middle">06</text>
+    <text x="486" y="654.5" font-size="10" font-weight="800" fill="#92400e" letter-spacing="0.7">UC-06 · HỘI ĐỒNG CHẤM</text>
+    <rect x="702" y="640" width="56" height="20" rx="10" fill="#fef3c7" stroke="#fcd34d"/>
+    <text x="730" y="653.5" font-size="9.8" font-weight="700" fill="#92400e" text-anchor="middle" class="mono">Δ ≥ 2</text>
+    <text x="464" y="678" font-size="15.5" font-weight="800" fill="#78350f">Grading Council (3 góc nhìn)</text>
+    <text x="464" y="699" font-size="11.4" fill="#44403c">• Kỹ thuật · Hành vi · Phản biện độc lập</text>
+    <text x="464" y="717" font-size="11.4" fill="#44403c">• Giải trình khi lệch ≥ 2 · Chốt trung vị</text>
+  </g>
+
+  <!-- Col 3 Top: Báo cáo Năng lực Cuối phiên (Dark Ink Authority Card) -->
+  <g id="node-report" class="interactive-node flow-node s2 s3" data-node="node-report" data-xref="node-uc08" role="button" tabindex="0" aria-label="Đầu ra: Báo cáo Năng lực Cuối phiên">
+    <rect x="824" y="516" width="328" height="100" rx="16" fill="url(#g-dark)" stroke="#1c1917" stroke-width="1.3" filter="url(#shadow)"/>
+    <circle cx="845" cy="535" r="10" fill="#fbbf24"/>
+    <text x="845" y="539" font-size="11" font-weight="800" fill="#1c1917" text-anchor="middle">★</text>
+    <text x="862" y="538.5" font-size="9.8" font-weight="800" fill="#fbbf24" letter-spacing="0.7">ĐẦU RA · BÁO CÁO</text>
+    <rect x="1044" y="524" width="94" height="20" rx="10" fill="#fbbf24" fill-opacity="0.14" stroke="#fbbf24" stroke-opacity="0.5"/>
+    <text x="1091" y="537.5" font-size="9.2" font-weight="700" fill="#fbbf24" text-anchor="middle">0 tự tuyển</text>
+
+    <text x="842" y="562" font-size="15.5" font-weight="800" fill="#ffffff">Báo cáo Năng lực Cuối phiên</text>
+    <text x="842" y="583" font-size="11.2" fill="#e7e5e4">• Điểm 1–5 kèm trích dẫn nguyên văn · Code SKILL</text>
+    <text x="842" y="601" font-size="11.2" fill="#fbbf24" font-weight="600">• Cờ rà soát · Không tự ra quyết định tuyển</text>
+  </g>
+
+  <!-- Col 3 Bottom: 08 · UC-08 · Hướng A · Coaching & Bộ nhớ dài hạn -->
+  <g id="node-uc08" class="interactive-node flow-node s2 s3" data-node="node-uc08" data-xref="node-uc02" role="button" tabindex="0" aria-label="08 · UC-08 · Hướng A · Coaching STAR và Bộ nhớ dài hạn">
+    <rect x="824" y="632" width="328" height="100" rx="16" fill="#f5f3ff" stroke="#a78bfa" stroke-width="1.7" filter="url(#shadow)"/>
+    <circle cx="846" cy="651" r="10.5" fill="#7c3aed"/>
+    <text x="846" y="654.5" font-size="10.2" font-weight="800" fill="#ffffff" text-anchor="middle">08</text>
+    <text x="864" y="654.5" font-size="9.8" font-weight="800" fill="#5b21b6" letter-spacing="0.6">UC-08 · HƯỚNG A · BỘ NHỚ</text>
+    <rect x="1064" y="640" width="74" height="20" rx="10" fill="#ede9fe" stroke="#c4b5fd"/>
+    <text x="1101" y="653.5" font-size="9.4" font-weight="700" fill="#5b21b6" text-anchor="middle" class="mono">Long Term</text>
+
+    <text x="842" y="678" font-size="15.2" font-weight="800" fill="#4c1d95">Coaching STAR &amp; Bộ nhớ dài hạn</text>
+    <text x="842" y="699" font-size="11.2" fill="#44403c">• Phản hồi tốt/thiếu + Mẫu STAR từng câu</text>
+    <text x="842" y="717" font-size="11.2" fill="#5b21b6" font-weight="600">• Lưu điểm yếu &lt;4,0 (memory.sqlite3 · 0 PII)</text>
+  </g>
+
+  <!-- Col 4 Top: Docker Sandbox Cô lập -->
+  <g id="node-sandbox" class="interactive-node flow-node s1 s2" data-node="node-sandbox" data-xref="node-uc04" role="button" tabindex="0" aria-label="Hạ tầng cô lập: Docker Sandbox">
+    <rect x="1202" y="516" width="328" height="100" rx="16" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.6" filter="url(#shadow)"/>
+    <text x="1220" y="537" font-size="10" font-weight="800" fill="#059669" letter-spacing="0.7">SANDBOX CÔ LẬP · DOCKER</text>
+    <rect x="1450" y="524" width="64" height="20" rx="10" fill="#d1fae5" stroke="#6ee7b7"/>
+    <text x="1482" y="537.5" font-size="9.8" font-weight="700" fill="#065f46" text-anchor="middle" class="mono">0 Net</text>
+    <text x="1220" y="562" font-size="15.5" font-weight="800" fill="#064e3b">Docker Sandbox Runner</text>
+    <text x="1220" y="583" font-size="11.4" fill="#44403c">• No-net · Read-only · Non-root</text>
+    <text x="1220" y="601" font-size="11.4" fill="#44403c">• So sánh kết quả ngoài container</text>
+  </g>
+
+  <!-- Col 4 Bottom: Đánh giá Code (SKILL) -->
+  <g id="node-code-eval" class="interactive-node flow-node s2" data-node="node-code-eval" data-xref="node-report" role="button" tabindex="0" aria-label="Đánh giá mã nguồn hậu kỳ và Test ẩn">
+    <rect x="1202" y="632" width="328" height="100" rx="16" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.6" filter="url(#shadow)"/>
+    <text x="1220" y="653" font-size="10" font-weight="800" fill="#0d9488" letter-spacing="0.7">CHẤM MÃ NGUỒN · HẬU KỲ</text>
+    <rect x="1450" y="640" width="64" height="20" rx="10" fill="#ccfbf1" stroke="#5eead4"/>
+    <text x="1482" y="653.5" font-size="9.8" font-weight="700" fill="#115e59" text-anchor="middle" class="mono">SKILL</text>
+    <text x="1220" y="678" font-size="15.5" font-weight="800" fill="#115e59">Đánh giá Code (Hidden Tests)</text>
+    <text x="1220" y="699" font-size="11.4" fill="#44403c">• Chấm 30 test ẩn/bài · 4 nhóm hành vi</text>
+    <text x="1220" y="717" font-size="11.4" fill="#44403c">• Kết hợp 3 câu giải thích trích dòng</text>
+  </g>
+</g>
+
+<!-- ===================== CROSS-BOUNDARY CONDUITS (rendered crisp above containers) ===================== -->
+<g id="cross-conduits">
+  <!-- 1. Public RAG -> UC-02 (Teal upward feed at x=468) -->
+  <g class="scen-el s1">
+    <path id="e-rag-up" d="M340 516 V454 Q340 446 348 446 H460 Q468 446 468 438 V372" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flow" marker-end="url(#m-teal)"/>
+    <rect x="348" y="437" width="112" height="18" rx="9" fill="#f0fdfa" stroke="#5eead4"/>
+    <text x="404" y="449.5" font-size="9.8" font-weight="700" fill="#115e59" text-anchor="middle">Truy hồi Public</text>
+  </g>
+
+  <!-- 2. Ended Transcript Handoff: UC-03 -> UC-05 (crosses Trust Boundary at x=1004, rail at y=446) -->
+  <g class="scen-el s2">
+    <path id="e-handoff" d="M1004 368 V438 Q1004 446 996 446 H618 Q610 446 610 454 V512" fill="none" stroke="#e11d48" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-rose)"/>
+    <rect x="714" y="437" width="194" height="18" rx="9" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="811" y="449.5" font-size="9.8" font-weight="700" fill="#9f1239" text-anchor="middle">Hội thoại đã che PII (kết phiên)</text>
+  </g>
+
+  <!-- 3. UC-08 Long-Term Memory Return Loop: UC-08 -> UC-02 (dashed violet .flow, rail at y=472, enters UC-02 at x=518) -->
+  <g class="scen-el s3">
+    <!-- Subtle paper halos at the two clean 90° crossings (1186,652) and (610,472) -->
+    <path d="M1186 644 V660" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M602 472 H618" fill="none" stroke="#fbfaf7" stroke-width="6.5" stroke-linecap="round"/>
+    <path id="e-uc08-uc02" d="M1152 692 H1178 Q1186 692 1186 684 V480 Q1186 472 1178 472 H526 Q518 472 518 464 V372" fill="none" stroke="#7c3aed" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="flow" marker-end="url(#m-vio)"/>
+    <rect x="1056" y="463" width="74" height="18" rx="9" fill="#f5f3ff" stroke="#c4b5fd"/>
+    <text x="1093" y="475.5" font-size="9.6" font-weight="700" fill="#5b21b6" text-anchor="middle">Long Term</text>
+  </g>
+
+  <!-- 4. UC-04 <-> Docker Sandbox (straight vertical bidirectional conduits at x=1352 & x=1380) -->
+  <g class="scen-el s1 s2">
+    <path id="e-code-down" d="M1352 368 V512" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" marker-end="url(#m-eme)"/>
+    <path id="e-code-up" d="M1380 516 V372" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5" marker-end="url(#m-eme)"/>
+    <rect x="1276" y="437" width="180" height="18" rx="9" fill="#ecfdf5" stroke="#6ee7b7"/>
+    <text x="1366" y="449.5" font-size="9.8" font-weight="700" fill="#065f46" text-anchor="middle">Chạy Public / Nộp mã cuối</text>
+  </g>
+</g>
+
+<!-- ===================== LAYER 3: CROSS-CUTTING PLATFORM (y=778..894) ===================== -->
+<g id="zone-platform" class="zone-group" data-zone="platform">
+  <rect x="48" y="778" width="1504" height="116" rx="18" fill="#f5f5f4" fill-opacity="0.78" stroke="#e7e5e4" stroke-width="1.2"/>
+  <text x="68" y="798" font-size="10.5" font-weight="800" fill="#78716c" letter-spacing="1.0">NỀN TẢNG DÙNG CHUNG · ÁP DỤNG XUYÊN SUỐT MỌI PHÂN HỆ</text>
+
+  <!-- Platform 1: 9Router Gateway -->
+  <g id="node-router" class="interactive-node" data-node="node-router" role="button" tabindex="0" aria-label="Nền tảng: 9Router Gateway">
+    <rect x="68" y="808" width="328" height="72" rx="14" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+    <rect x="68" y="808" width="6" height="72" rx="3" fill="#7c3aed"/>
+    <text x="86" y="831" font-size="13.5" font-weight="800" fill="#1c1917">9Router Gateway</text>
+    <text x="86" y="851" font-size="11.2" fill="#44403c">Structured JSON · Masking mặc định</text>
+    <text x="86" y="868" font-size="10.6" fill="#78716c">Ẩn chi tiết lỗi provider · Timeout 45s</text>
+  </g>
+
+  <!-- Platform 2: Privacy & Guardrails -->
+  <g id="node-privacy" class="interactive-node" data-node="node-privacy" data-xref="node-uc01" role="button" tabindex="0" aria-label="Nền tảng: Privacy và Guardrails">
+    <rect x="446" y="808" width="328" height="72" rx="14" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+    <rect x="446" y="808" width="6" height="72" rx="3" fill="#e11d48"/>
+    <text x="464" y="831" font-size="13.5" font-weight="800" fill="#1c1917">Privacy &amp; Guardrails</text>
+    <text x="464" y="851" font-size="11.2" fill="#44403c">Che PII cục bộ · Chặn Prompt Injection</text>
+    <text x="464" y="868" font-size="10.6" fill="#78716c">Cách ly dữ liệu ứng viên · Cấm tool tuyển</text>
+  </g>
+
+  <!-- Platform 3: Checkpoint & Retention (UC-07) -->
+  <g id="node-checkpoint" class="interactive-node" data-node="node-checkpoint" data-xref="node-uc03" role="button" tabindex="0" aria-label="Nền tảng: Checkpoint, UC-07 Tạm dừng 24h và Retention 90 ngày">
+    <rect x="824" y="808" width="328" height="72" rx="14" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+    <rect x="824" y="808" width="6" height="72" rx="3" fill="#0d9488"/>
+    <text x="842" y="831" font-size="13.5" font-weight="800" fill="#1c1917">Checkpoint &amp; Retention</text>
+    <rect x="1086" y="816" width="54" height="20" rx="10" fill="#ccfbf1" stroke="#5eead4"/>
+    <text x="1113" y="829.5" font-size="9.6" font-weight="700" fill="#115e59" text-anchor="middle" class="mono">UC-07</text>
+    <text x="842" y="851" font-size="11.2" fill="#115e59" font-weight="600">UC-07 · Tạm dừng/Tiếp tục 24h · Lưu 90 ngày</text>
+    <text x="842" y="868" font-size="10.6" fill="#78716c">SQLite có phiên bản · Đóng băng 2 đồng hồ</text>
+  </g>
+
+  <!-- Platform 4: Audit & Trace -->
+  <g id="node-audit" class="interactive-node" data-node="node-audit" data-xref="node-priv-store" role="button" tabindex="0" aria-label="Nền tảng: Audit và Observability">
+    <rect x="1202" y="808" width="328" height="72" rx="14" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+    <rect x="1202" y="808" width="6" height="72" rx="3" fill="#d97706"/>
+    <text x="1220" y="831" font-size="13.5" font-weight="800" fill="#1c1917">Audit &amp; Trace</text>
+    <text x="1220" y="851" font-size="11.2" fill="#44403c">JSONL Trace không lưu prompt thô</text>
+    <text x="1220" y="868" font-size="10.6" fill="#78716c">SQLite Audit bất biến (trigger chặn sửa)</text>
+  </g>
+</g>
+
+<!-- ===================== SMIL ANIMATION OVERLAYS (21s 3-ACT CYCLE) ===================== -->
+<g id="animations" pointer-events="none">
+  <!-- Scenario 1 (0.00..0.38): Online Flow Card Rings -->
+  <!-- UC-01 Ring -->
+  <g class="anim scen-el s1" opacity="0">
+    <rect x="64" y="176" width="336" height="196" rx="22" fill="none" stroke="#0284c7" stroke-width="9" stroke-opacity="0.16"/>
+    <rect x="64" y="176" width="336" height="196" rx="22" fill="none" stroke="#0284c7" stroke-width="2.4"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.01;0.02;0.065;0.075;1" values="0;0;1;1;0;0"/>
+  </g>
+  <!-- Public RAG Ring -->
+  <g class="anim scen-el s1" opacity="0">
+    <rect x="64" y="512" width="336" height="108" rx="20" fill="none" stroke="#0d9488" stroke-width="9" stroke-opacity="0.16"/>
+    <rect x="64" y="512" width="336" height="108" rx="20" fill="none" stroke="#0d9488" stroke-width="2.4"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.065;0.075;0.115;0.125;1" values="0;0;1;1;0;0"/>
+  </g>
+  <!-- UC-02 Ring (S1) -->
+  <g class="anim scen-el s1" opacity="0">
+    <rect x="442" y="176" width="336" height="196" rx="22" fill="none" stroke="#4f46e5" stroke-width="9" stroke-opacity="0.16"/>
+    <rect x="442" y="176" width="336" height="196" rx="22" fill="none" stroke="#4f46e5" stroke-width="2.4"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.11;0.12;0.17;0.18;1" values="0;0;1;1;0;0"/>
+  </g>
+  <!-- UC-03 Ring (S1) -->
+  <g class="anim scen-el s1" opacity="0">
+    <rect x="820" y="176" width="336" height="196" rx="22" fill="none" stroke="#7c3aed" stroke-width="9" stroke-opacity="0.18"/>
+    <rect x="820" y="176" width="336" height="196" rx="22" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.205;0.215;0.265;0.275;1" values="0;0;1;1;0;0"/>
+  </g>
+  <!-- UC-04 Ring (S1) -->
+  <g class="anim scen-el s1" opacity="0">
+    <rect x="1198" y="176" width="336" height="196" rx="22" fill="none" stroke="#059669" stroke-width="9" stroke-opacity="0.16"/>
+    <rect x="1198" y="176" width="336" height="196" rx="22" fill="none" stroke="#059669" stroke-width="2.4"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.295;0.305;0.37;0.38;1" values="0;0;1;1;0;0"/>
+  </g>
+  <!-- Sandbox Ring (S1 public run) -->
+  <g class="anim scen-el s1" opacity="0">
+    <rect x="1198" y="512" width="336" height="108" rx="20" fill="none" stroke="#059669" stroke-width="9" stroke-opacity="0.16"/>
+    <rect x="1198" y="512" width="336" height="108" rx="20" fill="none" stroke="#059669" stroke-width="2.4"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.33;0.338;0.358;0.366;1" values="0;0;1;1;0;0"/>
+  </g>
+
+  <!-- Scenario 1 Particles -->
+  <g class="anim scen-el s1" opacity="0">
+    <circle r="10" fill="#4f46e5" opacity="0.22"/><circle r="5.5" fill="#4f46e5" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.075;0.115;1"><mpath href="#e-12" xlink:href="#e-12"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.075;0.081;0.109;0.115;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s1" opacity="0">
+    <circle r="10" fill="#0d9488" opacity="0.22"/><circle r="5.5" fill="#0d9488" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.075;0.12;1"><mpath href="#e-rag-up" xlink:href="#e-rag-up"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.075;0.081;0.114;0.12;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s1" opacity="0">
+    <circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.175;0.21;1"><mpath href="#e-23" xlink:href="#e-23"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.175;0.181;0.204;0.21;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s1" opacity="0">
+    <circle r="10" fill="#059669" opacity="0.22"/><circle r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.27;0.302;1"><mpath href="#e-34" xlink:href="#e-34"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.27;0.276;0.296;0.302;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s1" opacity="0">
+    <circle r="10" fill="#059669" opacity="0.22"/><circle r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.308;0.335;1"><mpath href="#e-code-down" xlink:href="#e-code-down"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.308;0.313;0.33;0.335;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s1" opacity="0">
+    <circle r="10" fill="#059669" opacity="0.22"/><circle r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.348;0.375;1"><mpath href="#e-code-up" xlink:href="#e-code-up"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.348;0.353;0.37;0.375;1" values="0;0;1;1;0;0"/>
+  </g>
+
+  <!-- Scenario 2 (0.39..0.76): Post-Interview Audited Grading & Report -->
+  <!-- Private Store Ring -->
+  <g class="anim scen-el s2" opacity="0">
+    <rect x="64" y="628" width="336" height="108" rx="20" fill="none" stroke="#e11d48" stroke-width="9" stroke-opacity="0.16"/>
+    <rect x="64" y="628" width="336" height="108" rx="20" fill="none" stroke="#e11d48" stroke-width="2.4"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.415;0.425;0.485;0.495;1" values="0;0;1;1;0;0"/>
+  </g>
+  <!-- UC-05 Ring -->
+  <g class="anim scen-el s2" opacity="0">
+    <rect x="442" y="512" width="336" height="108" rx="20" fill="none" stroke="#4f46e5" stroke-width="9" stroke-opacity="0.16"/>
+    <rect x="442" y="512" width="336" height="108" rx="20" fill="none" stroke="#4f46e5" stroke-width="2.4"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.49;0.50;0.575;0.585;1" values="0;0;1;1;0;0"/>
+  </g>
+  <!-- UC-06 Ring -->
+  <g class="anim scen-el s2" opacity="0">
+    <rect x="442" y="628" width="336" height="108" rx="20" fill="none" stroke="#d97706" stroke-width="9" stroke-opacity="0.16"/>
+    <rect x="442" y="628" width="336" height="108" rx="20" fill="none" stroke="#d97706" stroke-width="2.4"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.505;0.515;0.585;0.595;1" values="0;0;1;1;0;0"/>
+  </g>
+  <!-- Code Eval Ring -->
+  <g class="anim scen-el s2" opacity="0">
+    <rect x="1198" y="628" width="336" height="108" rx="20" fill="none" stroke="#0d9488" stroke-width="9" stroke-opacity="0.16"/>
+    <rect x="1198" y="628" width="336" height="108" rx="20" fill="none" stroke="#0d9488" stroke-width="2.4"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.50;0.51;0.585;0.595;1" values="0;0;1;1;0;0"/>
+  </g>
+  <!-- Final Report Gold Ring (S2 & S3 start) -->
+  <g class="anim scen-el s2 s3" opacity="0">
+    <rect x="820" y="512" width="336" height="108" rx="20" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.18"/>
+    <rect x="820" y="512" width="336" height="108" rx="20" fill="none" stroke="#fbbf24" stroke-width="2.8"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.635;0.645;0.79;0.80;1" values="0;0;1;1;0;0"/>
+  </g>
+
+  <!-- Scenario 2 Particles -->
+  <g class="anim scen-el s2" opacity="0">
+    <circle r="10" fill="#e11d48" opacity="0.24"/><circle r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.395;0.485;1"><mpath href="#e-handoff" xlink:href="#e-handoff"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.395;0.402;0.478;0.485;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s2" opacity="0">
+    <circle r="10" fill="#059669" opacity="0.22"/><circle r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.405;0.455;1"><mpath href="#e-code-down" xlink:href="#e-code-down"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.405;0.412;0.448;0.455;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s2" opacity="0">
+    <circle r="10" fill="#059669" opacity="0.22"/><circle r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.462;0.498;1"><mpath href="#e-sb-eval" xlink:href="#e-sb-eval"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.462;0.468;0.492;0.498;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s2" opacity="0">
+    <circle r="9.5" fill="#e11d48" opacity="0.22"/><circle r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.8"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.44;0.492;1"><mpath href="#e-priv-uc05" xlink:href="#e-priv-uc05"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.44;0.447;0.485;0.492;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s2" opacity="0">
+    <circle r="9.5" fill="#e11d48" opacity="0.22"/><circle r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.8"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.455;0.505;1"><mpath href="#e-priv-uc06" xlink:href="#e-priv-uc06"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.455;0.462;0.498;0.505;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s2" opacity="0">
+    <circle r="9.5" fill="#e11d48" opacity="0.22"/><circle r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.8"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.435;0.508;1"><mpath href="#e-priv-code" xlink:href="#e-priv-code"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.435;0.442;0.501;0.508;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s2" opacity="0">
+    <circle r="10" fill="#4f46e5" opacity="0.22"/><circle r="5.5" fill="#4f46e5" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.585;0.635;1"><mpath href="#e-uc05-rep" xlink:href="#e-uc05-rep"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.585;0.592;0.628;0.635;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s2" opacity="0">
+    <circle r="10" fill="#d97706" opacity="0.22"/><circle r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.592;0.642;1"><mpath href="#e-uc06-rep" xlink:href="#e-uc06-rep"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.592;0.599;0.635;0.642;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim scen-el s2" opacity="0">
+    <circle r="10" fill="#0d9488" opacity="0.22"/><circle r="5.5" fill="#0d9488" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.59;0.64;1"><mpath href="#e-eval-rep" xlink:href="#e-eval-rep"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.59;0.597;0.633;0.64;1" values="0;0;1;1;0;0"/>
+  </g>
+
+  <!-- Scenario 3 (0.77..0.99): UC-08 Coaching STAR & Long-Term Memory -> Next Session UC-02 -->
+  <!-- Report -> UC-08 Particle -->
+  <g class="anim scen-el s2 s3" opacity="0">
+    <circle r="9.5" fill="#7c3aed" opacity="0.24"/><circle r="5.2" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.775;0.805;1"><mpath href="#e-rep-uc08" xlink:href="#e-rep-uc08"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.775;0.78;0.80;0.805;1" values="0;0;1;1;0;0"/>
+  </g>
+  <!-- UC-08 Ring -->
+  <g class="anim scen-el s3" opacity="0">
+    <rect x="820" y="628" width="336" height="108" rx="20" fill="none" stroke="#7c3aed" stroke-width="9" stroke-opacity="0.18"/>
+    <rect x="820" y="628" width="336" height="108" rx="20" fill="none" stroke="#7c3aed" stroke-width="2.6"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.80;0.81;0.865;0.875;1" values="0;0;1;1;0;0"/>
+  </g>
+  <!-- UC-08 -> UC-02 Feedback Loop Particle -->
+  <g class="anim scen-el s3" opacity="0">
+    <circle r="10.5" fill="#7c3aed" opacity="0.26"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+    <animateMotion dur="21s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.865;0.945;1"><mpath href="#e-uc08-uc02" xlink:href="#e-uc08-uc02"/></animateMotion>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.865;0.872;0.938;0.945;1" values="0;0;1;1;0;0"/>
+  </g>
+  <!-- UC-02 Ring (S3 next-session weakness priority) -->
+  <g class="anim scen-el s3" opacity="0">
+    <rect x="442" y="176" width="336" height="196" rx="22" fill="none" stroke="#7c3aed" stroke-width="10" stroke-opacity="0.18"/>
+    <rect x="442" y="176" width="336" height="196" rx="22" fill="none" stroke="#7c3aed" stroke-width="2.6"/>
+    <animate attributeName="opacity" dur="21s" repeatCount="indefinite" keyTimes="0;0.94;0.948;0.985;0.994;1" values="0;0;1;1;0;0"/>
+  </g>
+</g>
+
+<!-- ===================== FOOTER (y=908..982) — CONCISE LEGEND ONLY ===================== -->
+<g id="footer">
+  <line x1="48" y1="908" x2="1552" y2="908" stroke="#e7e5e4" stroke-width="1.2"/>
+
+  <!-- Left: Color Semantics Legend -->
+  <text x="48" y="936" font-size="11.5" font-weight="800" fill="#1c1917" letter-spacing="0.6">CHÚ GIẢI VAI TRÒ</text>
+
+  <rect x="48" y="950" width="14" height="14" rx="4" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.4"/>
+  <text x="68" y="961" font-size="11.5" font-weight="600" fill="#44403c">Hồ sơ &amp; Truy hồi</text>
+
+  <rect x="184" y="950" width="14" height="14" rx="4" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.4"/>
+  <text x="204" y="961" font-size="11.5" font-weight="600" fill="#44403c">Kế hoạch &amp; Chấm đơn</text>
+
+  <rect x="344" y="950" width="14" height="14" rx="4" fill="#7c3aed" stroke="#5b21b6" stroke-width="1.4"/>
+  <text x="364" y="961" font-size="11.5" font-weight="600" fill="#44403c">Điều phối &amp; UC-08</text>
+
+  <rect x="488" y="950" width="14" height="14" rx="4" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+  <text x="508" y="961" font-size="11.5" font-weight="600" fill="#44403c">Lập trình &amp; Sandbox</text>
+
+  <rect x="642" y="950" width="14" height="14" rx="4" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4"/>
+  <text x="662" y="961" font-size="11.5" font-weight="600" fill="#44403c">Bảo mật &amp; Audit</text>
+
+  <rect x="772" y="950" width="14" height="14" rx="4" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+  <text x="792" y="961" font-size="11.5" font-weight="600" fill="#44403c">Hội đồng chấm</text>
+
+  <rect x="896" y="950" width="14" height="14" rx="4" fill="#1c1917" stroke="#1c1917" stroke-width="1.4"/>
+  <text x="916" y="961" font-size="11.5" font-weight="600" fill="#44403c">Báo cáo cuối</text>
+
+  <!-- Right: Animated Flow Legend -->
+  <text x="1010" y="936" font-size="11.5" font-weight="800" fill="#1c1917" letter-spacing="0.6">LUỒNG MÔ PHỎNG</text>
+
+  <circle cx="1017" cy="957" r="5.5" fill="#4f46e5" stroke="#ffffff" stroke-width="1.6"/>
+  <text x="1030" y="961" font-size="11.5" font-weight="600" fill="#44403c">Trực tuyến</text>
+
+  <circle cx="1116" cy="957" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.6"/>
+  <text x="1129" y="961" font-size="11.5" font-weight="600" fill="#44403c">Chấm hậu kỳ</text>
+
+  <circle cx="1226" cy="957" r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.6"/>
+  <text x="1239" y="961" font-size="11.5" font-weight="600" fill="#44403c">Bộ nhớ UC-08</text>
+
+  <line x1="1342" y1="957" x2="1370" y2="957" stroke="#e11d48" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="1378" y="961" font-size="11.5" font-weight="600" fill="#9f1239">Ranh giới Public ↔ Private</text>
+</g>
+</svg>
+    </div>
+
+    <section class="inspector" id="inspector" aria-live="polite">
+      <div class="inspector-empty">
+        <span>Nhấn vào bất kỳ <strong>phân hệ UC-01–UC-08</strong>, <strong>kho dữ liệu</strong>, <strong>Docker Sandbox</strong> hoặc <strong>nền tảng dùng chung</strong> để xem chi tiết kiến trúc.</span>
+        <span>
+          <span class="kbd">Space</span> chạy/dừng ·
+          <span class="kbd">0</span>–<span class="kbd">3</span> chọn kịch bản ·
+          <span class="kbd">C</span> trình chiếu
+        </span>
+      </div>
+      <div class="inspector-body">
+        <div>
+          <span class="ins-badge" id="ins-badge"></span>
+          <div class="ins-title" id="ins-title"></div>
+        </div>
+        <div>
+          <p class="ins-desc" id="ins-desc"></p>
+          <div class="ins-tags" id="ins-tags"></div>
+        </div>
+        <button class="ins-close" id="ins-close" type="button" aria-label="Đóng chi tiết">×</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const DETAILS = {
+        "node-uc01": {
+          badge: "UC-01 · PHÂN TÍCH HỒ SƠ",
+          tone: "sky",
+          title: "Phân tích CV & JD (LangGraph song song)",
+          desc: "Tách trích xuất CV và che toàn bộ thông tin cá nhân (PII) kết hợp lọc câu lệnh tấn công 100% cục bộ trước khi gửi tới mô hình. Chạy 2 nhánh song song (suy luận yêu cầu JD và bằng chứng CV), sau đó tổng hợp lỗ hổng năng lực và bằng chứng yếu thành CompetencyProfile.",
+          tags: ["Che PII cục bộ", "Lọc Prompt Injection", "2 nhánh LangGraph", "Đầu ra: CompetencyProfile"]
+        },
+        "node-uc02": {
+          badge: "UC-02 · LẬP KẾ HOẠCH",
+          tone: "ind",
+          title: "Lập kế hoạch Phỏng vấn thích ứng (Hybrid RAG + UC-08)",
+          desc: "Truy vấn Kho Công khai bằng Hybrid Search (pgvector Jina v5 + Okapi BM25 kết hợp RRF). Chọn câu hỏi theo lô có giới hạn, ưu tiên ≥ 60% nhóm năng lực yếu từ bộ nhớ UC-08 ở phiên sau, và ngữ cảnh hóa 1–1 theo JD giữ nguyên tiêu chí chấm gốc; có dự phòng 0 LLM.",
+          tags: ["Jina v5 + BM25 (RRF)", "Ngữ cảnh hóa 1–1", "Nạp điểm yếu UC-08 (≥ 60%)", "Dự phòng 0 LLM"]
+        },
+        "node-uc03": {
+          badge: "UC-03 & UC-07 · ĐIỀU PHỐI & ĐIỀU KHIỂN PHIÊN",
+          tone: "vio",
+          title: "Interview Agent & Điều khiển Tạm dừng/Tiếp tục (UC-07)",
+          desc: "Quy trình 6 bước bọc nội dung ứng viên tách biệt khỏi chỉ thị hệ thống, chạy Guard 0 AI trước mọi lượt; AI chỉ đề xuất trong ≤ 4 bước, tối đa 2 câu đào sâu và tra cứu CV–JD ẩn danh. Tích hợp UC-07 cho phép tạm dừng và tiếp tục phiên trong 24h với 2 đồng hồ đóng băng chính xác do máy chủ quản lý.",
+          tags: ["Guard 0 AI", "≤ 4 bước AI", "UC-07 · Tạm dừng/Tiếp tục 24h", "2 đồng hồ đóng băng"]
+        },
+        "node-uc04": {
+          badge: "UC-04 · BÀI TẬP LẬP TRÌNH",
+          tone: "eme",
+          title: "Bài tập Lập trình & 3 câu giải thích mã nguồn",
+          desc: "Mở sau phần vấn đáp chính trong phiên phỏng vấn. Ứng viên viết mã, chạy thử trên Public tests qua Docker Sandbox và nộp bài cuối cùng, sau đó trả lời 3 câu hỏi giải thích trích trực tiếp dòng mã nguồn. Mọi yêu cầu tiết lộ test ẩn đều bị chặn.",
+          tags: ["Public tests trực tuyến", "3 câu trích dòng code", "Chặn lộ test ẩn", "Bàn giao mã nguồn cuối"]
+        },
+        "node-pub-rag": {
+          badge: "HẠ TẦNG TRI THỨC · CÔNG KHAI",
+          tone: "teal",
+          title: "Kho Công khai (PostgreSQL + pgvector)",
+          desc: "Lưu trữ 545 câu hỏi chuẩn hóa thuộc 19 năng lực cùng 10 bài tập lập trình công khai. Dữ liệu công khai và bảo mật dùng chung số hiệu phiên bản và xuất bản trong một transaction, nhưng luồng phỏng vấn chỉ có tài khoản đọc duy nhất cây Công khai.",
+          tags: ["545 câu hỏi", "19 năng lực", "10 bài code", "Chỉ đọc Public"]
+        },
+        "node-priv-store": {
+          badge: "HẠ TẦNG TRI THỨC · BẢO MẬT",
+          tone: "rose",
+          title: "Private Reader & SQLite Audit bất biến",
+          desc: "Chỉ phân hệ chấm điểm và đánh giá mã nguồn mới được phép gọi công cụ đọc đáp án mẫu, rubric và 30 bộ test ẩn/bài. Mọi yêu cầu truy cập đều ghi vào audit.sqlite3 trước khi thực thi; nếu ghi nhật ký thất bại, hệ thống chặn truy cập ngay lập tức.",
+          tags: ["Đáp án & Rubric", "30 test ẩn / bài", "Trigger chống sửa/xóa", "Fail-closed khi lỗi Audit"]
+        },
+        "node-uc05": {
+          badge: "UC-05 · CHẤM ĐIỂM ĐƠN",
+          tone: "ind",
+          title: "Single Grader dựa trên dẫn chứng nguyên văn",
+          desc: "Chỉ chạy sau khi phiên đã kết thúc. Nạp đáp án và rubric qua Private Reader có kiểm toán, yêu cầu AI trích dẫn nguyên văn câu trả lời của ứng viên và đối chiếu tín hiệu chấm. Hệ thống kiểm tra hợp lệ cục bộ (tự sửa ≤ 1 lần) và tự tính điểm thang 1–5 trên máy chủ.",
+          tags: ["Trích dẫn nguyên văn", "Tự sửa ≤ 1 lần", "Máy chủ tính điểm 1–5", "Chống bịa dẫn chứng"]
+        },
+        "node-uc06": {
+          badge: "UC-06 · HỘI ĐỒNG CHẤM ĐIỂM",
+          tone: "amb",
+          title: "Grading Council (3 góc nhìn độc lập & Moderator)",
+          desc: "Đánh giá đồng thời qua 3 góc nhìn: Kỹ thuật, Hành vi và Phản biện độc lập, tái sử dụng cùng cơ chế kiểm chứng dẫn chứng của UC-05. Khi độ lệch điểm Δ ≥ 2, Moderator cục bộ yêu cầu giải trình và chốt điểm theo trung vị kèm cờ cần con người rà soát.",
+          tags: ["3 góc nhìn độc lập", "Giải trình khi Δ ≥ 2", "Trung vị (Median)", "Cờ cần rà soát"]
+        },
+        "node-uc08": {
+          badge: "UC-08 · HƯỚNG A · COACHING & BỘ NHỚ DÀI HẠN",
+          tone: "vio",
+          title: "Phản hồi từng câu STAR & Bộ nhớ luyện tập dài hạn",
+          desc: "Chạy hậu kỳ ngay sau Báo cáo Năng lực để tạo phản hồi chi tiết từng câu (điểm tốt, điểm thiếu và gợi ý trả lời mẫu theo khung STAR). Lưu nhóm năng lực yếu (điểm < 4,0) và biểu đồ tiến bộ vào memory.sqlite3 (0 PII) để phiên sau UC-02 tự động ưu tiên ≥ 60% câu hỏi vào đúng điểm yếu.",
+          tags: ["Phản hồi tốt/thiếu + STAR", "memory.sqlite3 (0 PII)", "Điểm yếu < 4,0", "Phiên sau ưu tiên ≥ 60%"]
+        },
+        "node-sandbox": {
+          badge: "THỰC THI CÔ LẬP · DOCKER",
+          tone: "eme",
+          title: "Docker Sandbox Runner",
+          desc: "Thực thi mã nguồn ứng viên trong container dùng một lần với chế độ ngắt mạng (--network=none), hệ thống tệp chỉ đọc (read-only), tài khoản non-root và giới hạn CPU/RAM nghiêm ngặt. Việc so sánh kết quả với test case được thực hiện bên ngoài container.",
+          tags: ["--network=none", "Read-only & Non-root", "So kết quả ngoài container", "Container dùng một lần"]
+        },
+        "node-code-eval": {
+          badge: "ĐÁNH GIÁ MÃ NGUỒN · HẬU KỲ",
+          tone: "teal",
+          title: "Code Evaluation (30 Test ẩn · 4 nhóm hành vi)",
+          desc: "Chạy hậu kỳ sau khi ứng viên đã nộp bài và kết thúc phiên. Tải 30 test ẩn/bài thông qua Audited Coding Reader, phân loại kết quả theo 4 nhóm hành vi và tổng hợp cùng 3 câu giải thích mã nguồn để tính tín hiệu kỹ năng Code (SKILL).",
+          tags: ["30 test ẩn / bài", "4 nhóm hành vi", "Kết hợp 3 giải thích", "Tín hiệu Code SKILL"]
+        },
+        "node-report": {
+          badge: "ĐẦU RA · BÁO CÁO NĂNG LỰC",
+          tone: "ink",
+          title: "Báo cáo Năng lực Cuối phiên có dẫn chứng",
+          desc: "Tổng hợp điểm số thang 1–5 theo từng năng lực kèm trích dẫn nguyên văn, kết quả lập trình (SKILL), độ bao phủ kịch bản, cờ rà soát từ Hội đồng và mã truy vết kiểm toán. Công cụ tuyển dụng bị loại bỏ hoàn toàn khỏi AI — quyền quyết định thuộc về con người.",
+          tags: ["Dẫn chứng nguyên văn", "Code SKILL & Cờ rà soát", "Dấu vết Audit", "Con người quyết định"]
+        },
+        "node-router": {
+          badge: "NỀN TẢNG · LLM GATEWAY",
+          tone: "vio",
+          title: "9Router Gateway",
+          desc: "Cổng gọi mô hình duy nhất hỗ trợ đầu ra Structured JSON xác thực bằng Pydantic cục bộ, tự động che PII đầu vào theo mặc định, giới hạn timeout 45 giây và chuẩn hóa lỗi để không làm rò rỉ thông tin nhà cung cấp.",
+          tags: ["Structured JSON", "Pydantic local validation", "Timeout 45s", "Ẩn lỗi provider"]
+        },
+        "node-privacy": {
+          badge: "NỀN TẢNG · BẢO MẬT",
+          tone: "rose",
+          title: "Privacy, Guardrails & ToolRunner",
+          desc: "Kết hợp che PII cục bộ bằng regex và quy tắc tên tiếng Việt, ngăn Prompt Injection bằng thẻ bọc dữ liệu, và ToolRunner kiểm soát quyền gọi công cụ theo vai trò phiên — chặn tuyệt đối mọi công cụ ngoài danh mục cho phép.",
+          tags: ["Che PII cục bộ", "ToolRunner theo vai trò", "Bọc dữ liệu ứng viên", "Cấm tool tuyển dụng"]
+        },
+        "node-checkpoint": {
+          badge: "NỀN TẢNG · UC-07 · BỀN VỮNG & LƯU TRỮ",
+          tone: "teal",
+          title: "Versioned SQLite Checkpoint (UC-07 · 24h) & Retention (90 ngày)",
+          desc: "Mỗi lượt trả lời và thao tác tạm dừng/tiếp tục UC-07 đều lưu vào interviews.sqlite3 với kiểm soát phiên bản chống ghi đè đồng thời. Cho phép tiếp tục phiên trong hạn 24 giờ với 2 đồng hồ đóng băng chính xác, tách biệt hoàn toàn với chính sách tự xóa dữ liệu sau 90 ngày.",
+          tags: ["UC-07 · Tạm dừng/Tiếp tục 24h", "Đóng băng 2 đồng hồ", "Retention 90 ngày", "Chống xung đột ghi"]
+        },
+        "node-audit": {
+          badge: "NỀN TẢNG · KIỂM TOÁN",
+          tone: "amb",
+          title: "JSONL Trace & SQLite Audit bất biến",
+          desc: "Nhật ký JSONL ghi mã phiên, hành động, thời gian xử lý và danh mục đã che PII mà tuyệt đối không lưu prompt thô hay câu trả lời thô. Song song, audit.sqlite3 dùng SQLite trigger ngăn mọi thao tác sửa/xóa lịch sử truy cập dữ liệu bảo mật.",
+          tags: ["Không lưu prompt thô", "SQLite trigger bất biến", "Theo dõi chi phí & thời gian", "Truy vết đầy đủ"]
+        }
+      };
+
+      const SCEN_WINDOWS = {
+        1: [0.05, 7.98],
+        2: [8.15, 16.05],
+        3: [16.15, 20.9]
+      };
+      const CYCLE = 21;
+
+      const svg = document.getElementById('diagram');
+      const btnPlay = document.getElementById('btn-play');
+      const playIcon = document.getElementById('play-icon');
+      const playLabel = document.getElementById('play-label');
+      const scenBtns = Array.from(document.querySelectorAll('.scen-btn'));
+      const spotBtns = Array.from(document.querySelectorAll('.spot-btn'));
+      const btnClean = document.getElementById('btn-clean');
+      const btnExitClean = document.getElementById('btn-exit-clean');
+      const btnExport = document.getElementById('btn-export');
+      const inspector = document.getElementById('inspector');
+      const insBadge = document.getElementById('ins-badge');
+      const insTitle = document.getElementById('ins-title');
+      const insDesc = document.getElementById('ins-desc');
+      const insTags = document.getElementById('ins-tags');
+      const insClose = document.getElementById('ins-close');
+      const nodes = Array.from(svg.querySelectorAll('.interactive-node'));
+
+      let paused = false;
+      let activeScen = 'all';
+      let selectedId = null;
+      let rafId = null;
+
+      function setPaused(next) {
+        paused = next;
+        if (paused) {
+          if (svg.pauseAnimations) svg.pauseAnimations();
+          svg.classList.add('paused');
+          playIcon.textContent = '▶';
+          playLabel.textContent = 'Chạy';
+        } else {
+          if (svg.unpauseAnimations) svg.unpauseAnimations();
+          svg.classList.remove('paused');
+          playIcon.textContent = '⏸';
+          playLabel.textContent = 'Tạm dừng';
+        }
+      }
+
+      btnPlay.addEventListener('click', () => setPaused(!paused));
+
+      function tickScenarioLoop() {
+        if (activeScen !== 'all' && !paused && svg.getCurrentTime && svg.setCurrentTime) {
+          const [start, end] = SCEN_WINDOWS[activeScen];
+          const t = svg.getCurrentTime() % CYCLE;
+          if (t < start - 0.05 || t >= end) {
+            svg.setCurrentTime(start);
+          }
+        }
+        rafId = requestAnimationFrame(tickScenarioLoop);
+      }
+
+      function selectScenario(scen) {
+        activeScen = scen;
+        scenBtns.forEach((b) => b.classList.toggle('active', b.dataset.scen === scen));
+        svg.classList.remove('scen-1', 'scen-2', 'scen-3');
+        if (scen !== 'all') {
+          svg.classList.add('scen-' + scen);
+          if (svg.setCurrentTime) {
+            svg.setCurrentTime(SCEN_WINDOWS[scen][0]);
+          }
+          if (!rafId) rafId = requestAnimationFrame(tickScenarioLoop);
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      scenBtns.forEach((btn) => {
+        btn.addEventListener('click', () => selectScenario(btn.dataset.scen));
+      });
+
+      spotBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const spot = btn.dataset.spot;
+          spotBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          svg.classList.remove('spot-online', 'spot-private', 'spot-platform');
+          if (spot !== 'all') svg.classList.add('spot-' + spot);
+        });
+      });
+
+      function selectNode(id) {
+        selectedId = id;
+        nodes.forEach((n) => {
+          n.classList.remove('is-selected', 'is-xref');
+          n.setAttribute('aria-pressed', 'false');
+        });
+        if (!id || !DETAILS[id]) {
+          inspector.classList.remove('has-selection');
+          return;
+        }
+        const target = svg.querySelector('[data-node="' + id + '"]');
+        if (target) {
+          target.classList.add('is-selected');
+          target.setAttribute('aria-pressed', 'true');
+          const xref = target.dataset.xref;
+          if (xref) {
+            const peer = svg.querySelector('[data-node="' + xref + '"]');
+            if (peer) peer.classList.add('is-xref');
+          }
+        }
+        const info = DETAILS[id];
+        insBadge.textContent = info.badge;
+        insBadge.className = 'ins-badge tone-' + info.tone;
+        insTitle.textContent = info.title;
+        insDesc.textContent = info.desc;
+        insTags.replaceChildren(
+          ...info.tags.map((tag) => {
+            const span = document.createElement('span');
+            span.className = 'ins-tag';
+            span.textContent = tag;
+            return span;
+          })
+        );
+        inspector.classList.add('has-selection');
+      }
+
+      nodes.forEach((node) => {
+        node.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = node.dataset.node;
+          selectNode(selectedId === id ? null : id);
+        });
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const id = node.dataset.node;
+            selectNode(selectedId === id ? null : id);
+          }
+        });
+      });
+
+      svg.addEventListener('click', () => selectNode(null));
+      insClose.addEventListener('click', () => selectNode(null));
+
+      function setCleanMode(enable) {
+        document.body.classList.toggle('clean-mode', enable);
+      }
+
+      if (new URLSearchParams(window.location.search).get('embed') === '1') {
+        document.body.classList.add('clean-mode', 'embed-mode');
+        document.getElementById('diagram').setAttribute('viewBox', '24 26 1552 873');
+      }
+
+      btnClean.addEventListener('click', () => setCleanMode(true));
+      btnExitClean.addEventListener('click', () => setCleanMode(false));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.code === 'Space' && (!document.activeElement || !document.activeElement.classList.contains('interactive-node'))) {
+          e.preventDefault();
+          setPaused(!paused);
+        } else if (e.key === 'c' || e.key === 'C') {
+          setCleanMode(!document.body.classList.contains('clean-mode'));
+        } else if (e.key === 'Escape') {
+          if (document.body.classList.contains('clean-mode')) setCleanMode(false);
+          else if (selectedId) selectNode(null);
+        } else if (e.key === '0') {
+          selectScenario('all');
+        } else if (['1', '2', '3'].includes(e.key)) {
+          selectScenario(e.key);
+        }
+      });
+
+      btnExport.addEventListener('click', () => {
+        const clone = svg.cloneNode(true);
+        clone.classList.remove('paused', 'spot-online', 'spot-private', 'spot-platform', 'scen-1', 'scen-2', 'scen-3');
+        clone.setAttribute('width', '1600');
+        clone.setAttribute('height', '1000');
+        clone.querySelectorAll('.is-selected, .is-xref').forEach((el) => {
+          el.classList.remove('is-selected', 'is-xref');
+        });
+        const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+        const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'system_overview_diagram.svg';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>

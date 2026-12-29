@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mocktrics · UC-04 · Bài tập Code trong Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --canvas: #f4f1ea;
+      --paper: #fbfaf7;
+      --ink: #1c1917;
+      --muted: #78716c;
+      --line: #e7e5e4;
+      --line-strong: #d6d3d1;
+      --vio-soft: #f5f3ff;
+      --vio-border: #c4b5fd;
+      --rose-soft: #fff1f2;
+      --amb-soft: #fffbeb;
+      --ind-soft: #eef2ff;
+      --eme-soft: #ecfdf5;
+      --sky-soft: #f0f9ff;
+      --teal-soft: #f0fdfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(124, 58, 237, 0.065), transparent 42%),
+        radial-gradient(circle at 88% 86%, rgba(217, 119, 6, 0.055), transparent 44%),
+        var(--canvas);
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 20px 26px;
+      gap: 14px;
+    }
+
+    .toolbar {
+      width: 100%;
+      max-width: 1460px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(214, 211, 209, 0.85);
+      box-shadow: 0 10px 30px -14px rgba(28, 25, 23, 0.14);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-right: 10px;
+      border-right: 1px solid var(--line);
+    }
+
+    .toolbar-group:last-child {
+      padding-right: 0;
+      border-right: none;
+    }
+
+    .toolbar-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 0 5px 0 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #44403c;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f5f5f4;
+      color: var(--ink);
+    }
+
+    .btn.active {
+      background: var(--vio-soft);
+      color: #5b21b6;
+      border-color: var(--vio-border);
+    }
+
+    .btn.active[data-scen="1"] {
+      background: var(--eme-soft);
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    .btn.active[data-scen="2"] {
+      background: var(--rose-soft);
+      color: #9f1239;
+      border-color: #fda4af;
+    }
+
+    .btn.active[data-scen="3"] {
+      background: var(--amb-soft);
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .btn.primary {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: #292524;
+      color: #ffffff;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      max-width: 1460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .diagram-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--paper);
+      border-radius: 24px;
+      border: 1px solid var(--line-strong);
+      box-shadow:
+        0 26px 64px -22px rgba(28, 25, 23, 0.16),
+        0 4px 16px -4px rgba(28, 25, 23, 0.06);
+      overflow: hidden;
+    }
+
+    svg#diagram {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    .inspector {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 10px 26px -14px rgba(28, 25, 23, 0.1);
+      min-height: 68px;
+      transition: border-color 0.2s ease;
+    }
+
+    .inspector.has-selection {
+      border-color: var(--vio-border);
+    }
+
+    .inspector-empty {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 4px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .kbd {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f5f5f4;
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+    }
+
+    .inspector-body {
+      display: none;
+      width: 100%;
+      grid-template-columns: minmax(210px, 26%) 1fr auto;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .inspector.has-selection .inspector-empty {
+      display: none;
+    }
+
+    .inspector.has-selection .inspector-body {
+      display: grid;
+    }
+
+    .ins-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .tone-vio { background: var(--vio-soft); color: #5b21b6; border: 1px solid var(--vio-border); }
+    .tone-rose { background: var(--rose-soft); color: #9f1239; border: 1px solid #fda4af; }
+    .tone-amb { background: var(--amb-soft); color: #92400e; border: 1px solid #fcd34d; }
+    .tone-ind { background: var(--ind-soft); color: #3730a3; border: 1px solid #a5b4fc; }
+    .tone-eme { background: var(--eme-soft); color: #065f46; border: 1px solid #6ee7b7; }
+    .tone-sky { background: var(--sky-soft); color: #075985; border: 1px solid #7dd3fc; }
+    .tone-teal { background: var(--teal-soft); color: #115e59; border: 1px solid #5eead4; }
+    .tone-ink { background: #1c1917; color: #fbbf24; border: 1px solid #1c1917; }
+    .tone-stone { background: #f5f5f4; color: #44403c; border: 1px solid #d6d3d1; }
+
+    .ins-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .ins-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #44403c;
+    }
+
+    .ins-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .ins-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: #f5f5f4;
+      border: 1px solid var(--line);
+      color: #44403c;
+    }
+
+    .ins-close {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #fafaf9;
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ins-close:hover {
+      color: var(--ink);
+      background: #f5f5f4;
+    }
+
+    /* Clean / Slide / Embed mode */
+    body.clean-mode {
+      padding: 0;
+      background: var(--paper);
+      gap: 0;
+    }
+
+    body.clean-mode .toolbar,
+    body.clean-mode .inspector {
+      display: none !important;
+    }
+
+    body.clean-mode .stage-wrap {
+      max-width: 100vw;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+    }
+
+    body.clean-mode .diagram-frame {
+      width: min(100vw, calc(100vh * 16 / 10));
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+
+    .exit-clean {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 20;
+      background: rgba(28, 25, 23, 0.84);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    body.clean-mode:not(.embed-mode) .exit-clean {
+      display: inline-flex;
+    }
+
+    @media (max-width: 900px) {
+      .inspector-body {
+        grid-template-columns: 1fr;
+      }
+      .ins-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+      }
+      .inspector {
+        position: relative;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="exit-clean" id="btn-exit-clean" type="button">Thoát trình chiếu (Esc)</button>
+
+  <div class="toolbar" role="toolbar" aria-label="Điều khiển sơ đồ Bài tập Code trong Sandbox">
+    <div class="toolbar-row">
+      <div class="toolbar-group">
+        <button class="btn primary" id="btn-play" type="button" title="Tạm dừng / Chạy (Space)">
+          <span id="play-icon">⏸</span>
+          <span id="play-label">Tạm dừng</span>
+        </button>
+      </div>
+
+      <div class="toolbar-group" aria-label="Chọn kịch bản mô phỏng">
+        <span class="toolbar-label">Kịch bản</span>
+        <button class="btn scen-btn active" data-scen="all" type="button">Tất cả (3)</button>
+        <button class="btn scen-btn" data-scen="1" type="button"><span class="dot" style="background:#059669"></span>1 · Nộp &amp; Chấm hậu kỳ</button>
+        <button class="btn scen-btn" data-scen="2" type="button"><span class="dot" style="background:#e11d48"></span>2 · Dò test / Mã độc</button>
+        <button class="btn scen-btn" data-scen="3" type="button"><span class="dot" style="background:#d97706"></span>3 · Lỗi Sandbox</button>
+      </div>
+
+      <div class="toolbar-group" aria-label="Tiêu điểm vùng kiến trúc">
+        <span class="toolbar-label">Vùng</span>
+        <button class="btn spot-btn active" data-spot="all" type="button">Toàn cảnh</button>
+        <button class="btn spot-btn" data-spot="phases" type="button">Vòng đời 5 bước</button>
+        <button class="btn spot-btn" data-spot="graph" type="button">Luồng 2 chặng</button>
+        <button class="btn spot-btn" data-spot="rules" type="button">Bảo mật &amp; Công bằng</button>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <button class="btn" id="btn-clean" type="button" title="Chế độ trình chiếu (C)">⛶ Trình chiếu</button>
+      <button class="btn" id="btn-export" type="button" title="Tải file SVG độc lập">↓ Tải SVG</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="diagram-frame">
+      <svg id="diagram" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">Mocktrics · UC-04 · Bài tập Code trong Sandbox</title>
+<desc id="desc">Sơ đồ kiến trúc UC-04 Bài tập Code trong Sandbox: tách biệt tuyệt đối Chặng Trực tuyến (chỉ chạy Public tests và 3 câu giải thích trích dòng code) với Chặng Hậu kỳ (nạp 30 Hidden tests có kiểm toán, chạy Docker cô lập 7 lớp và chấm điểm CodingEvaluation bằng SKILL).</desc>
+<defs>
+<style>
+text{font-family:'Plus Jakarta Sans','Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}
+.mono{font-family:'JetBrains Mono','Consolas',monospace}
+.flow{stroke-dasharray:5 7;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.8s ease-out infinite}
+@keyframes halo{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.05,1.16);opacity:0}}
+.blink{animation:blink 1.6s ease-in-out infinite}
+.d2{animation-delay:.25s}.d3{animation-delay:.5s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.static-note{display:none}
+@media (prefers-reduced-motion:reduce){.flow,.halo,.blink{animation:none}.anim{display:none}.static-note{display:inline}}
+
+.interactive-node{cursor:pointer;outline:none;transition:opacity .26s ease,filter .22s ease}
+.interactive-node:hover{filter:drop-shadow(0 6px 14px rgba(28,25,23,.14))}
+.interactive-node:focus-visible rect:first-of-type{stroke:#7c3aed;stroke-width:3}
+.interactive-node.is-selected>rect:first-of-type{stroke:#7c3aed !important;stroke-width:2.8 !important}
+.interactive-node.is-selected{filter:drop-shadow(0 8px 18px rgba(124,58,237,.22))}
+.interactive-node.is-xref{filter:drop-shadow(0 6px 14px rgba(217,119,6,.22))}
+.interactive-node.is-xref>rect:first-of-type{stroke:#d97706 !important;stroke-width:2.4 !important}
+.zone-group,.scen-el{transition:opacity .28s ease,filter .28s ease}
+svg.paused .flow,svg.paused .halo,svg.paused .blink{animation-play-state:paused}
+svg.spot-phases .zone-group:not([data-zone="phases"]),
+svg.spot-graph .zone-group:not([data-zone="graph"]),
+svg.spot-rules .zone-group:not([data-zone="rules"]){opacity:.18;filter:saturate(.35)}
+svg.scen-1 .scen-el:not(.s1),svg.scen-1 .interactive-node.turn-node:not(.s1){opacity:.2;filter:saturate(.3)}
+svg.scen-2 .scen-el:not(.s2),svg.scen-2 .interactive-node.turn-node:not(.s2){opacity:.2;filter:saturate(.3)}
+svg.scen-3 .scen-el:not(.s3),svg.scen-3 .interactive-node.turn-node:not(.s3){opacity:.2;filter:saturate(.3)}
+</style>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#d6d3d1" opacity="0.6"/></pattern>
+<linearGradient id="g-brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient>
+<linearGradient id="g-reason" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b21b6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+<linearGradient id="g-zoom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6" stop-opacity="0.14"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0.015"/></linearGradient>
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1c1917" flood-opacity="0.07"/></filter>
+
+<marker id="m-ink" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#57534e"/></marker>
+<marker id="m-vio" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#7c3aed"/></marker>
+<marker id="m-amb" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#d97706"/></marker>
+<marker id="m-rose" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#e11d48"/></marker>
+<marker id="m-eme" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#059669"/></marker>
+<marker id="m-sky" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#0284c7"/></marker>
+<marker id="m-teal" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#0d9488"/></marker>
+<marker id="m-stone" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#a8a29e"/></marker>
+</defs>
+
+<!-- Paper Canvas -->
+<rect width="1600" height="1000" fill="#fbfaf7"/>
+<rect width="1600" height="1000" fill="url(#dots)"/>
+
+<!-- HEADER (y=40..126) -->
+<g id="header">
+  <rect x="48" y="40" width="52" height="52" rx="15" fill="url(#g-brand)"/>
+  <path d="M67 59 L60 66 L67 73" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M76.5 56.5 L71.5 75.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.92"/>
+  <path d="M81 59 L88 66 L81 73" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="118" y="57" font-size="11.5" font-weight="700" fill="#78716c" letter-spacing="1.4">MOCKTRICS · UC-04 · BÀI TẬP CODE TRONG SANDBOX</text>
+  <text x="118" y="91" font-size="30" font-weight="800" fill="#1c1917">Thực thi Mã nguồn Cô lập &amp; Đánh giá Hậu kỳ 2 Chặng</text>
+  <text x="118" y="115" font-size="14" fill="#78716c">Tách biệt tuyệt đối Chặng Trực tuyến (chỉ chạy Public tests) và Chặng Hậu kỳ (chạy 30 Hidden tests + chấm bằng SKILL).</text>
+
+  <rect x="1016" y="52" width="174" height="32" rx="16" fill="#ecfdf5" stroke="#6ee7b7"/>
+  <circle cx="1032" cy="68" r="4" fill="#059669"/>
+  <text x="1044" y="72.5" font-size="12" font-weight="700" fill="#065f46">Docker cô lập 100%</text>
+
+  <rect x="1200" y="52" width="194" height="32" rx="16" fill="#f5f3ff" stroke="#c4b5fd"/>
+  <circle cx="1216" cy="68" r="4" fill="#5b21b6"/>
+  <text x="1228" y="72.5" font-size="12" font-weight="700" fill="#5b21b6">3 câu trích dòng code</text>
+
+  <rect x="1404" y="52" width="166" height="32" rx="16" fill="#fff1f2" stroke="#fda4af"/>
+  <circle cx="1420" cy="68" r="4" fill="#9f1239"/>
+  <text x="1432" y="72.5" font-size="12" font-weight="700" fill="#9f1239">0 rò rỉ test ẩn</text>
+
+  <line x1="48" y1="126" x2="1570" y2="126" stroke="#e7e5e4" stroke-width="1.2"/>
+</g>
+
+<!-- TOP STRIP: 5 BƯỚC VÒNG ĐỜI BÀI TẬP CODE (y=142..238) -->
+<g id="phases" class="zone-group" data-zone="phases">
+  <text x="48" y="156" font-size="11" font-weight="700" fill="#78716c" letter-spacing="1.1">5 BƯỚC VÒNG ĐỜI BÀI TẬP CODE</text>
+
+  <!-- Loopback arc above step 02 -->
+  <path id="ph-run-arc" d="M532 168 C532 140 428 140 428 164" fill="none" stroke="#0d9488" stroke-width="1.6" stroke-linecap="round" class="flow" marker-end="url(#m-teal)"/>
+  <rect x="412" y="131" width="136" height="18" rx="9" fill="#fbfaf7"/>
+  <text x="480" y="143.5" font-size="10.2" font-weight="700" fill="#0f766e" text-anchor="middle">Chạy thử lặp nhiều lần</text>
+
+  <!-- Phase cards -->
+  <g id="phase-assign" class="interactive-node" data-node="phase-assign" role="button" tabindex="0" aria-label="01 · Giao đề (Public)">
+    <rect x="48" y="168" width="244" height="70" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+    <text x="66" y="191" font-size="10.5" font-weight="700" fill="#0284c7" letter-spacing="0.6">01 · GIAO ĐỀ</text>
+    <text x="66" y="213" font-size="15" font-weight="800" fill="#1c1917">Giao đề (Public)</text>
+    <text x="66" y="230" font-size="11.2" fill="#78716c">1/10 bài · 2–3 test mẫu</text>
+  </g>
+
+  <g id="phase-run" class="interactive-node" data-node="phase-run" role="button" tabindex="0" aria-label="02 · Chạy thử (/run)">
+    <rect x="358" y="168" width="244" height="70" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+    <text x="376" y="191" font-size="10.5" font-weight="700" fill="#0d9488" letter-spacing="0.6">02 · CHẠY THỬ</text>
+    <text x="376" y="213" font-size="15" font-weight="800" fill="#1c1917">Chạy thử (/run)</text>
+    <text x="376" y="230" font-size="11.2" fill="#78716c">Lặp thoải mái · chỉ Public</text>
+  </g>
+
+  <g id="phase-submit" class="interactive-node" data-node="phase-submit" role="button" tabindex="0" aria-label="03 · Nộp bài (/submit)">
+    <rect x="668" y="168" width="244" height="70" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+    <text x="686" y="191" font-size="10.5" font-weight="700" fill="#059669" letter-spacing="0.6">03 · NỘP BÀI</text>
+    <text x="686" y="213" font-size="15" font-weight="800" fill="#1c1917">Nộp bài (/submit)</text>
+    <text x="686" y="230" font-size="11.2" fill="#78716c">≤ 64 KiB · chỉ chạy Public</text>
+  </g>
+
+  <g id="phase-explain" class="interactive-node" data-node="phase-explain" role="button" tabindex="0" aria-label="04 · 3 câu giải thích">
+    <rect x="978" y="168" width="260" height="70" rx="20" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2" filter="url(#shadow)"/>
+    <text x="996" y="191" font-size="10.5" font-weight="700" fill="#7c3aed" letter-spacing="0.6">04 · GIẢI THÍCH</text>
+    <text x="996" y="213" font-size="15" font-weight="800" fill="#1c1917">3 câu giải thích</text>
+    <text x="996" y="230" font-size="11.2" fill="#78716c">Trích đúng Dòng &lt;n&gt; mã nộp</text>
+    <circle class="blink" cx="1218" cy="188" r="4.5" fill="#7c3aed"/>
+  </g>
+
+  <g id="phase-eval" class="interactive-node" data-node="phase-eval" role="button" tabindex="0" aria-label="05 · Chấm hậu kỳ (Hidden + SKILL)">
+    <rect x="1304" y="168" width="266" height="70" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+    <text x="1322" y="191" font-size="10.5" font-weight="700" fill="#e11d48" letter-spacing="0.6">05 · CHẤM HẬU KỲ</text>
+    <text x="1322" y="213" font-size="15" font-weight="800" fill="#1c1917">Hidden + SKILL</text>
+    <text x="1322" y="230" font-size="11.2" fill="#78716c">30 test ẩn + CodingEvaluation</text>
+  </g>
+
+  <!-- Phase connectors -->
+  <path id="ph1" d="M292 203 H354" fill="none" stroke="#a8a29e" stroke-width="1.8" stroke-linecap="round" marker-end="url(#m-stone)"/>
+  <text x="323" y="195" font-size="10" font-weight="600" fill="#78716c" text-anchor="middle">Viết mã</text>
+  <text x="323" y="219" font-size="10" font-weight="600" fill="#78716c" text-anchor="middle">/run</text>
+
+  <path id="ph2" d="M602 203 H664" fill="none" stroke="#a8a29e" stroke-width="1.8" stroke-linecap="round" marker-end="url(#m-stone)"/>
+  <text x="633" y="195" font-size="10" font-weight="600" fill="#78716c" text-anchor="middle">Chốt bài</text>
+  <text x="633" y="219" font-size="10" font-weight="600" fill="#78716c" text-anchor="middle">/submit</text>
+
+  <path id="ph3" d="M912 203 H974" fill="none" stroke="#a8a29e" stroke-width="1.8" stroke-linecap="round" marker-end="url(#m-stone)"/>
+  <text x="943" y="195" font-size="10" font-weight="600" fill="#78716c" text-anchor="middle">Public ✓</text>
+  <text x="943" y="219" font-size="10" font-weight="600" fill="#78716c" text-anchor="middle">/explain</text>
+
+  <path id="ph4" d="M1238 203 H1300" fill="none" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#m-rose)"/>
+  <text x="1269" y="195" font-size="10" font-weight="700" fill="#9f1239" text-anchor="middle">Hết phiên</text>
+  <text x="1269" y="219" font-size="10" font-weight="600" fill="#78716c" text-anchor="middle">Audit</text>
+
+  <!-- Phase highlight rings (12s loop) -->
+  <g class="anim" opacity="0" pointer-events="none"><rect x="44" y="164" width="252" height="78" rx="24" fill="none" stroke="#0284c7" stroke-width="10" stroke-opacity="0.15"/><rect x="44" y="164" width="252" height="78" rx="24" fill="none" stroke="#0284c7" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.01;0.016;0.144;0.15;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="354" y="164" width="252" height="78" rx="24" fill="none" stroke="#0d9488" stroke-width="10" stroke-opacity="0.15"/><rect x="354" y="164" width="252" height="78" rx="24" fill="none" stroke="#0d9488" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.19;0.196;0.344;0.35;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="664" y="164" width="252" height="78" rx="24" fill="none" stroke="#059669" stroke-width="10" stroke-opacity="0.15"/><rect x="664" y="164" width="252" height="78" rx="24" fill="none" stroke="#059669" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.39;0.396;0.544;0.55;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="974" y="164" width="268" height="78" rx="24" fill="none" stroke="#7c3aed" stroke-width="10" stroke-opacity="0.15"/><rect x="974" y="164" width="268" height="78" rx="24" fill="none" stroke="#7c3aed" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.59;0.596;0.764;0.77;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="1300" y="164" width="274" height="78" rx="24" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.15"/><rect x="1300" y="164" width="274" height="78" rx="24" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.82;0.826;0.974;0.98;1" values="0;0;1;1;0;0"/></g>
+
+  <!-- Traveling phase pulses -->
+  <g class="anim" opacity="0"><circle r="10" fill="#0284c7" opacity="0.22"/><circle r="5.5" fill="#0284c7" stroke="#ffffff" stroke-width="2"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.15;0.19;1"><mpath href="#ph1" xlink:href="#ph1"/></animateMotion><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.15;0.156;0.184;0.19;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0"><circle r="10" fill="#059669" opacity="0.22"/><circle r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.35;0.39;1"><mpath href="#ph2" xlink:href="#ph2"/></animateMotion><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.35;0.356;0.384;0.39;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.55;0.59;1"><mpath href="#ph3" xlink:href="#ph3"/></animateMotion><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.55;0.556;0.584;0.59;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0"><circle r="10" fill="#e11d48" opacity="0.22"/><circle r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="2"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.77;0.82;1"><mpath href="#ph4" xlink:href="#ph4"/></animateMotion><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.77;0.776;0.814;0.82;1" values="0;0;1;1;0;0"/></g>
+</g>
+
+<!-- Zoom Connector Funnel -->
+<g class="zone-group" data-zone="graph">
+  <polygon points="48,238 1570,238 1178,284 36,284" fill="url(#g-zoom)"/>
+  <path d="M48 238 L36 284 M1570 238 L1178 284" stroke="#c4b5fd" stroke-width="1" stroke-dasharray="3 5" fill="none"/>
+</g>
+
+<!-- MAIN FLOW PANEL: 2-PHASE ARCHITECTURE (x=36..1178, y=284..892) -->
+<g id="turn-graph" class="zone-group" data-zone="graph">
+  <rect x="36" y="284" width="1142" height="608" rx="26" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4"/>
+
+  <!-- Panel Header + Live Simulation Ticker -->
+  <text x="56" y="313" font-size="12.5"><tspan font-weight="800" fill="#5b21b6">Kiến trúc 2 Chặng Cô lập</tspan><tspan fill="#78716c"> · 6 bước từ Giao đề đến CodingEvaluation</tspan></text>
+  <text x="56" y="331" font-size="11" fill="#78716c">Public tests chạy trực tuyến giữ chat mượt · 30 Hidden tests chỉ mở sau khi kết thúc phiên</text>
+
+  <rect x="742" y="294" width="418" height="48" rx="12" fill="#fafaf9" stroke="#e7e5e4"/>
+  <text x="756" y="309" font-size="9.2" font-weight="700" fill="#78716c" letter-spacing="0.9">MÔ PHỎNG KỊCH BẢN</text>
+  <circle class="blink" cx="1146" cy="305" r="3.8" fill="#e11d48"/>
+
+  <g class="anim" opacity="1">
+    <text x="756" y="326" font-size="12.5" font-weight="800" fill="#065f46">KB 1 · Nộp bài (Public) → 3 câu → 30 Test ẩn</text>
+    <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.516;0.522;0.992;0.998;1" values="1;1;0;0;1;1"/>
+  </g>
+  <g class="anim" opacity="0">
+    <text x="756" y="326" font-size="12.5" font-weight="800" fill="#9f1239">KB 2 · Dò "test ẩn?" (0 leak) &amp; Chặn mã độc</text>
+    <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.523;0.529;0.754;0.760;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim" opacity="0">
+    <text x="756" y="326" font-size="12.5" font-weight="800" fill="#92400e">KB 3 · Lỗi Docker → Thử lại ≤ 2 → Không trừ điểm</text>
+    <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.762;0.768;0.988;0.994;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="static-note">
+    <text x="756" y="326" font-size="12.5" font-weight="800" fill="#1c1917">3 kịch bản: Hợp lệ · Dò test / Mã độc · Lỗi Sandbox</text>
+  </g>
+
+  <rect x="756" y="333" width="204" height="4" rx="2" fill="#6ee7b7"/>
+  <rect x="960" y="333" width="94" height="4" rx="2" fill="#fda4af"/>
+  <rect x="1054" y="333" width="94" height="4" rx="2" fill="#fcd34d"/>
+  <circle class="anim" cy="335" r="4.2" fill="#1c1917" stroke="#ffffff" stroke-width="1.5">
+    <animate attributeName="cx" from="756" to="1148" dur="18s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- TOP ZONE: CHẶNG 1 · LIVE INTERVIEW (y=350..592) -->
+  <rect x="52" y="350" width="1110" height="242" rx="18" fill="#0284c7" fill-opacity="0.032" stroke="#bae6fd" stroke-dasharray="4 5"/>
+  <text x="68" y="368" font-size="10.5" font-weight="800" fill="#0369a1" letter-spacing="0.9">CHẶNG 1 · TRONG BUỔI PHỎNG VẤN · CHỈ DÙNG PUBLIC TESTS (0 TRUY CẬP HIDDEN TESTS)</text>
+
+  <!-- BOTTOM ZONE: CHẶNG 2 · END-OF-SESSION EVALUATION (y=638..880) -->
+  <rect x="52" y="638" width="1110" height="242" rx="18" fill="#1c1917" fill-opacity="0.024" stroke="#d6d3d1" stroke-dasharray="4 5"/>
+  <text x="242" y="657" font-size="10.5" font-weight="800" fill="#9f1239" letter-spacing="0.9">CHẶNG 2 · ĐÁNH GIÁ HẬU KỲ · /grading · /council · /coding/evaluate (30 TEST ẨN + SKILL)</text>
+
+  <!-- HORIZONTAL BOUNDARY (y=602..626) -->
+  <line x1="52" y1="614" x2="1162" y2="614" stroke="#e11d48" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <rect x="324" y="602" width="566" height="24" rx="12" fill="#fff1f2" stroke="#fda4af"/>
+  <text x="607" y="618" font-size="10.8" font-weight="800" fill="#9f1239" text-anchor="middle">KẾT THÚC PHIÊN → MỞ QUYỀN KIỂM TOÁN HẬU KỲ (Role.CODING · Tool.HIDDEN_TESTS)</text>
+
+  <!-- FLOW ARROWS -->
+  <!-- 1 loopback /run -->
+  <g class="scen-el s1">
+    <path id="e-runloop" d="M270 512 C270 542 172 542 172 515" fill="none" stroke="#0284c7" stroke-width="1.7" stroke-linecap="round" class="flow" marker-end="url(#m-sky)"/>
+    <text x="221" y="551" font-size="10.2" font-weight="700" fill="#0369a1" text-anchor="middle">Chạy lặp /run (chỉ Public)</text>
+  </g>
+
+  <!-- 1 -> 2 -->
+  <g class="scen-el s1">
+    <path id="e-run2sub" d="M376 444 H448" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" marker-end="url(#m-eme)"/>
+    <text x="412" y="436" font-size="10.5" font-weight="700" fill="#065f46" text-anchor="middle">Chốt mã</text>
+    <text x="412" y="459" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">/submit</text>
+  </g>
+
+  <!-- 2 -> 3 -->
+  <g class="scen-el s1">
+    <path id="e-sub2exp" d="M762 444 H834" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" marker-end="url(#m-vio)"/>
+    <text x="798" y="436" font-size="10.5" font-weight="700" fill="#5b21b6" text-anchor="middle">Public ✓</text>
+    <text x="798" y="459" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">/explain</text>
+  </g>
+
+  <!-- 3 -> Guard -->
+  <g class="scen-el s2">
+    <path id="e-exp2guard" d="M993 512 V535" fill="none" stroke="#e11d48" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#m-rose)"/>
+    <text x="1004" y="528" font-size="10.2" font-weight="700" fill="#9f1239">Dò "test ẩn?" / Injection</text>
+  </g>
+
+  <!-- 3 -> 4 (across session boundary) -->
+  <g class="scen-el s1">
+    <path id="e-live2post" d="M838 496 H812 Q800 496 800 508 V556 Q800 568 788 568 H233 Q221 568 221 580 V660" fill="none" stroke="#7c3aed" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-vio)"/>
+    <rect x="462" y="558" width="180" height="20" rx="10" fill="#f5f3ff" stroke="#c4b5fd"/>
+    <text x="552" y="571.5" font-size="10.2" font-weight="700" fill="#5b21b6" text-anchor="middle">Hoàn tất 3 câu giải thích</text>
+    <rect x="230" y="604" width="72" height="20" rx="10" fill="#f5f3ff" stroke="#c4b5fd"/>
+    <text x="266" y="617.5" font-size="9.8" font-weight="700" fill="#5b21b6" text-anchor="middle">Hết phiên</text>
+  </g>
+
+  <!-- 4 -> 5 -->
+  <g class="scen-el s1 s2 s3">
+    <path id="e-hid2box" d="M376 734 H448" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" marker-end="url(#m-teal)"/>
+    <text x="412" y="726" font-size="10.5" font-weight="700" fill="#115e59" text-anchor="middle">stdin / ca</text>
+    <text x="412" y="749" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">0 đáp án</text>
+  </g>
+
+  <!-- 5 -> 6 -->
+  <g class="scen-el s1">
+    <path id="e-box2eval" d="M762 734 H834" fill="none" stroke="#059669" stroke-width="2.1" stroke-linecap="round" marker-end="url(#m-eme)"/>
+    <text x="798" y="726" font-size="10.5" font-weight="700" fill="#065f46" text-anchor="middle">Kết quả</text>
+    <text x="798" y="749" font-size="10.2" font-weight="700" fill="#059669" text-anchor="middle">30 ca ✓</text>
+  </g>
+
+  <!-- 5 -> 5b (Sandbox Unavailable Fallback) -->
+  <g class="scen-el s3">
+    <path id="e-box2unavail" d="M607 804 V826" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#m-amb)"/>
+    <text x="618" y="819" font-size="10.2" font-weight="700" fill="#92400e">Lỗi khởi tạo Docker · thử lại ≤ 2 lần → hết lượt</text>
+  </g>
+
+  <!-- CHẶNG 1 NODES -->
+  <!-- Step 1: Giao đề & Chạy thử -->
+  <g id="node-assign" class="interactive-node turn-node s1" data-node="node-assign" role="button" tabindex="0" aria-label="Bước 1: Giao đề và Chạy thử (/run)">
+    <rect x="66" y="376" width="310" height="136" rx="18" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.6" filter="url(#shadow)"/>
+    <circle cx="92" cy="398" r="11" fill="#0284c7"/><text x="92" y="402" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+    <text x="110" y="401.5" font-size="10.5" font-weight="700" fill="#0284c7" letter-spacing="0.7">GIAO ĐỀ &amp; CHẠY THỬ</text>
+    <text x="82" y="427" font-size="15.5" font-weight="800" fill="#075985">Giao đề &amp; Chạy thử (/run)</text>
+    <text x="82" y="448" font-size="11.2" fill="#44403c">• 1/10 bài (7 Easy · 3 Med | 8 Py · 2 JS)</text>
+    <text x="82" y="466" font-size="11.2" fill="#44403c">• Chỉ hiện đề, starter &amp; 2–3 public tests</text>
+    <text x="82" y="484" font-size="11.2" font-weight="700" fill="#075985">• Chạy thử /run trong Docker thoải mái</text>
+    <text x="82" y="502" font-size="11.2" fill="#78716c">• Không tiêu thụ lượt nộp bài cuối cùng</text>
+  </g>
+
+  <!-- Step 2: Nộp bài cuối (/submit) -->
+  <g id="node-submit" class="interactive-node turn-node s1" data-node="node-submit" role="button" tabindex="0" aria-label="Bước 2: Nộp bài cuối (/submit)">
+    <rect x="452" y="376" width="310" height="136" rx="18" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.7" filter="url(#shadow)"/>
+    <circle cx="478" cy="398" r="11" fill="#059669"/><text x="478" y="402" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">2</text>
+    <text x="496" y="401.5" font-size="10.5" font-weight="700" fill="#059669" letter-spacing="0.7">NỘP BÀI CUỐI</text>
+    <text x="468" y="427" font-size="15.5" font-weight="800" fill="#065f46">Nộp bài cuối (/submit)</text>
+    <text x="468" y="448" font-size="11.2" fill="#44403c">• Lưu nguyên văn mã UTF-8 (≤ 64 KiB)</text>
+    <text x="468" y="466" font-size="11.2" font-weight="700" fill="#065f46">• Chỉ chạy 2–3 Public tests trong Docker</text>
+    <text x="468" y="484" font-size="11.2" fill="#44403c">• Chưa chạm 30 Hidden tests (chat mượt)</text>
+    <text x="468" y="502" font-size="11.2" fill="#44403c">• Tự sinh ngay Câu 1/3 trích dòng code</text>
+  </g>
+  <!-- Compact HTTP 503 retry note under Step 2 -->
+  <g class="scen-el s1 s3">
+    <rect x="460" y="520" width="294" height="24" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="607" y="535.5" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">Lỗi Docker → thử lại ≤ 2 · HTTP 503 giữ quyền nộp</text>
+  </g>
+
+  <!-- Step 3: 3 câu Giải thích Thích ứng (Hero Violet) -->
+  <g id="node-explain" class="interactive-node turn-node s1 s2" data-node="node-explain" role="button" tabindex="0" aria-label="Bước 3: 3 câu Giải thích Thích ứng (/explain)">
+    <rect class="halo" x="838" y="376" width="310" height="136" rx="18" fill="none" stroke="#7c3aed" stroke-width="2"/>
+    <rect x="838" y="376" width="310" height="136" rx="18" fill="url(#g-reason)" stroke="#4c1d95" stroke-width="1.2" filter="url(#shadow)"/>
+    <circle cx="864" cy="398" r="11" fill="#ffffff"/><text x="864" y="402" font-size="11.5" font-weight="800" fill="#5b21b6" text-anchor="middle">3</text>
+    <text x="882" y="401.5" font-size="10.5" font-weight="700" fill="#ede9fe" letter-spacing="0.7">AI THÍCH ỨNG · /explain</text>
+    <text x="854" y="427" font-size="15.5" font-weight="800" fill="#ffffff">3 câu Giải thích Thích ứng</text>
+    <text x="854" y="448" font-size="11.2" fill="#f5f3ff">• Lần lượt: Độ phức tạp → Biên → Cải tiến</text>
+    <text x="854" y="466" font-size="11.2" font-weight="700" fill="#ffffff">• Trích chính xác Dòng &lt;n&gt; — `&lt;mã nguồn&gt;`</text>
+    <text x="854" y="484" font-size="11.2" fill="#ede9fe">• Tránh dòng boilerplate · dự phòng AST</text>
+    <text x="854" y="502" font-size="11.2" fill="#ddd6fe">• Bọc mã &amp; câu trả lời là dữ liệu untrusted</text>
+  </g>
+
+  <!-- Guard Branch under Step 3 -->
+  <g id="node-guard" class="interactive-node turn-node s2" data-node="node-guard" data-xref="rule-b" role="button" tabindex="0" aria-label="Nhánh bảo vệ: Từ chối dò test ẩn và Injection">
+    <rect x="838" y="538" width="310" height="46" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6" filter="url(#shadow)"/>
+    <circle cx="858" cy="561" r="9.5" fill="#e11d48"/><text x="858" y="565" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">!</text>
+    <text x="875" y="556.5" font-size="11.4" font-weight="800" fill="#881337">Từ chối lịch sự trong chat · 0 lộ test ẩn</text>
+    <text x="875" y="572.5" font-size="10.2" font-weight="500" fill="#9f1239">Giữ nguyên câu hiện tại (chỉ đổi khi chặn 3 lần)</text>
+  </g>
+
+  <!-- CHẶNG 2 NODES -->
+  <!-- Step 4: Nạp 30 Test ẩn có Kiểm toán -->
+  <g id="node-hidden" class="interactive-node turn-node s1 s2 s3" data-node="node-hidden" data-xref="rule-b" role="button" tabindex="0" aria-label="Bước 4: Nạp 30 Test ẩn có Kiểm toán">
+    <rect x="66" y="664" width="310" height="140" rx="18" fill="#fff1f2" stroke="#fda4af" stroke-width="1.7" filter="url(#shadow)"/>
+    <circle cx="92" cy="688" r="11" fill="#e11d48"/><text x="92" y="692" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">4</text>
+    <text x="110" y="691.5" font-size="10.5" font-weight="700" fill="#e11d48" letter-spacing="0.7">NẠP TEST ẨN · HOST</text>
+    <circle cx="360" cy="680" r="9" fill="#4f46e5"/><text x="360" y="684" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">B</text>
+    <text x="82" y="716" font-size="15.5" font-weight="800" fill="#881337">Nạp 30 Test ẩn có Kiểm toán</text>
+    <text x="82" y="737" font-size="11.2" fill="#44403c">• Đọc hidden_tests.json qua ToolRunner</text>
+    <text x="82" y="755" font-size="11.2" fill="#44403c">• Bắt buộc ghi nhật ký SQLite Audit</text>
+    <text x="82" y="773" font-size="11.2" font-weight="700" fill="#9f1239">• Expected output giữ chặt trên Host</text>
+    <text x="82" y="791" font-size="11.2" fill="#44403c">• Chỉ đẩy từng input sạch qua stdin</text>
+  </g>
+
+  <!-- Compact Execution Policy Card under Step 4 -->
+  <g class="scen-el s1 s2 s3">
+    <rect x="66" y="830" width="310" height="42" rx="12" fill="#fafaf9" stroke="#e7e5e4"/>
+    <text x="80" y="847" font-size="10.5" font-weight="700" fill="#44403c">Thực thi tuần tự theo tiến trình API</text>
+    <text x="80" y="863" font-size="10" fill="#78716c">OOM → errors · Quá 10s → timeout · Stdout ≤ 64 KiB</text>
+  </g>
+
+  <!-- Step 5: Docker Sandbox Cô lập -->
+  <g id="node-sandbox" class="interactive-node turn-node s1 s2 s3" data-node="node-sandbox" data-xref="rule-a" role="button" tabindex="0" aria-label="Bước 5: Docker Sandbox Cô lập">
+    <rect x="452" y="664" width="310" height="140" rx="18" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.7" filter="url(#shadow)"/>
+    <circle cx="478" cy="688" r="11" fill="#0d9488"/><text x="478" y="692" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">5</text>
+    <text x="496" y="691.5" font-size="10.5" font-weight="700" fill="#0d9488" letter-spacing="0.7">SANDBOX CÔ LẬP</text>
+    <circle cx="746" cy="680" r="9" fill="#e11d48"/><text x="746" y="684" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">A</text>
+    <text x="468" y="716" font-size="15.5" font-weight="800" fill="#115e59">Docker Sandbox Cô lập</text>
+    <text x="468" y="737" font-size="11.2" fill="#44403c">• Container mới/ca · --network=none</text>
+    <text x="468" y="755" font-size="11.2" fill="#44403c">• --read-only · user 65534 · no cap</text>
+    <text x="468" y="773" font-size="11.2" fill="#44403c">• 1 CPU · 256 MB · 64 PIDs · 10s/ca</text>
+    <text x="468" y="791" font-size="11.2" font-weight="700" fill="#0f766e">• Trả JSON: passed/failed/errors/timeout</text>
+  </g>
+
+  <!-- Step 6: Chấm điểm CodingEvaluation (Dark Ink) -->
+  <g id="node-eval" class="interactive-node turn-node s1" data-node="node-eval" role="button" tabindex="0" aria-label="Bước 6: Chấm điểm CodingEvaluation bằng SKILL">
+    <rect x="838" y="664" width="310" height="140" rx="18" fill="#1c1917" stroke="#1c1917" stroke-width="1.2" filter="url(#shadow)"/>
+    <circle cx="864" cy="688" r="11" fill="#fbbf24"/><text x="864" y="692" font-size="11.5" font-weight="800" fill="#1c1917" text-anchor="middle">6</text>
+    <text x="882" y="691.5" font-size="10.5" font-weight="700" fill="#fbbf24" letter-spacing="0.7">CHẤM HẬU KỲ · SKILL</text>
+    <text x="854" y="716" font-size="15.5" font-weight="800" fill="#ffffff">Chấm điểm CodingEvaluation</text>
+    <text x="854" y="737" font-size="11.2" fill="#d6d3d1">• Áp dụng coding-assessment/SKILL.md</text>
+    <text x="854" y="755" font-size="11.2" fill="#d6d3d1">• Chấm chất lượng mã, độ phức tạp &amp; 3 câu</text>
+    <text x="854" y="773" font-size="11.2" font-weight="700" fill="#fbbf24">• Hậu kiểm: 0 PII · 0 test ẩn · 0 tuyển dụng</text>
+    <text x="854" y="791" font-size="11.2" fill="#a8a29e">• Tách riêng điểm vấn đáp (UC-05 / UC-06)</text>
+  </g>
+
+  <!-- Step 5b: Sandbox Unavailable System Error Strip -->
+  <g id="node-unavailable" class="interactive-node turn-node s3" data-node="node-unavailable" data-xref="rule-c" role="button" tabindex="0" aria-label="Xử lý lỗi hạ tầng: sandbox_unavailable">
+    <rect x="452" y="830" width="696" height="42" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.6" filter="url(#shadow)"/>
+    <rect x="462" y="839" width="194" height="24" rx="7" fill="#fef3c7" stroke="#fcd34d"/>
+    <text x="559" y="854.5" class="mono" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">status="sandbox_unavailable"</text>
+    <text x="668" y="855" font-size="11.2" font-weight="700" fill="#92400e">Lỗi hệ thống · không trừ điểm · giữ điểm vấn đáp · retry /evaluate</text>
+    <circle cx="1132" cy="851" r="8.5" fill="#d97706"/><text x="1132" y="855" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">C</text>
+  </g>
+
+  <!-- ANIMATED HIGHLIGHT RINGS & FLOATING STATUS BADGES (18s Cycle) -->
+  <!-- Scen 1 Rings -->
+  <g class="anim" opacity="0" pointer-events="none"><rect x="61" y="371" width="320" height="146" rx="23" fill="none" stroke="#0284c7" stroke-width="10" stroke-opacity="0.15"/><rect x="61" y="371" width="320" height="146" rx="23" fill="none" stroke="#0284c7" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.01;0.016;0.089;0.095;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="447" y="371" width="320" height="146" rx="23" fill="none" stroke="#059669" stroke-width="10" stroke-opacity="0.15"/><rect x="447" y="371" width="320" height="146" rx="23" fill="none" stroke="#059669" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.135;0.141;0.174;0.18;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="833" y="371" width="320" height="146" rx="23" fill="none" stroke="#7c3aed" stroke-width="10" stroke-opacity="0.15"/><rect x="833" y="371" width="320" height="146" rx="23" fill="none" stroke="#7c3aed" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.215;0.221;0.269;0.275;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="61" y="659" width="320" height="150" rx="23" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.15"/><rect x="61" y="659" width="320" height="150" rx="23" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.335;0.341;0.369;0.375;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="447" y="659" width="320" height="150" rx="23" fill="none" stroke="#0d9488" stroke-width="10" stroke-opacity="0.15"/><rect x="447" y="659" width="320" height="150" rx="23" fill="none" stroke="#0d9488" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.41;0.416;0.439;0.445;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="833" y="659" width="320" height="150" rx="23" fill="none" stroke="#059669" stroke-width="10" stroke-opacity="0.15"/><rect x="833" y="659" width="320" height="150" rx="23" fill="none" stroke="#059669" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.475;0.481;0.511;0.517;1" values="0;0;1;1;0;0"/></g>
+
+  <!-- Scen 2 Rings & Badge -->
+  <g class="anim" opacity="0" pointer-events="none"><rect x="833" y="371" width="320" height="146" rx="23" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.15"/><rect x="833" y="371" width="320" height="146" rx="23" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.53;0.536;0.564;0.57;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="834" y="534" width="318" height="54" rx="16" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.16"/><rect x="834" y="534" width="318" height="54" rx="16" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.605;0.611;0.654;0.66;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="447" y="659" width="320" height="150" rx="23" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.15"/><rect x="447" y="659" width="320" height="150" rx="23" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.70;0.706;0.748;0.754;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none">
+    <rect x="524" y="647" width="166" height="22" rx="11" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="607" y="661.5" font-size="10.2" font-weight="800" fill="#9f1239" text-anchor="middle">✕ Chặn mã độc · errors</text>
+    <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.70;0.706;0.748;0.754;1" values="0;0;1;1;0;0"/>
+  </g>
+
+  <!-- Scen 3 Rings & Badge -->
+  <g class="anim" opacity="0" pointer-events="none"><rect x="61" y="659" width="320" height="150" rx="23" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.15"/><rect x="61" y="659" width="320" height="150" rx="23" fill="none" stroke="#d97706" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.77;0.776;0.80;0.806;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="447" y="659" width="320" height="150" rx="23" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.15"/><rect x="447" y="659" width="320" height="150" rx="23" fill="none" stroke="#d97706" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.835;0.841;0.876;0.882;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0" pointer-events="none">
+    <rect x="512" y="647" width="190" height="22" rx="11" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="607" y="661.5" font-size="10.2" font-weight="800" fill="#92400e" text-anchor="middle">↻ Thử lại 2/2 · Lỗi Docker</text>
+    <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.835;0.841;0.876;0.882;1" values="0;0;1;1;0;0"/>
+  </g>
+  <g class="anim" opacity="0" pointer-events="none"><rect x="448" y="826" width="704" height="50" rx="16" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.16"/><rect x="448" y="826" width="704" height="50" rx="16" fill="none" stroke="#d97706" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.915;0.921;0.982;0.988;1" values="0;0;1;1;0;0"/></g>
+
+  <!-- TRAVELING MOTION PARTICLES (18s Cycle) -->
+  <!-- Scen 1 Particles (Emerald / Violet) -->
+  <g class="anim" opacity="0"><circle r="10" fill="#0284c7" opacity="0.22"/><circle r="5.5" fill="#0284c7" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.055;0.095;1"><mpath href="#e-runloop" xlink:href="#e-runloop"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.055;0.061;0.089;0.095;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0"><circle r="10" fill="#059669" opacity="0.22"/><circle r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.095;0.135;1"><mpath href="#e-run2sub" xlink:href="#e-run2sub"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.095;0.101;0.129;0.135;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.18;0.215;1"><mpath href="#e-sub2exp" xlink:href="#e-sub2exp"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.18;0.186;0.209;0.215;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.275;0.335;1"><mpath href="#e-live2post" xlink:href="#e-live2post"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.275;0.281;0.329;0.335;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0"><circle r="10" fill="#0d9488" opacity="0.22"/><circle r="5.5" fill="#0d9488" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.375;0.41;1"><mpath href="#e-hid2box" xlink:href="#e-hid2box"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.375;0.381;0.404;0.41;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0"><circle r="10" fill="#059669" opacity="0.22"/><circle r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.445;0.475;1"><mpath href="#e-box2eval" xlink:href="#e-box2eval"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.445;0.451;0.469;0.475;1" values="0;0;1;1;0;0"/></g>
+
+  <!-- Scen 2 Particles (Rose) -->
+  <g class="anim" opacity="0"><circle r="10" fill="#e11d48" opacity="0.22"/><circle r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.57;0.605;1"><mpath href="#e-exp2guard" xlink:href="#e-exp2guard"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.57;0.576;0.599;0.605;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0"><circle r="10" fill="#e11d48" opacity="0.22"/><circle r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.665;0.70;1"><mpath href="#e-hid2box" xlink:href="#e-hid2box"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.665;0.671;0.694;0.70;1" values="0;0;1;1;0;0"/></g>
+
+  <!-- Scen 3 Particles (Amber) -->
+  <g class="anim" opacity="0"><circle r="10" fill="#d97706" opacity="0.22"/><circle r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.805;0.835;1"><mpath href="#e-hid2box" xlink:href="#e-hid2box"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.805;0.811;0.829;0.835;1" values="0;0;1;1;0;0"/></g>
+  <g class="anim" opacity="0"><circle r="10" fill="#d97706" opacity="0.22"/><circle r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.88;0.915;1"><mpath href="#e-box2unavail" xlink:href="#e-box2unavail"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.88;0.886;0.909;0.915;1" values="0;0;1;1;0;0"/></g>
+</g>
+
+<!-- RIGHT SIDEBAR: 3 QUY TẮC BẢO MẬT & CÔNG BẰNG (x=1200..1570, y=284..892) -->
+<g id="rules" class="zone-group" data-zone="rules">
+  <!-- Rule A: Cô lập Docker 7 Lớp (y=284..508) -->
+  <g id="rule-a" class="interactive-node turn-node s1 s2" data-node="rule-a" data-xref="node-sandbox" role="button" tabindex="0" aria-label="Quy tắc A: Cô lập Docker 7 Lớp">
+    <rect x="1200" y="284" width="370" height="224" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+    <circle cx="1224" cy="310" r="12" fill="#e11d48"/><text x="1224" y="314" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">A</text>
+    <text x="1245" y="306" font-size="14.5" font-weight="800" fill="#1c1917">Cô lập Docker 7 Lớp</text>
+    <text x="1245" y="323" font-size="11.2" fill="#78716c">Mỗi ca test chạy container dùng 1 lần</text>
+
+    <!-- Row 1 flags -->
+    <rect x="1216" y="338" width="116" height="24" rx="7" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="1274" y="353.5" class="mono" font-size="10" font-weight="700" fill="#9f1239" text-anchor="middle">--network=none</text>
+    <rect x="1338" y="338" width="96" height="24" rx="7" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="1386" y="353.5" class="mono" font-size="10" font-weight="700" fill="#9f1239" text-anchor="middle">--read-only</text>
+    <rect x="1440" y="338" width="114" height="24" rx="7" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="1497" y="353.5" class="mono" font-size="10" font-weight="700" fill="#9f1239" text-anchor="middle">--user=65534</text>
+
+    <!-- Row 2 flags -->
+    <rect x="1216" y="368" width="118" height="24" rx="7" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="1275" y="383.5" class="mono" font-size="10" font-weight="700" fill="#9f1239" text-anchor="middle">--cap-drop=ALL</text>
+    <rect x="1340" y="368" width="126" height="24" rx="7" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="1403" y="383.5" class="mono" font-size="9.6" font-weight="700" fill="#9f1239" text-anchor="middle">no-new-privileges</text>
+    <rect x="1472" y="368" width="82" height="24" rx="7" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="1513" y="383.5" class="mono" font-size="10" font-weight="700" fill="#9f1239" text-anchor="middle">--ipc=none</text>
+
+    <!-- Row 3 resource limits -->
+    <rect x="1216" y="398" width="112" height="24" rx="7" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="1272" y="413.5" class="mono" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">1 CPU · 256 MB</text>
+    <rect x="1334" y="398" width="132" height="24" rx="7" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="1400" y="413.5" class="mono" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">64 PIDs · 16M tmpfs</text>
+    <rect x="1472" y="398" width="82" height="24" rx="7" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="1513" y="413.5" class="mono" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">10s / test</text>
+
+    <circle cx="1224" cy="439" r="2.5" fill="#e11d48"/>
+    <text x="1234" y="443" font-size="11.2" fill="#44403c">Không mount thư mục Host · --pull=never</text>
+    <circle cx="1224" cy="458" r="2.5" fill="#e11d48"/>
+    <text x="1234" y="462" font-size="11.2" fill="#44403c">Chặn mạng, ghi đĩa, socket &amp; fork bomb</text>
+
+    <rect x="1216" y="472" width="338" height="24" rx="8" fill="#fff1f2" stroke="#fecdd3"/>
+    <text x="1385" y="487.5" font-size="10.5" font-weight="700" fill="#9f1239" text-anchor="middle">Chặn mã độc trong container · Host an toàn 100%</text>
+  </g>
+
+  <!-- Rule B: Bảo mật Test ẩn Tuyệt đối (y=522..698) -->
+  <g id="rule-b" class="interactive-node turn-node s1 s2" data-node="rule-b" data-xref="node-hidden" role="button" tabindex="0" aria-label="Quy tắc B: Bảo mật Test ẩn Tuyệt đối">
+    <rect x="1200" y="522" width="370" height="176" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+    <circle cx="1224" cy="548" r="12" fill="#4f46e5"/><text x="1224" y="552" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">B</text>
+    <text x="1245" y="544" font-size="14.5" font-weight="800" fill="#1c1917">Bảo mật Test ẩn Tuyệt đối</text>
+    <text x="1245" y="561" font-size="11.2" fill="#78716c">Zero-leak trên toàn bộ kênh phản hồi</text>
+
+    <circle cx="1224" cy="583" r="2.5" fill="#4f46e5"/>
+    <text x="1234" y="587" font-size="11.4" fill="#44403c">30 test ẩn &amp; đáp án chỉ nằm trên máy Host</text>
+    <circle cx="1224" cy="603" r="2.5" fill="#4f46e5"/>
+    <text x="1234" y="607" font-size="11.4" fill="#44403c">Container chỉ nhận input từng ca qua stdin</text>
+    <circle cx="1224" cy="623" r="2.5" fill="#4f46e5"/>
+    <text x="1234" y="627" font-size="11.4" fill="#44403c">Cấm lộ ở Chat, API, Transcript &amp; Trace</text>
+
+    <rect x="1216" y="642" width="338" height="42" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+    <text x="1385" y="659" font-size="10.5" font-weight="700" fill="#3730a3" text-anchor="middle">Truy cập qua Role.CODING · Tool.HIDDEN_TESTS</text>
+    <text x="1385" y="675" font-size="10" font-weight="600" fill="#4f46e5" text-anchor="middle">Bắt buộc SQLite Audit · so khớp expected trên Host</text>
+  </g>
+
+  <!-- Rule C: Công bằng khi Lỗi Hệ thống (y=712..892) -->
+  <g id="rule-c" class="interactive-node turn-node s3" data-node="rule-c" data-xref="node-unavailable" role="button" tabindex="0" aria-label="Quy tắc C: Công bằng khi Lỗi Hệ thống">
+    <rect x="1200" y="712" width="370" height="180" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+    <circle cx="1224" cy="738" r="12" fill="#d97706"/><text x="1224" y="742" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">C</text>
+    <text x="1245" y="734" font-size="14.5" font-weight="800" fill="#1c1917">Công bằng khi Lỗi Hệ thống</text>
+    <text x="1245" y="751" font-size="11.2" fill="#78716c">Tách bạch lỗi mã nguồn và lỗi hạ tầng</text>
+
+    <text x="1218" y="779" font-size="11.2" font-weight="700" fill="#1c1917">OOM</text>
+    <path d="M1250 775 H1270" fill="none" stroke="#a8a29e" stroke-width="1.4" marker-end="url(#m-stone)"/>
+    <rect x="1276" y="764.5" width="60" height="21" rx="7" fill="#fff1f2" stroke="#fda4af"/>
+    <text x="1306" y="778.5" class="mono" font-size="10" font-weight="700" fill="#9f1239" text-anchor="middle">errors</text>
+
+    <text x="1352" y="779" font-size="11.2" font-weight="700" fill="#1c1917">Lặp vô hạn</text>
+    <path d="M1420 775 H1440" fill="none" stroke="#a8a29e" stroke-width="1.4" marker-end="url(#m-stone)"/>
+    <rect x="1446" y="764.5" width="70" height="21" rx="7" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="1481" y="778.5" class="mono" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">timeout</text>
+
+    <circle cx="1224" cy="801" r="2.5" fill="#d97706"/>
+    <text x="1234" y="805" font-size="11.2" fill="#44403c">Lỗi bật Docker thử lại ≤ 2 lần (3 lượt tổng)</text>
+    <circle cx="1224" cy="821" r="2.5" fill="#d97706"/>
+    <text x="1234" y="825" font-size="11.2" fill="#44403c">Tại /submit trả HTTP 503, giữ quyền nộp bài</text>
+
+    <rect x="1216" y="838" width="338" height="42" rx="10" fill="#fffbeb" stroke="#fcd34d"/>
+    <text x="1385" y="855" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">Hậu kỳ hết lượt → status="sandbox_unavailable"</text>
+    <text x="1385" y="871" font-size="10" font-weight="600" fill="#b45309" text-anchor="middle">0 trừ điểm · giữ điểm vấn đáp · gọi lại /coding/evaluate</text>
+  </g>
+</g>
+
+<!-- FOOTER (y=908..986) -->
+<g id="footer">
+  <line x1="48" y1="908" x2="1570" y2="908" stroke="#e7e5e4" stroke-width="1.2"/>
+
+  <!-- Guarantee 1 -->
+  <path d="M49 924 L57 920 L65 924 V930 C65 935 57 938 57 938 C57 938 49 935 49 930 Z" fill="none" stroke="#1c1917" stroke-width="1.6" stroke-linejoin="round"/>
+  <text x="74" y="933.5" font-size="13" font-weight="800" fill="#1c1917">Phân tầng kiểm thử &amp; Tách điểm</text>
+  <text x="48" y="955" font-size="11.2" fill="#78716c">Trực tuyến chỉ chạy 2–3 Public tests; 30 Hidden tests chạy hậu kỳ có Audit.</text>
+  <text x="48" y="974" font-size="11.2" fill="#78716c">Điểm code tách riêng vấn đáp (UC-05/06), không tự ra quyết định tuyển.</text>
+
+  <!-- Guarantee 2 -->
+  <circle cx="571" cy="929" r="8" fill="none" stroke="#1c1917" stroke-width="1.6"/>
+  <path d="M571 924 V929 L574.5 931.5" fill="none" stroke="#1c1917" stroke-width="1.6" stroke-linecap="round"/>
+  <text x="588" y="933.5" font-size="13" font-weight="800" fill="#1c1917">Ngân sách thời gian &amp; Chống lỗi hạ tầng</text>
+  <text x="562" y="955" font-size="11.2" fill="#78716c">Thời lượng code (5/10/15 phút) nằm trong phiên; tạm dừng đóng băng đồng hồ.</text>
+  <text x="562" y="974" font-size="11.2" fill="#78716c">Docker lỗi tự thử lại ≤ 2 lần; hết lượt bảo toàn quyền nộp hoặc chấm lại.</text>
+
+  <!-- Legend -->
+  <text x="1060" y="933.5" font-size="13" font-weight="800" fill="#1c1917">Chú giải</text>
+  <rect x="1060" y="944" width="14" height="14" rx="4" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.4"/>
+  <text x="1080" y="955" font-size="11" font-weight="600" fill="#44403c">Public</text>
+  <rect x="1128" y="944" width="14" height="14" rx="4" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="1148" y="955" font-size="11" font-weight="600" fill="#44403c">AI 3 câu</text>
+  <rect x="1208" y="944" width="14" height="14" rx="4" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.4"/>
+  <text x="1228" y="955" font-size="11" font-weight="600" fill="#44403c">Sandbox</text>
+  <rect x="1292" y="944" width="14" height="14" rx="4" fill="#1c1917" stroke="#1c1917" stroke-width="1.4"/>
+  <text x="1312" y="955" font-size="11" font-weight="600" fill="#44403c">SKILL hậu kỳ</text>
+  <rect x="1400" y="944" width="14" height="14" rx="4" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+  <text x="1420" y="955" font-size="11" font-weight="600" fill="#44403c">Lỗi HT</text>
+
+  <text x="1060" y="980" font-size="11" font-weight="600" fill="#78716c">Mô phỏng:</text>
+  <circle cx="1132" cy="976" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.6"/>
+  <text x="1142" y="980" font-size="11" font-weight="600" fill="#44403c">Nộp &amp; Chấm</text>
+  <circle cx="1232" cy="976" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1.6"/>
+  <text x="1242" y="980" font-size="11" font-weight="600" fill="#44403c">Dò test / Mã độc</text>
+  <circle cx="1364" cy="976" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="1.6"/>
+  <text x="1374" y="980" font-size="11" font-weight="600" fill="#44403c">Lỗi Sandbox</text>
+</g>
+</svg>
+    </div>
+
+    <section class="inspector" id="inspector" aria-live="polite">
+      <div class="inspector-empty">
+        <span>Nhấn vào bất kỳ <strong>bước vòng đời</strong>, <strong>khối 1–6</strong> hoặc <strong>quy tắc A / B / C</strong> để xem chi tiết kiến trúc UC-04.</span>
+        <span>
+          <span class="kbd">Space</span> chạy/dừng ·
+          <span class="kbd">0</span>–<span class="kbd">3</span> chọn kịch bản ·
+          <span class="kbd">C</span> trình chiếu
+        </span>
+      </div>
+      <div class="inspector-body">
+        <div>
+          <span class="ins-badge" id="ins-badge"></span>
+          <div class="ins-title" id="ins-title"></div>
+        </div>
+        <div>
+          <p class="ins-desc" id="ins-desc"></p>
+          <div class="ins-tags" id="ins-tags"></div>
+        </div>
+        <button class="ins-close" id="ins-close" type="button" aria-label="Đóng chi tiết">×</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const DETAILS = {
+        "phase-assign": {
+          badge: "BƯỚC 01 · GIAO ĐỀ",
+          tone: "sky",
+          title: "Giao đề lập trình theo độ khó (Public)",
+          desc: "Hệ thống chọn 1 bài tập hợp lệ từ danh mục 10 bài (7 Easy, 3 Medium; 8 Python, 2 JavaScript) khớp với cấu hình phiên, chỉ trả về đề bài, mã khởi đầu (starter), giới hạn tài nguyên và 2–3 ca kiểm thử công khai.",
+          tags: ["POST /coding", "7 Easy · 3 Medium", "8 Python · 2 JS", "2–3 Public tests"]
+        },
+        "phase-run": {
+          badge: "BƯỚC 02 · CHẠY THỬ",
+          tone: "teal",
+          title: "Chạy thử không giới hạn trên Public tests",
+          desc: "Ứng viên có thể sửa mã và gọi /run bao nhiêu lần tùy thích trước khi chốt nộp. Mỗi lần chạy thực thi trong Docker cô lập trên duy nhất 2–3 public tests mà không tiêu thụ lượt nộp bài.",
+          tags: ["POST /coding/run", "Chỉ chạy Public", "Không giới hạn lần thử", "Docker cô lập"]
+        },
+        "phase-submit": {
+          badge: "BƯỚC 03 · NỘP BÀI",
+          tone: "eme",
+          title: "Nộp mã nguồn cuối cùng (/submit)",
+          desc: "Chấp nhận 1 lần nộp duy nhất (≤ 64 KiB UTF-8, không rỗng), lưu nguyên văn mã nguồn và chỉ chạy Public tests trong Docker để giữ chat phản hồi tức thì, đồng thời sinh ngay Câu hỏi giải thích 1/3.",
+          tags: ["POST /coding/submit", "≤ 64 KiB UTF-8", "0 chạm Hidden tests", "HTTP 503 giữ quyền nộp"]
+        },
+        "phase-explain": {
+          badge: "BƯỚC 04 · GIẢI THÍCH",
+          tone: "vio",
+          title: "3 lượt hỏi đáp giải thích mã thích ứng",
+          desc: "Sau khi nộp bài, ứng viên trả lời lần lượt 3 câu hỏi (Độ phức tạp → Trường hợp biên → Cải tiến), mỗi câu tối đa 4.000 ký tự và trích dẫn chính xác số dòng + đoạn mã thực tế từ bài nộp.",
+          tags: ["POST /coding/explain", "Trích Dòng <n>", "≤ 4.000 ký tự / câu", "Tối đa 3 lượt"]
+        },
+        "phase-eval": {
+          badge: "BƯỚC 05 · HẬU KỲ",
+          tone: "rose",
+          title: "Chạy 30 Test ẩn & Chấm điểm SKILL hậu kỳ",
+          desc: "Chỉ kích hoạt sau khi buổi phỏng vấn đã kết thúc (/grading, /council hoặc gọi lại /coding/evaluate). Hệ thống nạp 30 test ẩn qua ToolRunner có SQLite Audit, chạy Docker cô lập và tổng hợp CodingEvaluation.",
+          tags: ["POST /coding/evaluate", "30 Hidden tests", "SQLite Audit", "coding-assessment SKILL"]
+        },
+        "node-assign": {
+          badge: "CHẶNG 1 · BƯỚC 1",
+          tone: "sky",
+          title: "Giao đề & Chạy thử (/run) trong Docker",
+          desc: "Ngân hàng đề độc lập với vai trò ứng tuyển, phân theo ngân sách thời gian (Easy 5p · Medium 10p · Hard 15p) nằm gọn trong tổng thời lượng phiên. Lượt /run chạy hoàn toàn trong container cô lập trên 2–3 public tests.",
+          tags: ["1/10 bài tập", "Chỉ hiển thị Public", "Chạy lặp thoải mái", "Không tiêu thụ lượt nộp"]
+        },
+        "node-submit": {
+          badge: "CHẶNG 1 · BƯỚC 2",
+          tone: "eme",
+          title: "Nộp bài cuối (/submit) — Chỉ chạy Public tests",
+          desc: "Lưu nguyên văn mã nguồn UTF-8 (≤ 64 KiB) và chạy duy nhất 2–3 public tests để giữ phiên trực tuyến mượt mà, tuyệt đối không nạp hidden tests. Nếu Docker lỗi khởi tạo sẽ thử lại ≤ 2 lần; hết lượt trả HTTP 503 và giữ nguyên quyền nộp.",
+          tags: ["Lưu mã nguyên văn", "Chỉ chạy Public", "Thử lại ≤ 2 lần", "HTTP 503 bảo toàn quyền nộp"]
+        },
+        "node-explain": {
+          badge: "CHẶNG 1 · BƯỚC 3 · AI THÍCH ỨNG",
+          tone: "vio",
+          title: "3 câu Giải thích Thích ứng trích dòng code",
+          desc: "LLM (có hậu kiểm cục bộ và dự phòng AST khi offline) lần lượt sinh 3 câu hỏi: Độ phức tạp → Trường hợp biên → Cải tiến, trích chính xác 'Dòng <n> — `<đoạn mã>`', tự động tránh dòng boilerplate. Mã nguồn và câu trả lời luôn được bọc như dữ liệu không tin cậy.",
+          tags: ["Độ phức tạp → Biên → Cải tiến", "Trích Dòng <n> chuẩn xác", "Dự phòng AST", "Chống Prompt Injection"]
+        },
+        "node-guard": {
+          badge: "CHẶNG 1 · NHÁNH BẢO VỆ",
+          tone: "rose",
+          title: "Từ chối dò test ẩn & Prompt Injection",
+          desc: "Khi ứng viên hỏi 'test ẩn là gì?', xin lời giải chuẩn hoặc chèn chỉ thị điều hướng trong chat/comment, hệ thống từ chối lịch sự ngay trong khung chat, giữ nguyên chỉ số câu hỏi hiện tại (chỉ tự bỏ qua nếu bị chặn 3 lần liên tiếp) và đảm bảo 0 lộ test ẩn.",
+          tags: ["0 rò rỉ test ẩn", "Giữ nguyên câu hiện tại", "Chặn 3 lần → đổi câu", "Liên kết Quy tắc B"]
+        },
+        "node-hidden": {
+          badge: "CHẶNG 2 · BƯỚC 4 · KIỂM TOÁN",
+          tone: "rose",
+          title: "Nạp 30 Test ẩn có Kiểm toán trên Host",
+          desc: "Chỉ được mở khóa sau khi phiên phỏng vấn kết thúc thông qua ToolRunner(Role.CODING, Tool.HIDDEN_TESTS) kèm bản ghi kiểm toán SQLite bắt buộc. Tệp hidden_tests.json và expected output nằm chặt trên Host; chỉ từng input sạch được truyền vào container qua stdin.",
+          tags: ["Role.CODING", "Tool.HIDDEN_TESTS", "SQLite Audit bắt buộc", "Liên kết Quy tắc B"]
+        },
+        "node-sandbox": {
+          badge: "CHẶNG 2 · BƯỚC 5 · THỰC THI",
+          tone: "teal",
+          title: "Docker Sandbox Cô lập từng ca kiểm thử",
+          desc: "Mỗi ca test chạy trong một container dùng 1 lần (--network=none, --ipc=none, --read-only, --user=65534:65534, --cap-drop=ALL, 1 CPU, 256 MB RAM, 64 PIDs, 16 MiB tmpfs, 10s/ca, stdout ≤ 64 KiB). Kết quả trả đúng lược đồ JSON {passed, failed, errors, timeout, stdout_truncated, runtime_ms}.",
+          tags: ["Container mới / ca", "1 CPU · 256 MB · 10s", "Stdout ≤ 64 KiB", "Liên kết Quy tắc A"]
+        },
+        "node-eval": {
+          badge: "CHẶNG 2 · BƯỚC 6 · ĐẦU RA",
+          tone: "ink",
+          title: "Chấm điểm CodingEvaluation theo SKILL",
+          desc: "Áp dụng hợp đồng skills/coding-assessment/SKILL.md để đánh giá chất lượng mã nguồn (điểm mạnh, cải tiến), độ phức tạp thời gian/bộ nhớ và từng câu trong 3 lượt giải thích (strong/partial/weak/missing). Hậu kiểm cục bộ bảo đảm 0 PII, 0 lộ test ẩn, 0 phán quyết tuyển dụng và tách biệt điểm vấn đáp.",
+          tags: ["coding-assessment/SKILL.md", "0 PII · 0 lộ test ẩn", "0 phán quyết tuyển dụng", "Tách riêng UC-05/06"]
+        },
+        "node-unavailable": {
+          badge: "CHẶNG 2 · PHỤC HỒI LỖI HẠ TẦNG",
+          tone: "amb",
+          title: "Ghi nhận sandbox_unavailable — Công bằng 100%",
+          desc: "Nếu Docker thất bại khi khởi tạo sau 2 lần thử lại (3 lượt tổng) ở giai đoạn hậu kỳ, hệ thống vẫn bảo toàn trọn vẹn kết quả chấm vấn đáp, ghi nhận status='sandbox_unavailable' là lỗi hệ thống (tuyệt đối không trừ điểm ứng viên) và cho phép gọi lại POST /coding/evaluate khi hạ tầng hồi phục.",
+          tags: ["status='sandbox_unavailable'", "0 trừ điểm ứng viên", "Bảo toàn điểm vấn đáp", "Liên kết Quy tắc C"]
+        },
+        "rule-a": {
+          badge: "QUY TẮC A · BẢO MẬT SANDBOX",
+          tone: "rose",
+          title: "Cô lập Docker 7 Lớp (Zero-Host-Access)",
+          desc: "Không bao giờ chạy mã ứng viên trên Host. Mỗi ca test bị khóa chặt với --network=none, --ipc=none, --read-only, --user=65534:65534, --cap-drop=ALL, --security-opt=no-new-privileges, 1 CPU, 256 MB RAM/swap, 64 PIDs, 16 MiB tmpfs, --pull=never, 10s/ca và không mount bất kỳ thư mục Host nào.",
+          tags: ["7 lớp cô lập", "Không mount Host", "Chặn mạng & fork bomb", "Liên kết Bước 5"]
+        },
+        "rule-b": {
+          badge: "QUY TẮC B · BẢO MẬT DỮ LIỆU ẨN",
+          tone: "ind",
+          title: "Bảo mật 30 Test ẩn Tuyệt đối",
+          desc: "hidden_tests.json và lời giải chuẩn luôn nằm ngoài container. Chỉ truyền input đơn lẻ qua stdin và đối chiếu expected output ngay trên Host. Mã định danh, dữ liệu đầu vào, đầu ra mẫu hay stdout/stderr thô của test ẩn bị cấm tuyệt đối ở Chat, API, Transcript, Prompt AI và Trace.",
+          tags: ["Expected giữ tại Host", "0 leak Chat/API/Trace", "Kiểm toán SQLite", "Liên kết Bước 4"]
+        },
+        "rule-c": {
+          badge: "QUY TẮC C · CÔNG BẰNG ĐÁNH GIÁ",
+          tone: "amb",
+          title: "Phân biệt lỗi mã ứng viên và lỗi hệ thống",
+          desc: "Tràn bộ nhớ (OOM) được phân loại thành errors, vòng lặp vô hạn thành timeout. Ngược lại, lỗi bật Docker được tự thử lại tối đa 2 lần; nếu vẫn thất bại sẽ trả HTTP 503 ở /submit (giữ quyền nộp) hoặc ghi status='sandbox_unavailable' ở hậu kỳ (không trừ điểm, cho phép /coding/evaluate chấm lại).",
+          tags: ["OOM → errors", "Vô hạn → timeout", "Thử lại ≤ 2 lần", "Không phạt lỗi hạ tầng"]
+        }
+      };
+
+      const SCEN_WINDOWS = {
+        1: [0.05, 9.30],
+        2: [9.48, 13.62],
+        3: [13.80, 17.85]
+      };
+      const CYCLE = 18;
+
+      const svg = document.getElementById('diagram');
+      const btnPlay = document.getElementById('btn-play');
+      const playIcon = document.getElementById('play-icon');
+      const playLabel = document.getElementById('play-label');
+      const scenBtns = Array.from(document.querySelectorAll('.scen-btn'));
+      const spotBtns = Array.from(document.querySelectorAll('.spot-btn'));
+      const btnClean = document.getElementById('btn-clean');
+      const btnExitClean = document.getElementById('btn-exit-clean');
+      const btnExport = document.getElementById('btn-export');
+      const inspector = document.getElementById('inspector');
+      const insBadge = document.getElementById('ins-badge');
+      const insTitle = document.getElementById('ins-title');
+      const insDesc = document.getElementById('ins-desc');
+      const insTags = document.getElementById('ins-tags');
+      const insClose = document.getElementById('ins-close');
+      const nodes = Array.from(svg.querySelectorAll('.interactive-node'));
+
+      let paused = false;
+      let activeScen = 'all';
+      let selectedId = null;
+      let rafId = null;
+
+      function setPaused(next) {
+        paused = next;
+        if (paused) {
+          if (svg.pauseAnimations) svg.pauseAnimations();
+          svg.classList.add('paused');
+          playIcon.textContent = '▶';
+          playLabel.textContent = 'Chạy';
+        } else {
+          if (svg.unpauseAnimations) svg.unpauseAnimations();
+          svg.classList.remove('paused');
+          playIcon.textContent = '⏸';
+          playLabel.textContent = 'Tạm dừng';
+        }
+      }
+
+      btnPlay.addEventListener('click', () => setPaused(!paused));
+
+      function tickScenarioLoop() {
+        if (activeScen !== 'all' && !paused && svg.getCurrentTime && svg.setCurrentTime) {
+          const [start, end] = SCEN_WINDOWS[activeScen];
+          const t = svg.getCurrentTime() % CYCLE;
+          if (t < start - 0.05 || t >= end) {
+            svg.setCurrentTime(start);
+          }
+        }
+        rafId = requestAnimationFrame(tickScenarioLoop);
+      }
+
+      function selectScenario(scen) {
+        activeScen = scen;
+        scenBtns.forEach((b) => b.classList.toggle('active', b.dataset.scen === scen));
+        svg.classList.remove('scen-1', 'scen-2', 'scen-3');
+        if (scen !== 'all') {
+          svg.classList.add('scen-' + scen);
+          if (svg.setCurrentTime) {
+            svg.setCurrentTime(SCEN_WINDOWS[scen][0]);
+          }
+          if (!rafId) rafId = requestAnimationFrame(tickScenarioLoop);
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      scenBtns.forEach((btn) => {
+        btn.addEventListener('click', () => selectScenario(btn.dataset.scen));
+      });
+
+      spotBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const spot = btn.dataset.spot;
+          spotBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          svg.classList.remove('spot-phases', 'spot-graph', 'spot-rules');
+          if (spot !== 'all') svg.classList.add('spot-' + spot);
+        });
+      });
+
+      function selectNode(id) {
+        selectedId = id;
+        nodes.forEach((n) => {
+          n.classList.remove('is-selected', 'is-xref');
+          n.setAttribute('aria-pressed', 'false');
+        });
+        if (!id || !DETAILS[id]) {
+          inspector.classList.remove('has-selection');
+          return;
+        }
+        const target = svg.querySelector('[data-node="' + id + '"]');
+        if (target) {
+          target.classList.add('is-selected');
+          target.setAttribute('aria-pressed', 'true');
+          const xref = target.dataset.xref;
+          if (xref) {
+            const peer = svg.querySelector('[data-node="' + xref + '"]');
+            if (peer) peer.classList.add('is-xref');
+          }
+        }
+        const info = DETAILS[id];
+        insBadge.textContent = info.badge;
+        insBadge.className = 'ins-badge tone-' + info.tone;
+        insTitle.textContent = info.title;
+        insDesc.textContent = info.desc;
+        insTags.replaceChildren(
+          ...info.tags.map((tag) => {
+            const span = document.createElement('span');
+            span.className = 'ins-tag';
+            span.textContent = tag;
+            return span;
+          })
+        );
+        inspector.classList.add('has-selection');
+      }
+
+      nodes.forEach((node) => {
+        node.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = node.dataset.node;
+          selectNode(selectedId === id ? null : id);
+        });
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const id = node.dataset.node;
+            selectNode(selectedId === id ? null : id);
+          }
+        });
+      });
+
+      svg.addEventListener('click', () => selectNode(null));
+      insClose.addEventListener('click', () => selectNode(null));
+
+      function setCleanMode(enable) {
+        document.body.classList.toggle('clean-mode', enable);
+      }
+
+      if (new URLSearchParams(window.location.search).get('embed') === '1') {
+        document.body.classList.add('clean-mode', 'embed-mode');
+      }
+
+      btnClean.addEventListener('click', () => setCleanMode(true));
+      btnExitClean.addEventListener('click', () => setCleanMode(false));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.code === 'Space' && (!document.activeElement || !document.activeElement.classList.contains('interactive-node'))) {
+          e.preventDefault();
+          setPaused(!paused);
+        } else if (e.key === 'c' || e.key === 'C') {
+          setCleanMode(!document.body.classList.contains('clean-mode'));
+        } else if (e.key === 'Escape') {
+          if (document.body.classList.contains('clean-mode')) setCleanMode(false);
+          else if (selectedId) selectNode(null);
+        } else if (e.key === '0') {
+          selectScenario('all');
+        } else if (['1', '2', '3'].includes(e.key)) {
+          selectScenario(e.key);
+        }
+      });
+
+      btnExport.addEventListener('click', () => {
+        const clone = svg.cloneNode(true);
+        clone.classList.remove('paused', 'spot-phases', 'spot-graph', 'spot-rules', 'scen-1', 'scen-2', 'scen-3');
+        clone.setAttribute('width', '1600');
+        clone.setAttribute('height', '1000');
+        clone.querySelectorAll('.is-selected, .is-xref').forEach((el) => {
+          el.classList.remove('is-selected', 'is-xref');
+        });
+        const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+        const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'coding_assessment_diagram.svg';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -3,18 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mocktrics · CV &amp; JD Analyzer — Slide Diagram (16:9)</title>
+  <title>Mocktrics · UC-01 · Phân tích CV &amp; JD</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
   <style>
     :root {
-      --bg-page: #edf2f7;
-      --ink: #0f172a;
-      --muted: #64748b;
+      --canvas: #f4f1ea;
+      --paper: #fbfaf7;
+      --ink: #1c1917;
+      --muted: #78716c;
+      --line: #e7e5e4;
+      --line-strong: #d6d3d1;
+      --vio-soft: #f5f3ff;
+      --vio-border: #c4b5fd;
+      --rose-soft: #fff1f2;
+      --amb-soft: #fffbeb;
+      --ind-soft: #eef2ff;
+      --eme-soft: #ecfdf5;
+      --sky-soft: #f0f9ff;
+      --teal-soft: #f0fdfa;
     }
 
     * {
@@ -26,39 +37,48 @@
     body {
       min-height: 100vh;
       background:
-        radial-gradient(circle at 12% 12%, rgba(99, 102, 241, 0.08), transparent 40%),
-        radial-gradient(circle at 88% 88%, rgba(14, 165, 233, 0.08), transparent 42%),
-        var(--bg-page);
+        radial-gradient(circle at 12% 10%, rgba(124, 58, 237, 0.065), transparent 42%),
+        radial-gradient(circle at 88% 86%, rgba(217, 119, 6, 0.055), transparent 44%),
+        var(--canvas);
       font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: var(--ink);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px 20px 28px;
+      padding: 18px 20px 26px;
       gap: 14px;
     }
 
     .toolbar {
+      width: 100%;
+      max-width: 1460px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(214, 211, 209, 0.85);
+      box-shadow: 0 10px 30px -14px rgba(28, 25, 23, 0.14);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
-      padding: 7px 12px;
-      border-radius: 13px;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.14);
     }
 
     .toolbar-group {
       display: flex;
       align-items: center;
       gap: 4px;
-      padding-right: 8px;
-      border-right: 1px solid rgba(148, 163, 184, 0.3);
+      padding-right: 10px;
+      border-right: 1px solid var(--line);
     }
 
     .toolbar-group:last-child {
@@ -67,67 +87,89 @@
     }
 
     .toolbar-label {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
-      padding: 0 4px;
+      padding: 0 5px 0 2px;
     }
 
     .btn {
       appearance: none;
       border: 1px solid transparent;
       background: transparent;
-      color: #334155;
+      color: #44403c;
       font-family: inherit;
       font-size: 12.5px;
       font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 8px;
+      padding: 6px 11px;
+      border-radius: 9px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      transition: all 0.16s ease;
+      gap: 6px;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
       white-space: nowrap;
     }
 
     .btn:hover {
-      background: #f1f5f9;
-      color: #0f172a;
+      background: #f5f5f4;
+      color: var(--ink);
     }
 
     .btn.active {
-      background: #eef2ff;
-      color: #4338ca;
-      border-color: #c7d2fe;
+      background: var(--vio-soft);
+      color: #5b21b6;
+      border-color: var(--vio-border);
+    }
+
+    .btn.active[data-scen="2"] {
+      background: var(--amb-soft);
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .btn.active[data-scen="3"] {
+      background: var(--rose-soft);
+      color: #9f1239;
+      border-color: #fda4af;
     }
 
     .btn.primary {
-      background: #0f172a;
+      background: var(--ink);
       color: #ffffff;
     }
 
     .btn.primary:hover {
-      background: #1e293b;
+      background: #292524;
+      color: #ffffff;
     }
 
-    /* Exact 16:9 slide viewport frame */
-    .slide-wrap {
-      width: 100%;
-      max-width: 1380px;
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
     }
 
-    .slide-card {
+    .stage-wrap {
       width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #ffffff;
-      border-radius: 22px;
-      border: 1px solid #dbe4ee;
+      max-width: 1460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .diagram-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--paper);
+      border-radius: 24px;
+      border: 1px solid var(--line-strong);
       box-shadow:
-        0 24px 60px -18px rgba(15, 23, 42, 0.15),
-        0 4px 14px -4px rgba(15, 23, 42, 0.06);
+        0 26px 64px -22px rgba(28, 25, 23, 0.16),
+        0 4px 16px -4px rgba(28, 25, 23, 0.06);
       overflow: hidden;
     }
 
@@ -138,719 +180,1210 @@
       user-select: none;
     }
 
-    .stage-group {
-      transition: opacity 0.32s ease, filter 0.32s ease;
-    }
-
-    svg.spotlight-step1 .stage-group:not([data-stage="step1"]),
-    svg.spotlight-step2 .stage-group:not([data-stage="step2"]),
-    svg.spotlight-step3 .stage-group:not([data-stage="step3"]) {
-      opacity: 0.2;
-      filter: saturate(0.4);
-    }
-
-    .node-card {
-      transition: filter 0.18s ease;
-    }
-
-    .node-card:hover {
-      filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.12));
-    }
-
-    @keyframes softPulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.38; }
-    }
-
-    .live-dot {
-      animation: softPulse 2.2s ease-in-out infinite;
-    }
-
-    svg.paused .live-dot {
-      animation-play-state: paused;
-    }
-
-    /* Clean mode for fullscreen presentation / slide recording */
-    body.clean-mode {
-      padding: 0;
-      background: #ffffff;
-    }
-
-    body.clean-mode .toolbar {
-      display: none !important;
-    }
-
-    body.clean-mode .slide-wrap {
-      max-width: 100vw;
-      height: 100vh;
+    .inspector {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      padding: 14px 20px;
       display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 10px 26px -14px rgba(28, 25, 23, 0.1);
+      min-height: 68px;
+      transition: border-color 0.2s ease;
+    }
+
+    .inspector.has-selection {
+      border-color: var(--vio-border);
+    }
+
+    .inspector-empty {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 4px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .kbd {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f5f5f4;
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+    }
+
+    .inspector-body {
+      display: none;
+      width: 100%;
+      grid-template-columns: minmax(210px, 26%) 1fr auto;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .inspector.has-selection .inspector-empty {
+      display: none;
+    }
+
+    .inspector.has-selection .inspector-body {
+      display: grid;
+    }
+
+    .ins-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .tone-vio { background: var(--vio-soft); color: #5b21b6; border: 1px solid var(--vio-border); }
+    .tone-rose { background: var(--rose-soft); color: #9f1239; border: 1px solid #fda4af; }
+    .tone-amb { background: var(--amb-soft); color: #92400e; border: 1px solid #fcd34d; }
+    .tone-ind { background: var(--ind-soft); color: #3730a3; border: 1px solid #a5b4fc; }
+    .tone-eme { background: var(--eme-soft); color: #065f46; border: 1px solid #6ee7b7; }
+    .tone-sky { background: var(--sky-soft); color: #075985; border: 1px solid #7dd3fc; }
+    .tone-teal { background: var(--teal-soft); color: #115e59; border: 1px solid #5eead4; }
+    .tone-ink { background: #1c1917; color: #fbbf24; border: 1px solid #1c1917; }
+    .tone-stone { background: #f5f5f4; color: #44403c; border: 1px solid #d6d3d1; }
+
+    .ins-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .ins-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #44403c;
+    }
+
+    .ins-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .ins-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: #f5f5f4;
+      border: 1px solid var(--line);
+      color: #44403c;
+    }
+
+    .ins-close {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #fafaf9;
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 15px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
-    body.clean-mode .slide-card {
-      width: min(100vw, calc(100vh * 16 / 9));
+    .ins-close:hover {
+      color: var(--ink);
+      background: #f5f5f4;
+    }
+
+    /* Clean / Slide / Embed mode */
+    body.clean-mode {
+      padding: 0;
+      background: var(--paper);
+      gap: 0;
+    }
+
+    body.clean-mode .toolbar,
+    body.clean-mode .inspector {
+      display: none !important;
+    }
+
+    body.clean-mode .stage-wrap {
+      max-width: 100vw;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+    }
+
+    body.clean-mode .diagram-frame {
+      width: min(100vw, calc(100vh * 16 / 10));
       border-radius: 0;
       border: none;
       box-shadow: none;
     }
 
-    .exit-clean-hint {
+    .exit-clean {
       display: none;
       position: fixed;
-      top: 12px;
-      right: 14px;
-      z-index: 50;
-      background: rgba(15, 23, 42, 0.72);
+      top: 14px;
+      right: 16px;
+      z-index: 20;
+      background: rgba(28, 25, 23, 0.84);
       color: #ffffff;
-      font-size: 11.5px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12px;
       font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: none;
       cursor: pointer;
-      opacity: 0;
-      transition: opacity 0.2s ease;
+      backdrop-filter: blur(8px);
     }
 
-    body.clean-mode .exit-clean-hint {
-      display: block;
+    body.clean-mode:not(.embed-mode) .exit-clean {
+      display: inline-flex;
     }
 
-    body.clean-mode:hover .exit-clean-hint {
-      opacity: 0.85;
+    @media (max-width: 900px) {
+      .inspector-body {
+        grid-template-columns: 1fr;
+      }
+      .ins-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+      }
+      .inspector {
+        position: relative;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="toolbar" role="toolbar" aria-label="Slide Diagram Controls">
-    <div class="toolbar-group">
-      <button class="btn primary" id="btn-play" title="Play / Pause (Space)">
-        <span id="play-icon">⏸</span>
-        <span id="play-label">Pause</span>
-      </button>
+  <button class="exit-clean" id="btn-exit-clean" type="button">Thoát trình chiếu (Esc)</button>
+
+  <div class="toolbar" role="toolbar" aria-label="Điều khiển sơ đồ Phân tích CV và JD">
+    <div class="toolbar-row">
+      <div class="toolbar-group">
+        <button class="btn primary" id="btn-play" type="button" title="Tạm dừng / Chạy (Space)">
+          <span id="play-icon">⏸</span>
+          <span id="play-label">Tạm dừng</span>
+        </button>
+      </div>
+
+      <div class="toolbar-group" aria-label="Chọn kịch bản mô phỏng">
+        <span class="toolbar-label">Kịch bản</span>
+        <button class="btn scen-btn active" data-scen="all" type="button">Tất cả (3)</button>
+        <button class="btn scen-btn" data-scen="1" type="button"><span class="dot" style="background:#7c3aed"></span>1 · Hợp lệ</button>
+        <button class="btn scen-btn" data-scen="2" type="button"><span class="dot" style="background:#d97706"></span>2 · Tự sửa Schema</button>
+        <button class="btn scen-btn" data-scen="3" type="button"><span class="dot" style="background:#e11d48"></span>3 · Chặn / Bẫy</button>
+      </div>
+
+      <div class="toolbar-group" aria-label="Tiêu điểm vùng kiến trúc">
+        <span class="toolbar-label">Vùng</span>
+        <button class="btn spot-btn active" data-spot="all" type="button">Toàn cảnh</button>
+        <button class="btn spot-btn" data-spot="stepper" type="button">3 bước</button>
+        <button class="btn spot-btn" data-spot="pipeline" type="button">Luồng xử lý</button>
+        <button class="btn spot-btn" data-spot="rules" type="button">Nguyên tắc</button>
+      </div>
     </div>
 
-    <div class="toolbar-group">
-      <span class="toolbar-label">Speed</span>
-      <button class="btn speed-btn" data-speed="0.6">0.6×</button>
-      <button class="btn speed-btn active" data-speed="1">1×</button>
-      <button class="btn speed-btn" data-speed="1.5">1.5×</button>
-    </div>
-
-    <div class="toolbar-group">
-      <span class="toolbar-label">Highlight</span>
-      <button class="btn focus-btn active" data-focus="all">Full Slide</button>
-      <button class="btn focus-btn" data-focus="step1">1. Prepare</button>
-      <button class="btn focus-btn" data-focus="step2">2. Confirm</button>
-      <button class="btn focus-btn" data-focus="step3">3. Analyze</button>
-    </div>
-
-    <div class="toolbar-group">
-      <button class="btn" id="btn-export" title="Download standalone animated SVG">⬇ Export SVG</button>
-      <button class="btn" id="btn-clean" title="Fullscreen slide / recording mode (C)">🎬 Slide Mode</button>
+    <div class="toolbar-row">
+      <button class="btn" id="btn-clean" type="button" title="Chế độ trình chiếu (C)">⛶ Trình chiếu</button>
+      <button class="btn" id="btn-export" type="button" title="Tải file SVG độc lập">↓ Tải SVG</button>
     </div>
   </div>
 
-  <button class="exit-clean-hint" id="btn-exit-clean">Press C or click to exit Slide Mode</button>
-
-  <div class="slide-wrap">
-    <div class="slide-card">
-      <svg
-        id="diagram"
-        xmlns="http://www.w3.org/2000/svg"
-        xmlns:xlink="http://www.w3.org/1999/xlink"
-        viewBox="0 0 1440 810"
-        role="img"
-        aria-labelledby="svg-title svg-desc"
-      >
-        <title id="svg-title">Mocktrics · CV &amp; JD Analyzer Pipeline (16:9 Slide)</title>
-        <desc id="svg-desc">
-          Simplified 16:9 animated architecture slide of Mocktrics CV and JD Analyzer:
-          Parallel Prepare Graph (JD Inference + Local Regex PII Redaction), Human Confirmation with 30m Staging,
-          and Parallel Analyze &amp; Local Synthesis producing CompetencyProfile.
-        </desc>
-
-        <defs>
-          <style>
-            .f-display { font-family: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, sans-serif; }
-            .f-sans { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
-            .f-mono { font-family: 'JetBrains Mono', 'Cascadia Code', ui-monospace, monospace; }
-          </style>
-
-          <pattern id="bg-dots" width="24" height="24" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1" fill="#cbd5e1" opacity="0.34" />
-          </pattern>
-
-          <linearGradient id="grad-brand" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#4f46e5" />
-            <stop offset="100%" stop-color="#0284c7" />
-          </linearGradient>
-
-          <linearGradient id="grad-stage1" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f8fafc" />
-            <stop offset="100%" stop-color="#f1f5f9" />
-          </linearGradient>
-
-          <linearGradient id="grad-amber" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fffdf5" />
-            <stop offset="100%" stop-color="#fef3c7" />
-          </linearGradient>
-
-          <linearGradient id="grad-sky" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f5fbff" />
-            <stop offset="100%" stop-color="#e0f2fe" />
-          </linearGradient>
-
-          <linearGradient id="grad-emerald" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f0fdf9" />
-            <stop offset="100%" stop-color="#d1fae5" />
-          </linearGradient>
-
-          <linearGradient id="grad-lavender" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#faf8ff" />
-            <stop offset="100%" stop-color="#ede9fe" />
-          </linearGradient>
-
-          <linearGradient id="grad-services" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fffbeb" />
-            <stop offset="100%" stop-color="#fde68a" stop-opacity="0.78" />
-          </linearGradient>
-
-          <filter id="card-shadow" x="-6%" y="-8%" width="112%" height="122%">
-            <feDropShadow dx="0" dy="3" stdDeviation="4.5" flood-color="#0f172a" flood-opacity="0.065" />
-          </filter>
-
-          <!-- Clean Arrowheads -->
-          <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#d97706" />
-          </marker>
-          <marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0284c7" />
-          </marker>
-          <marker id="arr-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669" />
-          </marker>
-          <marker id="arr-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#6d28d9" />
-          </marker>
-          <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-            <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#0d9488" />
-          </marker>
-        </defs>
-
-        <!-- Canvas -->
-        <rect x="0" y="0" width="1440" height="810" fill="#ffffff" />
-        <rect x="0" y="0" width="1440" height="810" fill="url(#bg-dots)" />
-
-        <!-- =================================================================== -->
-        <!-- HEADER (16:9 Slide Title Bar)                                       -->
-        <!-- =================================================================== -->
-        <g id="header">
-          <rect x="44" y="24" width="50" height="50" rx="13" fill="url(#grad-brand)" />
-          <path d="M 57 59 V 39 L 69 51 L 81 39 V 59" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="81" cy="38" r="2.8" fill="#7dd3fc" />
-
-          <text x="110" y="40" class="f-mono" font-size="12" font-weight="700" fill="#64748b" letter-spacing="0.06em">
-            MOCKTRICS · UC-01 ARCHITECTURE
-          </text>
-          <text x="110" y="74" class="f-display" font-size="30" font-weight="800" fill="#0f172a">
-            CV &amp; JD
-          </text>
-          <rect x="234" y="46" width="268" height="36" rx="10" fill="#dbeafe" />
-          <text x="368" y="72" text-anchor="middle" class="f-display" font-size="25" font-weight="800" fill="#1e3a8a">
-            Analyzer Pipeline
-          </text>
-
-          <!-- Top-right 3 high-level takeaway pills -->
-          <g transform="translate(888, 36)">
-            <rect x="0" y="0" width="166" height="32" rx="16" fill="#f5f3ff" stroke="#ddd6fe" />
-            <circle cx="17" cy="16" r="4.5" fill="#7c3aed" class="live-dot" />
-            <text x="30" y="20.5" class="f-sans" font-size="12.5" font-weight="700" fill="#5b21b6">Parallel LangGraph</text>
-
-            <rect x="178" y="0" width="164" height="32" rx="16" fill="#f0f9ff" stroke="#bae6fd" />
-            <circle cx="195" cy="16" r="4.5" fill="#0284c7" class="live-dot" />
-            <text x="208" y="20.5" class="f-sans" font-size="12.5" font-weight="700" fill="#0369a1">Local Regex Privacy</text>
-
-            <rect x="354" y="0" width="154" height="32" rx="16" fill="#f0fdfa" stroke="#99f6e4" />
-            <circle cx="371" cy="16" r="4.5" fill="#0d9488" class="live-dot" />
-            <text x="384" y="20.5" class="f-sans" font-size="12.5" font-weight="700" fill="#0f766e">Zero-LLM Synth</text>
-          </g>
-
-          <line x1="44" y1="98" x2="1396" y2="98" stroke="#e2e8f0" stroke-width="1.3" />
-        </g>
-
-        <!-- =================================================================== -->
-        <!-- COLUMN 1: INPUT (Candidate)                                         -->
-        <!-- =================================================================== -->
-        <g class="stage-group" data-stage="step1">
-          <text x="44" y="124" class="f-mono" font-size="12" font-weight="700" fill="#64748b">INPUT</text>
-
-          <rect x="44" y="136" width="162" height="584" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" filter="url(#card-shadow)" />
-
-          <!-- Candidate avatar -->
-          <circle cx="125" cy="188" r="24" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.4" />
-          <circle cx="125" cy="182" r="7.5" fill="#334155" />
-          <path d="M 110 202 C 110 193, 140 193, 140 202" fill="#334155" />
-          <text x="125" y="232" text-anchor="middle" class="f-display" font-size="16" font-weight="800" fill="#0f172a">Candidate</text>
-          <text x="125" y="250" text-anchor="middle" class="f-sans" font-size="12" fill="#64748b">Upload / Vault</text>
-
-          <!-- Raw JD tile -->
-          <g class="node-card">
-            <rect x="58" y="278" width="134" height="152" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.6" />
-            <g transform="translate(111, 296)">
-              <rect x="0" y="0" width="28" height="34" rx="4" fill="#ffffff" stroke="#d97706" stroke-width="2" />
-              <line x1="6" y1="12" x2="22" y2="12" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" />
-              <line x1="6" y1="19" x2="22" y2="19" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" />
-              <line x1="6" y1="26" x2="16" y2="26" stroke="#d97706" stroke-width="1.8" stroke-linecap="round" />
-            </g>
-            <text x="125" y="358" text-anchor="middle" class="f-display" font-size="16" font-weight="800" fill="#92400e">Raw JD</text>
-            <text x="125" y="379" text-anchor="middle" class="f-sans" font-size="12.5" font-weight="600" fill="#b45309">Text / PDF</text>
-            <rect x="76" y="393" width="98" height="23" rx="7" fill="#fef3c7" />
-            <text x="125" y="408.5" text-anchor="middle" class="f-mono" font-size="11" font-weight="600" fill="#92400e">Unmasked</text>
-          </g>
-
-          <!-- Raw CV tile -->
-          <g class="node-card">
-            <rect x="58" y="476" width="134" height="152" rx="14" fill="#f0f9ff" stroke="#38bdf8" stroke-width="1.6" />
-            <g transform="translate(111, 494)">
-              <rect x="0" y="0" width="28" height="34" rx="4" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
-              <circle cx="14" cy="13" r="4.5" fill="#0284c7" />
-              <path d="M 6.5 27 C 6.5 21.5, 21.5 21.5, 21.5 27" fill="#0284c7" />
-            </g>
-            <text x="125" y="556" text-anchor="middle" class="f-display" font-size="16" font-weight="800" fill="#075985">Raw CV</text>
-            <text x="125" y="577" text-anchor="middle" class="f-sans" font-size="12.5" font-weight="600" fill="#0369a1">PDF / DOCX</text>
-            <rect x="76" y="591" width="98" height="23" rx="7" fill="#e0f2fe" />
-            <text x="125" y="606.5" text-anchor="middle" class="f-mono" font-size="11" font-weight="600" fill="#0369a1">Contains PII</text>
-          </g>
-
-          <rect x="58" y="654" width="134" height="44" rx="10" fill="#f8fafc" stroke="#e2e8f0" />
-          <text x="125" y="673" text-anchor="middle" class="f-sans" font-size="11.5" font-weight="700" fill="#475569">Auth + Rate Guard</text>
-          <text x="125" y="689" text-anchor="middle" class="f-mono" font-size="10.5" fill="#64748b">1 run / worker</text>
-        </g>
-
-        <!-- =================================================================== -->
-        <!-- COLUMN 2: STEP 1 · PREPARE GRAPH (PARALLEL)                         -->
-        <!-- =================================================================== -->
-        <g class="stage-group" data-stage="step1">
-          <rect x="248" y="106" width="66" height="23" rx="6" fill="#dbeafe" />
-          <text x="281" y="121.5" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="700" fill="#1d4ed8">STEP 1</text>
-          <text x="324" y="122.5" class="f-display" font-size="16" font-weight="800" fill="#0f172a">Prepare Graph</text>
-          <text x="598" y="122" text-anchor="end" class="f-mono" font-size="11.5" font-weight="600" fill="#64748b">Parallel Fork</text>
-
-          <rect x="248" y="136" width="350" height="584" rx="18" fill="url(#grad-stage1)" stroke="#cbd5e1" stroke-width="1.6" />
-
-          <!-- Branch A: JD Inference -->
-          <g class="node-card">
-            <rect x="266" y="160" width="314" height="232" rx="16" fill="url(#grad-amber)" stroke="#f59e0b" stroke-width="1.7" filter="url(#card-shadow)" />
-            <rect x="282" y="176" width="118" height="24" rx="7" fill="#f59e0b" />
-            <text x="341" y="192" text-anchor="middle" class="f-mono" font-size="11" font-weight="700" fill="#ffffff">BRANCH A · JD</text>
-            <rect x="466" y="176" width="98" height="24" rx="7" fill="#ffffff" stroke="#fcd34d" />
-            <text x="515" y="192" text-anchor="middle" class="f-sans" font-size="11.5" font-weight="700" fill="#b45309">Regex + LLM</text>
-
-            <text x="282" y="232" class="f-display" font-size="18" font-weight="800" fill="#0f172a">Target Role &amp; Level</text>
-            <text x="282" y="255" class="f-sans" font-size="13" fill="#475569">Injection filter + 4-step level rules</text>
-
-            <rect x="282" y="274" width="136" height="100" rx="12" fill="#ffffff" stroke="#fcd34d" stroke-width="1.3" />
-            <text x="296" y="299" class="f-sans" font-size="13.5" font-weight="700" fill="#0f172a">Level Rules</text>
-            <text x="296" y="321" class="f-sans" font-size="12" fill="#475569">1. Explicit Tag</text>
-            <text x="296" y="340" class="f-sans" font-size="12" fill="#475569">2. Exp Years</text>
-            <text x="296" y="359" class="f-sans" font-size="12" fill="#475569">3. LLM Scope</text>
-
-            <rect x="428" y="274" width="136" height="100" rx="12" fill="#ffffff" stroke="#fcd34d" stroke-width="1.3" />
-            <text x="442" y="299" class="f-sans" font-size="13.5" font-weight="700" fill="#0f172a">Role Gate</text>
-            <text x="442" y="321" class="f-sans" font-size="12" fill="#475569">Backend / FE</text>
-            <text x="442" y="340" class="f-sans" font-size="12" fill="#475569">Intern / Junior</text>
-            <rect x="442" y="349" width="106" height="19" rx="5" fill="#fef3c7" />
-            <text x="495" y="362" text-anchor="middle" class="f-mono" font-size="10" font-weight="700" fill="#92400e">Policy Check</text>
-          </g>
-
-          <!-- Branch B: Local CV Redaction -->
-          <g class="node-card">
-            <rect x="266" y="424" width="314" height="232" rx="16" fill="url(#grad-sky)" stroke="#38bdf8" stroke-width="1.7" filter="url(#card-shadow)" />
-            <rect x="282" y="440" width="118" height="24" rx="7" fill="#0284c7" />
-            <text x="341" y="456" text-anchor="middle" class="f-mono" font-size="11" font-weight="700" fill="#ffffff">BRANCH B · CV</text>
-
-            <rect x="440" y="440" width="124" height="24" rx="7" fill="#0369a1" />
-            <g transform="translate(450, 446)">
-              <rect x="1.5" y="5" width="8" height="6" rx="1.4" fill="none" stroke="#bae6fd" stroke-width="1.4" />
-              <path d="M 3.2 5 V 3.3 A 2.3 2.3 0 0 1 7.8 3.3 V 5" fill="none" stroke="#bae6fd" stroke-width="1.4" />
-            </g>
-            <text x="510" y="456" text-anchor="middle" class="f-sans" font-size="11.2" font-weight="700" fill="#ffffff">100% Local CPU</text>
-
-            <text x="282" y="496" class="f-display" font-size="18" font-weight="800" fill="#0f172a">Extract &amp; Mask PII</text>
-            <text x="282" y="519" class="f-sans" font-size="13" fill="#475569">Local Regex · Raw CV never leaves</text>
-
-            <rect x="282" y="538" width="136" height="100" rx="12" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.3" />
-            <text x="296" y="563" class="f-sans" font-size="13.5" font-weight="700" fill="#0f172a">Safe Parse</text>
-            <text x="296" y="585" class="f-sans" font-size="12" fill="#475569">In-memory</text>
-            <text x="296" y="604" class="f-sans" font-size="12" fill="#475569">2-Col Order</text>
-            <text x="296" y="623" class="f-sans" font-size="12" fill="#475569">Hidden Traps</text>
-
-            <rect x="428" y="538" width="136" height="100" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.5" />
-            <text x="442" y="563" class="f-sans" font-size="13.5" font-weight="700" fill="#0f172a">Local Regex</text>
-            <text x="442" y="585" class="f-sans" font-size="12" fill="#475569">Deterministic PII</text>
-            <rect x="440" y="598" width="112" height="28" rx="6" fill="#0f172a" />
-            <text x="496" y="616" text-anchor="middle" class="f-mono" font-size="10" font-weight="600" fill="#7dd3fc">[NAME] [EMAIL]</text>
-          </g>
-
-          <!-- Join bar at bottom of Step 1 -->
-          <rect x="266" y="672" width="314" height="32" rx="10" fill="#eff6ff" stroke="#93c5fd" />
-          <text x="423" y="692.5" text-anchor="middle" class="f-mono" font-size="12" font-weight="700" fill="#1d4ed8">
-            join_prepare → PreparedProfile
-          </text>
-        </g>
-
-        <!-- =================================================================== -->
-        <!-- COLUMN 3: STEP 2 · HUMAN CONFIRM & TEMP STAGING                     -->
-        <!-- =================================================================== -->
-        <g class="stage-group" data-stage="step2">
-          <rect x="640" y="106" width="66" height="23" rx="6" fill="#d1fae5" />
-          <text x="673" y="121.5" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="700" fill="#047857">STEP 2</text>
-          <text x="716" y="122.5" class="f-display" font-size="16" font-weight="800" fill="#0f172a">Confirm</text>
-
-          <rect x="640" y="136" width="186" height="584" rx="18" fill="url(#grad-emerald)" stroke="#34d399" stroke-width="1.6" />
-
-          <!-- Human Review Card -->
-          <g class="node-card">
-            <rect x="656" y="174" width="154" height="210" rx="15" fill="#ffffff" stroke="#059669" stroke-width="1.6" filter="url(#card-shadow)" />
-            <circle cx="733" cy="218" r="22" fill="#d1fae5" />
-            <path d="M 722 218 C 726 211, 740 211, 744 218 C 740 225, 726 225, 722 218 Z" fill="none" stroke="#047857" stroke-width="2" />
-            <circle cx="733" cy="218" r="3.2" fill="#047857" />
-
-            <text x="733" y="264" text-anchor="middle" class="f-display" font-size="16" font-weight="800" fill="#0f172a">Human Review</text>
-            <text x="733" y="289" text-anchor="middle" class="f-sans" font-size="12.5" fill="#334155">Inspect masked CV</text>
-            <text x="733" y="310" text-anchor="middle" class="f-sans" font-size="12.5" fill="#334155">Confirm Role</text>
-            <text x="733" y="330" text-anchor="middle" class="f-sans" font-size="12.5" fill="#334155">&amp; Target Level</text>
-            <rect x="674" y="346" width="118" height="24" rx="7" fill="#ecfdf5" stroke="#a7f3d0" />
-            <text x="733" y="362" text-anchor="middle" class="f-mono" font-size="10.5" font-weight="700" fill="#047857">User Approval</text>
-          </g>
-
-          <!-- Vertical link inside Step 2 -->
-          <path id="p-rev-stage" d="M 733 384 V 448" fill="none" stroke="#059669" stroke-width="2" marker-start="url(#arr-emerald)" marker-end="url(#arr-emerald)" />
-
-          <!-- Temp Staging Card -->
-          <g class="node-card">
-            <rect x="656" y="452" width="154" height="206" rx="15" fill="#ffffff" stroke="#10b981" stroke-width="1.6" filter="url(#card-shadow)" />
-            <circle cx="733" cy="494" r="22" fill="#d1fae5" />
-            <ellipse cx="733" cy="487" rx="11" ry="4.2" fill="none" stroke="#047857" stroke-width="2" />
-            <path d="M 722 487 V 501 C 722 503.8 744 503.8 744 501 V 487" fill="none" stroke="#047857" stroke-width="2" />
-
-            <text x="733" y="540" text-anchor="middle" class="f-display" font-size="16" font-weight="800" fill="#0f172a">Temp Staging</text>
-            <text x="733" y="565" text-anchor="middle" class="f-sans" font-size="12.5" fill="#334155">Masked data only</text>
-            <text x="733" y="586" text-anchor="middle" class="f-sans" font-size="12.5" fill="#334155">Skip re-parse</text>
-            <rect x="670" y="608" width="126" height="28" rx="8" fill="#047857" />
-            <text x="733" y="626" text-anchor="middle" class="f-mono" font-size="11" font-weight="700" fill="#ffffff">30m TTL · Wipe</text>
-          </g>
-        </g>
-
-        <!-- =================================================================== -->
-        <!-- COLUMN 4: STEP 3 · ANALYZE & SYNTHESIZE GRAPH                       -->
-        <!-- =================================================================== -->
-        <g class="stage-group" data-stage="step3">
-          <rect x="868" y="106" width="66" height="23" rx="6" fill="#ede9fe" />
-          <text x="901" y="121.5" text-anchor="middle" class="f-mono" font-size="11.5" font-weight="700" fill="#6d28d9">STEP 3</text>
-          <text x="944" y="122.5" class="f-display" font-size="16" font-weight="800" fill="#0f172a">Analyze &amp; Synthesize</text>
-          <text x="1396" y="122" text-anchor="end" class="f-mono" font-size="11.5" font-weight="600" fill="#64748b">Parallel LLM → Local Engine</text>
-
-          <rect x="868" y="136" width="528" height="584" rx="18" fill="url(#grad-lavender)" stroke="#a78bfa" stroke-width="1.7" />
-
-          <!-- Branch 1: Analyze JD -->
-          <g class="node-card">
-            <rect x="890" y="160" width="234" height="148" rx="15" fill="#ffffff" stroke="#f59e0b" stroke-width="1.7" filter="url(#card-shadow)" />
-            <path d="M 890 175 A 15 15 0 0 1 905 160 H 1109 A 15 15 0 0 1 1124 175 V 198 H 890 Z" fill="#fffbeb" />
-            <rect x="904" y="168" width="102" height="22" rx="6" fill="#f59e0b" />
-            <text x="955" y="183" text-anchor="middle" class="f-mono" font-size="10.8" font-weight="700" fill="#ffffff">ANALYZE JD</text>
-            <text x="1110" y="183" text-anchor="end" class="f-mono" font-size="10.8" font-weight="600" fill="#b45309">&lt;jd_data&gt;</text>
-
-            <text x="906" y="226" class="f-display" font-size="16.5" font-weight="800" fill="#0f172a">Required Skills</text>
-            <text x="906" y="250" class="f-sans" font-size="13" fill="#475569">• Weighted (0 → 1)</text>
-            <text x="906" y="272" class="f-sans" font-size="13" fill="#475569">• Verbatim JD Quotes</text>
-            <text x="906" y="294" class="f-mono" font-size="11" fill="#b45309">strict JSON schema</text>
-          </g>
-
-          <!-- Shared Center Hub: 9Router + Frameworks -->
-          <g class="node-card">
-            <rect x="890" y="352" width="234" height="150" rx="15" fill="url(#grad-services)" stroke="#f59e0b" stroke-width="1.7" />
-            <text x="1007" y="373" text-anchor="middle" class="f-mono" font-size="11" font-weight="700" fill="#92400e">
-              MODEL &amp; KNOWLEDGE HUB
-            </text>
-
-            <rect x="904" y="384" width="206" height="50" rx="10" fill="#ffffff" stroke="#fbbf24" stroke-width="1.3" filter="url(#card-shadow)" />
-            <text x="1007" y="405" text-anchor="middle" class="f-display" font-size="14" font-weight="800" fill="#0f172a">9Router LLM Gateway</text>
-            <text x="1007" y="423" text-anchor="middle" class="f-mono" font-size="10.8" fill="#64748b">Strict JSON · ≤2 Repairs</text>
-
-            <rect x="904" y="442" width="206" height="48" rx="10" fill="#ffffff" stroke="#fbbf24" stroke-width="1.3" filter="url(#card-shadow)" />
-            <text x="1007" y="463" text-anchor="middle" class="f-display" font-size="14" font-weight="800" fill="#0f172a">Role Frameworks</text>
-            <text x="1007" y="481" text-anchor="middle" class="f-mono" font-size="10.8" fill="#6d28d9">backend / frontend YAML</text>
-          </g>
-
-          <!-- Branch 2: Analyze CV -->
-          <g class="node-card">
-            <rect x="890" y="546" width="234" height="148" rx="15" fill="#ffffff" stroke="#0284c7" stroke-width="1.7" filter="url(#card-shadow)" />
-            <path d="M 890 561 A 15 15 0 0 1 905 546 H 1109 A 15 15 0 0 1 1124 561 V 584 H 890 Z" fill="#f0f9ff" />
-            <rect x="904" y="554" width="102" height="22" rx="6" fill="#0284c7" />
-            <text x="955" y="569" text-anchor="middle" class="f-mono" font-size="10.8" font-weight="700" fill="#ffffff">ANALYZE CV</text>
-            <text x="1110" y="569" text-anchor="end" class="f-mono" font-size="10.8" font-weight="600" fill="#0369a1">&lt;cv_data&gt;</text>
-
-            <text x="906" y="612" class="f-display" font-size="16.5" font-weight="800" fill="#0f172a">CV Evidence</text>
-            <text x="906" y="636" class="f-sans" font-size="13" fill="#475569">• Redacted CV Only</text>
-            <text x="906" y="658" class="f-sans" font-size="13" fill="#475569">• Weak / Moderate / Strong</text>
-            <text x="906" y="680" class="f-mono" font-size="11" fill="#0369a1">no hiring decisions</text>
-          </g>
-
-          <!-- Right Top: Deterministic Local Synthesis -->
-          <g class="node-card">
-            <rect x="1166" y="160" width="210" height="224" rx="15" fill="#ffffff" stroke="#6d28d9" stroke-width="1.8" filter="url(#card-shadow)" />
-            <path d="M 1166 175 A 15 15 0 0 1 1181 160 H 1361 A 15 15 0 0 1 1376 175 V 206 H 1166 Z" fill="#f5f3ff" />
-            <text x="1182" y="188" class="f-display" font-size="15.5" font-weight="800" fill="#5b21b6">Local Synthesis</text>
-            <rect x="1312" y="172" width="52" height="22" rx="6" fill="#6d28d9" />
-            <text x="1338" y="186.5" text-anchor="middle" class="f-mono" font-size="10" font-weight="700" fill="#ffffff">0 LLM</text>
-
-            <rect x="1180" y="220" width="182" height="44" rx="9" fill="#f8fafc" stroke="#cbd5e1" />
-            <text x="1194" y="246" class="f-sans" font-size="13" font-weight="700" fill="#0f172a">1. Quote Grounding</text>
-
-            <rect x="1180" y="274" width="182" height="44" rx="9" fill="#faf5ff" stroke="#d8b4fe" />
-            <text x="1194" y="300" class="f-sans" font-size="13" font-weight="700" fill="#581c87">2. Missing &amp; Weak Gaps</text>
-
-            <rect x="1180" y="328" width="182" height="44" rx="9" fill="#fff7ed" stroke="#fdba74" />
-            <text x="1194" y="354" class="f-sans" font-size="13" font-weight="700" fill="#9a3412">3. Timeline Red Flags</text>
-          </g>
-
-          <!-- Right Bottom: Hero CompetencyProfile Output -->
-          <g class="node-card">
-            <rect x="1166" y="438" width="210" height="256" rx="16" fill="#0f172a" stroke="#14b8a6" stroke-width="2.2" filter="url(#card-shadow)" />
-
-            <circle cx="1190" cy="468" r="9" fill="#2dd4bf" opacity="0.25" />
-            <circle cx="1190" cy="468" r="5" fill="#2dd4bf" class="live-dot" />
-            <text x="1206" y="474" class="f-display" font-size="17" font-weight="800" fill="#ffffff">Competency</text>
-            <text x="1206" y="495" class="f-display" font-size="17" font-weight="800" fill="#5eead4">Profile</text>
-
-            <!-- 4 clean output chips -->
-            <rect x="1182" y="512" width="178" height="28" rx="8" fill="rgba(255,255,255,0.08)" />
-            <circle cx="1197" cy="526" r="4" fill="#fbbf24" />
-            <text x="1210" y="530.5" class="f-sans" font-size="12.5" font-weight="600" fill="#f8fafc">Required Skills</text>
-
-            <rect x="1182" y="546" width="178" height="28" rx="8" fill="rgba(255,255,255,0.08)" />
-            <circle cx="1197" cy="560" r="4" fill="#38bdf8" />
-            <text x="1210" y="564.5" class="f-sans" font-size="12.5" font-weight="600" fill="#f8fafc">CV Evidence</text>
-
-            <rect x="1182" y="580" width="178" height="28" rx="8" fill="rgba(255,255,255,0.08)" />
-            <circle cx="1197" cy="594" r="4" fill="#c084fc" />
-            <text x="1210" y="598.5" class="f-sans" font-size="12.5" font-weight="600" fill="#f8fafc">Gaps to Probe</text>
-
-            <rect x="1182" y="614" width="178" height="28" rx="8" fill="rgba(255,255,255,0.08)" />
-            <circle cx="1197" cy="628" r="4" fill="#fb923c" />
-            <text x="1210" y="632.5" class="f-sans" font-size="12.5" font-weight="600" fill="#f8fafc">Timeline Red Flags</text>
-
-            <rect x="1182" y="654" width="178" height="26" rx="8" fill="rgba(45, 212, 191, 0.18)" />
-            <text x="1271" y="671" text-anchor="middle" class="f-mono" font-size="11" font-weight="700" fill="#5eead4">
-              → UC-02 Planner
-            </text>
-          </g>
-        </g>
-
-        <!-- =================================================================== -->
-        <!-- PLANAR CONNECTORS & ANIMATED FLOW DOTS (ZERO CROSSINGS!)            -->
-        <!-- =================================================================== -->
-        <g id="connectors" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <!-- Input -> Step 1 -->
-          <path id="p-in-jd" d="M 192 354 H 218 Q 226 354 226 346 V 284 Q 226 276 234 276 H 262" stroke="#d97706" marker-end="url(#arr-amber)" />
-          <path id="p-in-cv" d="M 192 552 H 262" stroke="#0284c7" marker-end="url(#arr-sky)" />
-
-          <!-- Step 1 -> Step 2 -->
-          <path id="p-s1-rev" d="M 580 276 H 652" stroke="#d97706" marker-end="url(#arr-amber)" />
-          <path id="p-s1-stg" d="M 580 552 H 652" stroke="#0284c7" marker-end="url(#arr-sky)" />
-
-          <!-- Step 2 -> Step 3 Parallel Fork -->
-          <path id="p-s2-jd" d="M 810 279 H 840 Q 848 279 848 271 V 242 Q 848 234 856 234 H 886" stroke="#059669" marker-end="url(#arr-emerald)" />
-          <path id="p-s2-cv" d="M 810 555 H 840 Q 848 555 848 563 V 612 Q 848 620 856 620 H 886" stroke="#059669" marker-end="url(#arr-emerald)" />
-
-          <!-- Analyze JD / CV <-> Shared Model Hub -->
-          <path id="p-jd-hub" d="M 1007 308 V 348" stroke="#d97706" marker-start="url(#arr-amber)" marker-end="url(#arr-amber)" />
-          <path id="p-cv-hub" d="M 1007 546 V 506" stroke="#0284c7" marker-start="url(#arr-sky)" marker-end="url(#arr-sky)" />
-
-          <!-- Analyze JD & CV -> Local Synthesis (dedicated empty x=1146 gutter) -->
-          <path id="p-jd-syn" d="M 1124 234 H 1162" stroke="#d97706" marker-end="url(#arr-amber)" />
-          <path id="p-cv-syn" d="M 1124 620 H 1138 Q 1146 620 1146 612 V 324 Q 1146 316 1154 316 H 1162" stroke="#0284c7" marker-end="url(#arr-sky)" />
-
-          <!-- Local Synthesis -> Hero Output -->
-          <path id="p-syn-out" d="M 1271 384 V 434" stroke="#0d9488" stroke-width="2.4" marker-end="url(#arr-teal)" />
-        </g>
-
-        <!-- Glowing Dual-Layer Animated Dots -->
-        <g id="flow-dots">
-          <!-- Input -> Step 1 -->
-          <circle r="6.5" fill="#f59e0b" opacity="0.28"><animateMotion class="am" data-dur="1.8" dur="1.8s" repeatCount="indefinite"><mpath href="#p-in-jd" /></animateMotion></circle>
-          <circle r="3.6" fill="#d97706"><animateMotion class="am" data-dur="1.8" dur="1.8s" repeatCount="indefinite"><mpath href="#p-in-jd" /></animateMotion></circle>
-
-          <circle r="6.5" fill="#38bdf8" opacity="0.3"><animateMotion class="am" data-dur="1.6" dur="1.6s" repeatCount="indefinite"><mpath href="#p-in-cv" /></animateMotion></circle>
-          <circle r="3.6" fill="#0284c7"><animateMotion class="am" data-dur="1.6" dur="1.6s" repeatCount="indefinite"><mpath href="#p-in-cv" /></animateMotion></circle>
-
-          <!-- Step 1 -> Step 2 -->
-          <circle r="6.5" fill="#f59e0b" opacity="0.28"><animateMotion class="am" data-dur="1.5" dur="1.5s" begin="0.3s" repeatCount="indefinite"><mpath href="#p-s1-rev" /></animateMotion></circle>
-          <circle r="3.6" fill="#d97706"><animateMotion class="am" data-dur="1.5" dur="1.5s" begin="0.3s" repeatCount="indefinite"><mpath href="#p-s1-rev" /></animateMotion></circle>
-
-          <circle r="6.5" fill="#38bdf8" opacity="0.3"><animateMotion class="am" data-dur="1.5" dur="1.5s" begin="0.3s" repeatCount="indefinite"><mpath href="#p-s1-stg" /></animateMotion></circle>
-          <circle r="3.6" fill="#0284c7"><animateMotion class="am" data-dur="1.5" dur="1.5s" begin="0.3s" repeatCount="indefinite"><mpath href="#p-s1-stg" /></animateMotion></circle>
-
-          <!-- Inside Step 2 -->
-          <circle r="3.4" fill="#059669"><animateMotion class="am" data-dur="1.6" dur="1.6s" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear" repeatCount="indefinite"><mpath href="#p-rev-stage" /></animateMotion></circle>
-
-          <!-- Step 2 -> Step 3 -->
-          <circle r="6.5" fill="#10b981" opacity="0.3"><animateMotion class="am" data-dur="1.8" dur="1.8s" begin="0.5s" repeatCount="indefinite"><mpath href="#p-s2-jd" /></animateMotion></circle>
-          <circle r="3.6" fill="#059669"><animateMotion class="am" data-dur="1.8" dur="1.8s" begin="0.5s" repeatCount="indefinite"><mpath href="#p-s2-jd" /></animateMotion></circle>
-
-          <circle r="6.5" fill="#10b981" opacity="0.3"><animateMotion class="am" data-dur="1.8" dur="1.8s" begin="0.5s" repeatCount="indefinite"><mpath href="#p-s2-cv" /></animateMotion></circle>
-          <circle r="3.6" fill="#059669"><animateMotion class="am" data-dur="1.8" dur="1.8s" begin="0.5s" repeatCount="indefinite"><mpath href="#p-s2-cv" /></animateMotion></circle>
-
-          <!-- Model Hub Bidirectional -->
-          <circle r="3.4" fill="#d97706"><animateMotion class="am" data-dur="1.3" dur="1.3s" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear" repeatCount="indefinite"><mpath href="#p-jd-hub" /></animateMotion></circle>
-          <circle r="3.4" fill="#0284c7"><animateMotion class="am" data-dur="1.3" dur="1.3s" begin="0.35s" keyPoints="0;1;0" keyTimes="0;0.5;1" calcMode="linear" repeatCount="indefinite"><mpath href="#p-cv-hub" /></animateMotion></circle>
-
-          <!-- Analyze -> Synthesis -->
-          <circle r="6.5" fill="#f59e0b" opacity="0.28"><animateMotion class="am" data-dur="1.3" dur="1.3s" begin="0.7s" repeatCount="indefinite"><mpath href="#p-jd-syn" /></animateMotion></circle>
-          <circle r="3.6" fill="#d97706"><animateMotion class="am" data-dur="1.3" dur="1.3s" begin="0.7s" repeatCount="indefinite"><mpath href="#p-jd-syn" /></animateMotion></circle>
-
-          <circle r="6.5" fill="#38bdf8" opacity="0.3"><animateMotion class="am" data-dur="2.3" dur="2.3s" begin="0.7s" repeatCount="indefinite"><mpath href="#p-cv-syn" /></animateMotion></circle>
-          <circle r="3.6" fill="#0284c7"><animateMotion class="am" data-dur="2.3" dur="2.3s" begin="0.7s" repeatCount="indefinite"><mpath href="#p-cv-syn" /></animateMotion></circle>
-
-          <!-- Synthesis -> CompetencyProfile -->
-          <circle r="7" fill="#14b8a6" opacity="0.32"><animateMotion class="am" data-dur="1.4" dur="1.4s" begin="0.2s" repeatCount="indefinite"><mpath href="#p-syn-out" /></animateMotion></circle>
-          <circle r="3.8" fill="#0d9488"><animateMotion class="am" data-dur="1.4" dur="1.4s" begin="0.2s" repeatCount="indefinite"><mpath href="#p-syn-out" /></animateMotion></circle>
-        </g>
-
-        <!-- =================================================================== -->
-        <!-- FOOTER BAR (Clean Slide Key Guarantees)                             -->
-        <!-- =================================================================== -->
-        <g id="footer">
-          <line x1="44" y1="744" x2="1396" y2="744" stroke="#e2e8f0" stroke-width="1.2" />
-
-          <g transform="translate(44, 758)">
-            <!-- Guard 1 -->
-            <rect x="0" y="0" width="234" height="32" rx="16" fill="#f8fafc" stroke="#cbd5e1" />
-            <g transform="translate(14, 9)">
-              <rect x="1.5" y="6" width="9" height="6.5" rx="1.5" fill="none" stroke="#0284c7" stroke-width="1.5" />
-              <path d="M 3.5 6 V 4 A 2.5 2.5 0 0 1 8.5 4 V 6" fill="none" stroke="#0284c7" stroke-width="1.5" />
-            </g>
-            <text x="34" y="20.5" class="f-sans" font-size="12.5" font-weight="600" fill="#334155">Raw CV Never Sent to LLM</text>
-
-            <!-- Guard 2 -->
-            <rect x="248" y="0" width="218" height="32" rx="16" fill="#f8fafc" stroke="#cbd5e1" />
-            <g transform="translate(262, 9)">
-              <path d="M 6 1 L 11.5 3.5 V 7.5 C 11.5 10.6 6 13 6 13 C 6 13 0.5 10.6 0.5 7.5 V 3.5 Z" fill="none" stroke="#d97706" stroke-width="1.5" />
-            </g>
-            <text x="282" y="20.5" class="f-sans" font-size="12.5" font-weight="600" fill="#334155">Prompt Injection Guard</text>
-
-            <!-- Guard 3 -->
-            <rect x="480" y="0" width="224" height="32" rx="16" fill="#f8fafc" stroke="#cbd5e1" />
-            <g transform="translate(494, 9)">
-              <circle cx="6" cy="7" r="5.5" fill="none" stroke="#059669" stroke-width="1.5" />
-              <path d="M 3.6 7 L 5.3 8.8 L 8.6 5.3" fill="none" stroke="#059669" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            </g>
-            <text x="514" y="20.5" class="f-sans" font-size="12.5" font-weight="600" fill="#334155">Verbatim Quote Grounding</text>
-
-            <!-- Guard 4 -->
-            <rect x="718" y="0" width="214" height="32" rx="16" fill="#f8fafc" stroke="#cbd5e1" />
-            <g transform="translate(732, 9)">
-              <path d="M 1 11 V 8 M 5 11 V 4 M 9 11 V 6 M 13 11 V 2" fill="none" stroke="#6d28d9" stroke-width="1.6" stroke-linecap="round" />
-            </g>
-            <text x="754" y="20.5" class="f-sans" font-size="12.5" font-weight="600" fill="#334155">Metadata-Only Tracing</text>
-
-            <text x="1352" y="20.5" text-anchor="end" class="f-mono" font-size="12" font-weight="600" fill="#94a3b8">
-              mocktrics · 16:9 slide
-            </text>
-          </g>
-        </g>
-      </svg>
+  <div class="stage-wrap">
+    <div class="diagram-frame">
+      <svg id="diagram" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">Mocktrics · UC-01 · Quy trình Phân tích CV–JD Bảo toàn Quyền riêng tư</title>
+<desc id="desc">Sơ đồ kiến trúc UC-01 Phân tích CV và JD: hai giai đoạn LangGraph chạy song song, che thông tin cá nhân (PII) 100% cục bộ trước khi gọi LLM, xác nhận và lưu tạm SQLite TTL 30 phút, kiểm định JSON kèm tự sửa tối đa 2 lần, và tổng hợp lỗ hổng năng lực bằng 0 LLM chuyển sang UC-02.</desc>
+<defs>
+<style>
+text{font-family:'Plus Jakarta Sans','Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}
+.mono{font-family:'JetBrains Mono','Cascadia Code',ui-monospace,monospace}
+.flow{stroke-dasharray:5 7;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.8s ease-out infinite}
+@keyframes halo{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.07,1.18);opacity:0}}
+.blink{animation:blink 1.6s ease-in-out infinite}
+.d2{animation-delay:.25s}.d3{animation-delay:.5s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.static-note{display:none}
+@media (prefers-reduced-motion:reduce){.flow,.halo,.blink{animation:none}.anim{display:none}.static-note{display:inline}}
+
+.interactive-node{cursor:pointer;outline:none;transition:opacity .26s ease,filter .22s ease}
+.interactive-node:hover{filter:drop-shadow(0 6px 14px rgba(28,25,23,.14))}
+.interactive-node:focus-visible rect:first-of-type{stroke:#7c3aed;stroke-width:3}
+.interactive-node.is-selected>rect:first-of-type{stroke:#7c3aed !important;stroke-width:2.8 !important}
+.interactive-node.is-selected{filter:drop-shadow(0 8px 18px rgba(124,58,237,.22))}
+.interactive-node.is-xref{filter:drop-shadow(0 6px 14px rgba(217,119,6,.22))}
+.interactive-node.is-xref>rect:first-of-type{stroke:#d97706 !important;stroke-width:2.4 !important}
+.zone-group,.scen-el{transition:opacity .28s ease,filter .28s ease}
+svg.paused .flow,svg.paused .halo,svg.paused .blink{animation-play-state:paused}
+svg.spot-stepper .zone-group:not([data-zone="stepper"]),
+svg.spot-pipeline .zone-group:not([data-zone="pipeline"]),
+svg.spot-rules .zone-group:not([data-zone="rules"]){opacity:.18;filter:saturate(.35)}
+svg.scen-1 .scen-el:not(.s1),svg.scen-1 .interactive-node.flow-node:not(.s1){opacity:.2;filter:saturate(.3)}
+svg.scen-2 .scen-el:not(.s2),svg.scen-2 .interactive-node.flow-node:not(.s2){opacity:.2;filter:saturate(.3)}
+svg.scen-3 .scen-el:not(.s3),svg.scen-3 .interactive-node.flow-node:not(.s3){opacity:.2;filter:saturate(.3)}
+</style>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#d6d3d1" opacity="0.6"/></pattern>
+<linearGradient id="g-brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient>
+<linearGradient id="g-reason" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b21b6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+<linearGradient id="g-zoom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6" stop-opacity="0.11"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0.01"/></linearGradient>
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1c1917" flood-opacity="0.07"/></filter>
+
+<marker id="m-ink" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#57534e"/></marker>
+<marker id="m-vio" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#7c3aed"/></marker>
+<marker id="m-ind" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#4f46e5"/></marker>
+<marker id="m-amb" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#d97706"/></marker>
+<marker id="m-sky" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#0284c7"/></marker>
+<marker id="m-rose" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#e11d48"/></marker>
+<marker id="m-eme" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#059669"/></marker>
+<marker id="m-teal" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#0d9488"/></marker>
+<marker id="m-stone" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#a8a29e"/></marker>
+</defs>
+
+<rect width="1600" height="1000" fill="#fbfaf7"/>
+<rect width="1600" height="1000" fill="url(#dots)"/>
+
+<!-- ===================================================================== -->
+<!-- HEADER (y = 40..126)                                                  -->
+<!-- ===================================================================== -->
+<g id="header">
+<rect x="48" y="40" width="52" height="52" rx="15" fill="url(#g-brand)"/>
+<!-- Document scan + privacy shield vector icon -->
+<path d="M60.5 51.5 h14.5 l6 6 v20 a2.5 2.5 0 0 1 -2.5 2.5 h-18 a2.5 2.5 0 0 1 -2.5 -2.5 v-23.5 a2.5 2.5 0 0 1 2.5 -2.5 z" fill="#ffffff" opacity="0.96"/>
+<line x1="63.5" y1="61.5" x2="74.5" y2="61.5" stroke="#7c3aed" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="63.5" y1="67.5" x2="72" y2="67.5" stroke="#7c3aed" stroke-width="1.9" stroke-linecap="round"/>
+<line x1="63.5" y1="73.5" x2="69" y2="73.5" stroke="#7c3aed" stroke-width="1.9" stroke-linecap="round"/>
+<path d="M80 64.5 L89 68 V74.5 C89 79.8 84.5 82.8 80 84.5 C75.5 82.8 71 79.8 71 74.5 V68 Z" fill="#1c1917" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M76.5 74.5 L79 77 L83.8 72" fill="none" stroke="#5eead4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+
+<text x="118" y="57" font-size="11.5" font-weight="700" fill="#78716c" letter-spacing="1.4">MOCKTRICS · UC-01 · PHÂN TÍCH CV &amp; JD</text>
+<text x="118" y="91" font-size="30" font-weight="800" fill="#1c1917">Quy trình Phân tích CV–JD Bảo toàn Quyền riêng tư</text>
+<text x="118" y="115" font-size="14" fill="#78716c">Hai giai đoạn LangGraph chạy song song — che PII 100% cục bộ trước LLM và tổng hợp lỗ hổng năng lực hoàn toàn tất định.</text>
+
+<!-- 3 Right Pills -->
+<rect x="1034" y="52" width="182" height="32" rx="16" fill="#f0f9ff" stroke="#7dd3fc"/>
+<circle class="blink" cx="1050" cy="68" r="4" fill="#0284c7"/>
+<text x="1062" y="72.5" font-size="12" font-weight="700" fill="#075985">Che PII 100% cục bộ</text>
+
+<rect x="1226" y="52" width="168" height="32" rx="16" fill="#f5f3ff" stroke="#c4b5fd"/>
+<circle class="blink d2" cx="1242" cy="68" r="4" fill="#7c3aed"/>
+<text x="1254" y="72.5" font-size="12" font-weight="700" fill="#5b21b6">2 nhánh song song</text>
+
+<rect x="1404" y="52" width="148" height="32" rx="16" fill="#f0fdfa" stroke="#5eead4"/>
+<circle class="blink d3" cx="1420" cy="68" r="4" fill="#0d9488"/>
+<text x="1432" y="72.5" font-size="12" font-weight="700" fill="#115e59">Tổng hợp 0 LLM</text>
+
+<line x1="48" y1="126" x2="1552" y2="126" stroke="#e7e5e4" stroke-width="1.2"/>
+</g>
+
+<!-- ===================================================================== -->
+<!-- TOP STRIP: 3 BƯỚC NGƯỜI DÙNG (y = 148..234)                           -->
+<!-- ===================================================================== -->
+<g id="stepper" class="zone-group" data-zone="stepper">
+<text x="48" y="152" font-size="11" font-weight="700" fill="#78716c" letter-spacing="1.1">3 BƯỚC NGƯỜI DÙNG · CHUYỂN BƯỚC KHÔNG GỌI LẠI AI</text>
+
+<g id="step-1" class="interactive-node" data-node="step-1" role="button" tabindex="0" aria-label="Bước 01: Chuẩn bị hồ sơ song song">
+<rect x="48" y="164" width="428" height="70" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="68" y="187" font-size="10.5" font-weight="700" fill="#0284c7" letter-spacing="0.6">01 · CHUẨN BỊ HỒ SƠ (SONG SONG)</text>
+<text x="68" y="209" font-size="14.5" font-weight="800" fill="#1c1917">Suy luận JD &amp; Che PII CV cục bộ</text>
+<text x="68" y="226" font-size="11" fill="#78716c">POST /api/profiles/prepare · LangGraph Giai đoạn 1</text>
+<rect x="378" y="177" width="82" height="22" rx="11" fill="#f0f9ff" stroke="#7dd3fc"/>
+<text x="419" y="191.5" font-size="10.2" font-weight="700" fill="#075985" text-anchor="middle">2 nhánh</text>
+</g>
+
+<g id="step-2" class="interactive-node" data-node="step-2" role="button" tabindex="0" aria-label="Bước 02: Ứng viên rà soát và xác nhận">
+<rect x="586" y="164" width="428" height="70" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="606" y="187" font-size="10.5" font-weight="700" fill="#059669" letter-spacing="0.6">02 · ỨNG VIÊN RÀ SOÁT &amp; XÁC NHẬN</text>
+<text x="606" y="209" font-size="14.5" font-weight="800" fill="#1c1917">Duyệt CV ẩn danh &amp; Chốt Role / Level</text>
+<text x="606" y="226" font-size="11" fill="#78716c">PATCH tùy chọn ẩn thêm PII · Lưu tạm SQLite TTL 30 phút</text>
+<rect x="914" y="177" width="84" height="22" rx="11" fill="#ecfdf5" stroke="#6ee7b7"/>
+<text x="956" y="191.5" font-size="10.2" font-weight="700" fill="#065f46" text-anchor="middle">Người duyệt</text>
+</g>
+
+<g id="step-3" class="interactive-node" data-node="step-3" role="button" tabindex="0" aria-label="Bước 03: Phân tích năng lực và tổng hợp">
+<rect x="1124" y="164" width="428" height="70" rx="20" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.1" filter="url(#shadow)"/>
+<text x="1144" y="187" font-size="10.5" font-weight="700" fill="#7c3aed" letter-spacing="0.6">03 · PHÂN TÍCH NĂNG LỰC &amp; TỔNG HỢP</text>
+<text x="1144" y="209" font-size="14.5" font-weight="800" fill="#1c1917">LLM song song + Tổng hợp 0 LLM</text>
+<text x="1144" y="226" font-size="11" fill="#78716c">POST /api/profiles · Kiểm định JSON → Chuyển UC-02</text>
+<circle class="blink" cx="1532" cy="184" r="4.5" fill="#7c3aed"/>
+</g>
+
+<path id="st1" d="M476 199 H582" fill="none" stroke="#a8a29e" stroke-width="1.8" stroke-linecap="round" marker-end="url(#m-stone)"/>
+<text x="531" y="191" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">prepare_id +</text>
+<text x="531" y="215" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">CV đã che PII</text>
+
+<path id="st2" d="M1014 199 H1120" fill="none" stroke="#a8a29e" stroke-width="1.8" stroke-linecap="round" marker-end="url(#m-stone)"/>
+<text x="1069" y="191" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">Xác nhận</text>
+<text x="1069" y="215" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">Role &amp; Level</text>
+
+<!-- Stepper Animated Highlight Rings & Progress Dots (12s loop) -->
+<g class="anim" opacity="0" pointer-events="none"><rect x="44" y="160" width="436" height="78" rx="24" fill="none" stroke="#0284c7" stroke-width="10" stroke-opacity="0.15"/><rect x="44" y="160" width="436" height="78" rx="24" fill="none" stroke="#0284c7" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.02;0.03;0.27;0.28;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="582" y="160" width="436" height="78" rx="24" fill="none" stroke="#059669" stroke-width="10" stroke-opacity="0.15"/><rect x="582" y="160" width="436" height="78" rx="24" fill="none" stroke="#059669" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.34;0.35;0.59;0.60;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="1120" y="160" width="436" height="78" rx="24" fill="none" stroke="#7c3aed" stroke-width="10" stroke-opacity="0.15"/><rect x="1120" y="160" width="436" height="78" rx="24" fill="none" stroke="#7c3aed" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.66;0.67;0.96;0.97;1" values="0;0;1;1;0;0"/></g>
+
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.28;0.34;1"><mpath href="#st1" xlink:href="#st1"/></animateMotion><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.28;0.288;0.332;0.34;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.60;0.66;1"><mpath href="#st2" xlink:href="#st2"/></animateMotion><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.60;0.608;0.652;0.66;1" values="0;0;1;1;0;0"/></g>
+</g>
+
+<!-- Subtle Zoom Wash from Stepper into Main Flow Panel -->
+<g class="zone-group" data-zone="pipeline">
+<polygon points="48,234 1178,234 1178,284 36,284" fill="url(#g-zoom)"/>
+<path d="M48 234 L36 284 M1124 234 L1178 284" stroke="#c4b5fd" stroke-width="1" stroke-dasharray="3 5" fill="none"/>
+</g>
+
+<!-- ===================================================================== -->
+<!-- MAIN FLOW PANEL (x = 36..1178, y = 284..888)                          -->
+<!-- ===================================================================== -->
+<g id="pipeline" class="zone-group" data-zone="pipeline">
+<rect x="36" y="284" width="1142" height="604" rx="26" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4"/>
+<text x="58" y="311" font-size="12"><tspan font-weight="800" fill="#5b21b6">Luồng xử lý chi tiết</tspan><tspan fill="#78716c"> · Hai giai đoạn LangGraph song song, rà soát ẩn danh &amp; tổng hợp tất định</tspan></text>
+
+<!-- Stage 1 Parallel Container -->
+<g class="scen-el s1 s3">
+<rect x="200" y="406" width="244" height="404" rx="20" fill="#0284c7" fill-opacity="0.03" stroke="#bae6fd" stroke-dasharray="4 5"/>
+<text x="214" y="423" font-size="10" font-weight="700" fill="#0369a1" letter-spacing="0.8">GIAI ĐOẠN 1 · SONG SONG</text>
+</g>
+
+<!-- Stage 3 Parallel LLM & Verification Container -->
+<g class="scen-el s1 s2">
+<rect x="682" y="340" width="234" height="516" rx="22" fill="#8b5cf6" fill-opacity="0.045" stroke="#c4b5fd" stroke-dasharray="4 5"/>
+<text x="698" y="360" font-size="10" font-weight="700" fill="#7c3aed" letter-spacing="0.8">GIAI ĐOẠN 3 · LLM SONG SONG</text>
+</g>
+
+<text x="952" y="414" font-size="10" font-weight="700" fill="#78716c" letter-spacing="0.8">TỔNG HỢP TẤT ĐỊNH</text>
+
+<!-- Live Simulation Widget (top-left inside panel) -->
+<rect x="52" y="322" width="384" height="72" rx="14" fill="#fafaf9" stroke="#e7e5e4"/>
+<text x="66" y="339" font-size="9.5" font-weight="700" fill="#78716c" letter-spacing="0.9">MÔ PHỎNG LUỒNG UC-01</text>
+<circle class="blink" cx="420" cy="336" r="4" fill="#e11d48"/>
+
+<g class="anim" opacity="1">
+  <text x="66" y="359" font-size="13.5" font-weight="800" fill="#5b21b6">Kịch bản 1 · Luồng hợp lệ</text>
+  <text x="66" y="376" font-size="10.8" fill="#78716c">Song song chuẩn bị → duyệt → LLM đạt → Hồ sơ Năng lực</text>
+  <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.506;0.512;0.992;0.998;1" values="1;1;0;0;1;1"/>
+</g>
+<g class="anim" opacity="0">
+  <text x="66" y="359" font-size="13.5" font-weight="800" fill="#92400e">Kịch bản 2 · Tự sửa Schema (≤ 2 lần)</text>
+  <text x="66" y="376" font-size="10.8" fill="#78716c">LLM sai cấu trúc/mã → vòng tự sửa → kiểm định đạt</text>
+  <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.515;0.521;0.774;0.780;1" values="0;0;1;1;0;0"/>
+</g>
+<g class="anim" opacity="0">
+  <text x="66" y="359" font-size="13.5" font-weight="800" fill="#9f1239">Kịch bản 3 · Chặn Injection / Lệch vị trí</text>
+  <text x="66" y="376" font-size="10.8" fill="#78716c">Lọc bẫy ẩn CV &amp; chặn role ngoài phạm vi trước LLM</text>
+  <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.783;0.789;0.988;0.994;1" values="0;0;1;1;0;0"/>
+</g>
+<g class="static-note">
+  <text x="66" y="359" font-size="13.5" font-weight="800" fill="#1c1917">Ba kịch bản xử lý chính</text>
+  <text x="66" y="376" font-size="10.8" fill="#78716c">Luồng hợp lệ · Tự sửa Schema · Chặn an toàn</text>
+</g>
+
+<!-- Scenario Progress Bar (x=66..422, width=356) -->
+<rect x="66" y="384" width="181.6" height="4" rx="2" fill="#c4b5fd"/>
+<rect x="247.6" y="384" width="96.1" height="4" rx="2" fill="#fcd34d"/>
+<rect x="343.7" y="384" width="78.3" height="4" rx="2" fill="#fda4af"/>
+<circle class="anim" cy="386" r="4.5" fill="#1c1917" stroke="#ffffff" stroke-width="1.5">
+  <animate attributeName="cx" from="66" to="422" dur="18s" repeatCount="indefinite"/>
+</circle>
+
+<!-- ===================== CONNECTORS (ZERO CROSSINGS) ===================== -->
+<g id="connectors" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Input -> Stage 1 -->
+  <g class="scen-el s1 s3">
+    <path id="e-in-jd" d="M170 508 H206" stroke="#d97706" stroke-width="2" marker-end="url(#m-amb)"/>
+    <path id="e-in-cv" d="M170 699 H206" stroke="#0284c7" stroke-width="2" marker-end="url(#m-sky)"/>
+  </g>
+
+  <!-- Stage 1 -> Stage 2 Confirm -->
+  <g class="scen-el s1">
+    <path id="e-jd-to-s2" d="M434 528 H474" stroke="#d97706" stroke-width="2" marker-end="url(#m-amb)"/>
+    <path id="e-cv-to-s2" d="M434 676 H474" stroke="#0284c7" stroke-width="2" marker-end="url(#m-sky)"/>
+  </g>
+
+  <!-- Stage 1 Branch A -> Safety Block Gate (Scenario 3) -->
+  <g class="scen-el s3">
+    <path id="e-block-a" d="M434 456 H448 Q456 456 456 448 V404 Q456 396 464 396 H474" stroke="#e11d48" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#m-rose)"/>
+  </g>
+
+  <!-- Stage 2 -> Stage 3 Parallel LLMs -->
+  <g class="scen-el s1 s2">
+    <path id="e-s2-to-jd" d="M644 532 H662 Q670 532 670 524 V455 Q670 447 678 447 H690" stroke="#059669" stroke-width="2" marker-end="url(#m-eme)"/>
+    <path id="e-s2-to-cv" d="M644 676 H662 Q670 676 670 684 V761 Q670 769 678 769 H690" stroke="#059669" stroke-width="2" marker-end="url(#m-eme)"/>
+  </g>
+
+  <!-- Stage 3 LLMs <-> Central Verification & Self-Repair Loop -->
+  <g class="scen-el s1 s2">
+    <path id="e-jd-ver" d="M744 518 V552" stroke="#7c3aed" stroke-width="2" marker-end="url(#m-vio)"/>
+    <path id="e-cv-ver" d="M744 698 V664" stroke="#4f46e5" stroke-width="2" marker-end="url(#m-ind)"/>
+  </g>
+  <g class="scen-el s2">
+    <path id="e-ver-fix-jd" d="M854 556 V522" stroke="#d97706" stroke-width="1.9" class="flow" marker-end="url(#m-amb)"/>
+    <path id="e-ver-fix-cv" d="M854 660 V694" stroke="#d97706" stroke-width="1.9" class="flow" marker-end="url(#m-amb)"/>
+  </g>
+
+  <!-- Repair Pill Badges -->
+  <g class="scen-el s1 s2">
+    <rect x="754" y="526" width="90" height="22" rx="11" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+    <text x="799" y="540.5" font-size="10.2" font-weight="700" fill="#92400e" text-anchor="middle">↺ Tự sửa ≤ 2x</text>
+
+    <rect x="754" y="668" width="90" height="22" rx="11" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+    <text x="799" y="682.5" font-size="10.2" font-weight="700" fill="#92400e" text-anchor="middle">↺ Tự sửa ≤ 2x</text>
+  </g>
+
+  <!-- Verify -> Synthesis (0 LLM) -> Output -->
+  <g class="scen-el s1 s2">
+    <path id="e-ver-synth" d="M904 608 H946" stroke="#059669" stroke-width="2.2" marker-end="url(#m-eme)"/>
+    <text x="926" y="598" font-size="10.5" font-weight="700" fill="#065f46" text-anchor="middle">Đạt ✓</text>
+
+    <path id="e-synth-out" d="M1055 730 V772" stroke="#0d9488" stroke-width="2.2" marker-end="url(#m-teal)"/>
+  </g>
+</g>
+
+<!-- ===================== INTERACTIVE NODES ===================== -->
+
+<!-- Col 1: Inputs -->
+<g id="node-jd-in" class="interactive-node flow-node s1 s3" data-node="node-jd-in" role="button" tabindex="0" aria-label="Đầu vào JD gốc">
+<rect x="52" y="450" width="118" height="116" rx="16" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.6" filter="url(#shadow)"/>
+<rect x="97" y="464" width="28" height="32" rx="5" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<line x1="103" y1="474" x2="119" y2="474" stroke="#d97706" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="103" y1="481" x2="119" y2="481" stroke="#d97706" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="103" y1="488" x2="114" y2="488" stroke="#d97706" stroke-width="1.7" stroke-linecap="round"/>
+<text x="111" y="517" font-size="14" font-weight="800" fill="#92400e" text-anchor="middle">JD gốc</text>
+<text x="111" y="534" font-size="10.5" font-weight="600" fill="#b45309" text-anchor="middle">Văn bản / PDF</text>
+<rect x="68" y="542" width="86" height="17" rx="6" fill="#fef3c7"/>
+<text x="111" y="553.8" font-size="9.6" font-weight="700" fill="#92400e" text-anchor="middle">≤ 20.000 ký tự</text>
+</g>
+
+<g id="node-cv-in" class="interactive-node flow-node s1 s3" data-node="node-cv-in" role="button" tabindex="0" aria-label="Đầu vào CV gốc chứa PII">
+<rect x="52" y="636" width="118" height="126" rx="16" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.6" filter="url(#shadow)"/>
+<rect x="97" y="650" width="28" height="32" rx="5" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+<circle cx="111" cy="662" r="4.2" fill="#0284c7"/>
+<path d="M103.5 675 C103.5 669.5 118.5 669.5 118.5 675" fill="#0284c7"/>
+<text x="111" y="704" font-size="14" font-weight="800" fill="#075985" text-anchor="middle">CV gốc</text>
+<text x="111" y="721" font-size="10.4" font-weight="600" fill="#0369a1" text-anchor="middle">PDF 2 cột / DOCX</text>
+<rect x="68" y="732" width="86" height="20" rx="7" fill="#e0f2fe" stroke="#7dd3fc"/>
+<text x="111" y="745.2" font-size="10" font-weight="700" fill="#075985" text-anchor="middle">Chứa PII</text>
+</g>
+
+<!-- Col 2: Stage 1 Parallel Prepare -->
+<g id="node-jd-infer" class="interactive-node flow-node s1 s3" data-node="node-jd-infer" data-xref="rule-a" role="button" tabindex="0" aria-label="Nhánh 1A: Suy luận vị trí và cấp độ JD">
+<rect x="210" y="432" width="224" height="154" rx="16" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.7" filter="url(#shadow)"/>
+<circle cx="233" cy="454" r="11" fill="#d97706"/>
+<text x="233" y="458" font-size="10.2" font-weight="800" fill="#ffffff" text-anchor="middle">1A</text>
+<text x="250" y="457.5" font-size="10" font-weight="700" fill="#b45309" letter-spacing="0.6">QUY TẮC + LLM</text>
+<circle cx="418" cy="448" r="9" fill="#4f46e5"/>
+<text x="418" y="452" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">A</text>
+<text x="224" y="484" font-size="14.5" font-weight="800" fill="#92400e">Suy luận Vị trí &amp; Cấp độ</text>
+<text x="224" y="506" font-size="11.2" fill="#44403c">• Lọc Prompt Injection từ JD</text>
+<text x="224" y="525" font-size="11.2" fill="#44403c">• Nhãn → Năm KN → LLM</text>
+<text x="224" y="544" font-size="11.2" font-weight="600" fill="#92400e">• Cổng vị trí BE / FE (Admin)</text>
+<rect x="224" y="556" width="196" height="20" rx="6" fill="#fef3c7"/>
+<text x="322" y="569.5" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">Lệch cấp độ → hỏi ứng viên chọn</text>
+</g>
+
+<g id="node-cv-redact" class="interactive-node flow-node s1 s3" data-node="node-cv-redact" data-xref="rule-b" role="button" tabindex="0" aria-label="Nhánh 1B: Đọc CV và che PII 100% cục bộ">
+<rect x="210" y="604" width="224" height="192" rx="16" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.7" filter="url(#shadow)"/>
+<circle cx="233" cy="626" r="11" fill="#0284c7"/>
+<text x="233" y="630" font-size="10.2" font-weight="800" fill="#ffffff" text-anchor="middle">1B</text>
+<rect x="250" y="616" width="96" height="20" rx="10" fill="#075985"/>
+<rect x="258" y="624" width="7" height="5.5" rx="1.2" fill="none" stroke="#bae6fd" stroke-width="1.2"/>
+<path d="M259.6 624 V622.2 A2 2 0 0 1 263.4 622.2 V624" fill="none" stroke="#bae6fd" stroke-width="1.2"/>
+<text x="304" y="629.5" font-size="9.6" font-weight="700" fill="#ffffff" text-anchor="middle">100% Cục bộ</text>
+<circle cx="418" cy="620" r="9" fill="#e11d48"/>
+<text x="418" y="624" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">B</text>
+<text x="224" y="656" font-size="14.5" font-weight="800" fill="#075985">Đọc CV &amp; Che PII cục bộ</text>
+<text x="224" y="678" font-size="11.2" fill="#44403c">• Gutter PDF 2 cột bất đối xứng</text>
+<text x="224" y="697" font-size="11.2" fill="#44403c">• Lọc chữ ẩn &amp; bẫy điều hướng</text>
+<text x="224" y="716" font-size="11.2" font-weight="600" fill="#075985">• CV gốc không rời máy chủ</text>
+<rect x="224" y="730" width="196" height="25" rx="7" fill="#1c1917"/>
+<text x="322" y="746" class="mono" font-size="10.2" font-weight="600" fill="#7dd3fc" text-anchor="middle">[TÊN] · [EMAIL] · [SĐT]</text>
+<text x="322" y="779" font-size="10" font-weight="600" fill="#0369a1" text-anchor="middle">Regex tất định · 0 model NER ngoài</text>
+</g>
+
+<!-- Col 3 Top: Safety Block Gate (Scenario 3) -->
+<g id="node-gate-block" class="interactive-node flow-node s3" data-node="node-gate-block" role="button" tabindex="0" aria-label="Cổng chặn an toàn khi lệch vị trí hoặc có bẫy ẩn">
+<rect x="478" y="348" width="166" height="96" rx="15" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6" filter="url(#shadow)"/>
+<circle cx="497" cy="368" r="9" fill="#e11d48"/>
+<text x="497" y="372" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">!</text>
+<text x="512" y="371.5" font-size="9.8" font-weight="700" fill="#9f1239" letter-spacing="0.5">CỔNG CHẶN</text>
+<text x="490" y="394" font-size="12.5" font-weight="800" fill="#881337">Dừng tiến trình</text>
+<text x="490" y="412" font-size="10.4" fill="#9f1239">• Role ngoài phạm vi</text>
+<text x="490" y="428" font-size="10.4" font-weight="600" fill="#9f1239">• Không gọi LLM Bước 3</text>
+</g>
+
+<!-- Col 3 Main: Stage 2 Confirm & Staging -->
+<g id="node-confirm" class="interactive-node flow-node s1 s2" data-node="node-confirm" role="button" tabindex="0" aria-label="Giai đoạn 2: Ứng viên rà soát và lưu tạm">
+<rect x="478" y="476" width="166" height="258" rx="18" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.7" filter="url(#shadow)"/>
+<circle cx="502" cy="500" r="11" fill="#059669"/>
+<text x="502" y="504" font-size="11.2" font-weight="800" fill="#ffffff" text-anchor="middle">2</text>
+<text x="519" y="503.5" font-size="10.2" font-weight="700" fill="#059669" letter-spacing="0.6">XÁC NHẬN</text>
+<text x="492" y="532" font-size="14.8" font-weight="800" fill="#065f46">Rà soát &amp; Lưu tạm</text>
+<text x="492" y="556" font-size="11.2" fill="#44403c">• Xem bản CV đã che</text>
+<text x="492" y="576" font-size="11.2" fill="#44403c">• PATCH ẩn thêm PII</text>
+<text x="492" y="596" font-size="11.2" font-weight="600" fill="#065f46">• Chốt Role &amp; Level</text>
+<line x1="492" y1="614" x2="630" y2="614" stroke="#a7f3d0" stroke-dasharray="3 4"/>
+<text x="492" y="636" font-size="11.5" font-weight="800" fill="#065f46">SQLite Staging</text>
+<text x="492" y="654" font-size="10.8" fill="#44403c">• Chỉ lưu bản đã che</text>
+<text x="492" y="672" font-size="10.8" fill="#44403c">• Không đọc lại file gốc</text>
+<rect x="492" y="692" width="138" height="26" rx="8" fill="#059669"/>
+<text x="561" y="709" font-size="10.6" font-weight="700" fill="#ffffff" text-anchor="middle">Tự xóa sau 30 phút</text>
+</g>
+
+<!-- Col 4a: Stage 3 Parallel LLMs + Central Verification -->
+<g id="node-llm-jd" class="interactive-node flow-node s1 s2" data-node="node-llm-jd" role="button" tabindex="0" aria-label="Nhánh 3A: LLM phân tích yêu cầu JD">
+<rect class="halo" x="694" y="376" width="210" height="142" rx="18" fill="none" stroke="#7c3aed" stroke-width="2"/>
+<rect x="694" y="376" width="210" height="142" rx="18" fill="url(#g-reason)" stroke="#4c1d95" stroke-width="1.2" filter="url(#shadow)"/>
+<circle cx="718" cy="400" r="11" fill="#ffffff"/>
+<text x="718" y="404" font-size="10.2" font-weight="800" fill="#5b21b6" text-anchor="middle">3A</text>
+<text x="735" y="403.5" font-size="10" font-weight="700" fill="#ede9fe" letter-spacing="0.6">LLM · KHUNG NĂNG LỰC</text>
+<text x="708" y="432" font-size="15.2" font-weight="800" fill="#ffffff">Phân tích yêu cầu JD</text>
+<text x="708" y="456" font-size="11.2" fill="#f5f3ff">• Phân loại Bắt buộc / Ưu tiên</text>
+<text x="708" y="476" font-size="11.2" fill="#ede9fe">• Trích dẫn nguyên văn từ JD</text>
+<text x="708" y="496" font-size="11.2" fill="#ede9fe">• Quy đổi trọng số chuẩn hóa</text>
+</g>
+
+<g id="node-verify" class="interactive-node flow-node s1 s2" data-node="node-verify" role="button" tabindex="0" aria-label="Kiểm định JSON và tự sửa tối đa 2 lần">
+<rect x="694" y="556" width="210" height="104" rx="16" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.7" filter="url(#shadow)"/>
+<rect x="716" y="568" width="166" height="20" rx="6" fill="#4f46e5"/>
+<text x="799" y="581.5" font-size="9.8" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">KIỂM ĐỊNH JSON &amp; SCHEMA</text>
+<text x="799" y="608" font-size="13.5" font-weight="800" fill="#3730a3" text-anchor="middle">Xác thực &amp; Tự sửa ≤ 2 lần</text>
+<text x="799" y="628" font-size="10.8" fill="#44403c" text-anchor="middle">Đúng cấu trúc · đúng mã năng lực</text>
+<text x="799" y="646" font-size="10.5" font-weight="700" fill="#9f1239" text-anchor="middle">Quá 2 lần → dừng báo lỗi 502</text>
+</g>
+
+<g id="node-llm-cv" class="interactive-node flow-node s1 s2" data-node="node-llm-cv" role="button" tabindex="0" aria-label="Nhánh 3B: LLM trích bằng chứng CV đã che PII">
+<rect x="694" y="698" width="210" height="142" rx="18" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.6" filter="url(#shadow)"/>
+<circle cx="718" cy="722" r="11" fill="#4f46e5"/>
+<text x="718" y="726" font-size="10.2" font-weight="800" fill="#ffffff" text-anchor="middle">3B</text>
+<text x="735" y="725.5" font-size="10" font-weight="700" fill="#4f46e5" letter-spacing="0.6">LLM · ĐÃ CHE PII</text>
+<text x="708" y="754" font-size="15.2" font-weight="800" fill="#3730a3">Trích bằng chứng CV</text>
+<text x="708" y="778" font-size="11.2" fill="#44403c">• Chỉ đọc bản CV đã ẩn danh</text>
+<text x="708" y="798" font-size="11.2" fill="#44403c">• Đánh mức: Yếu / TB / Mạnh</text>
+<text x="708" y="818" font-size="11.2" font-weight="600" fill="#3730a3">• Không đưa kết luận tuyển</text>
+</g>
+
+<!-- Col 4b: Dark Authority Synthesis (0 LLM) + Final Output -->
+<g id="node-synth" class="interactive-node flow-node s1 s2" data-node="node-synth" data-xref="rule-c" role="button" tabindex="0" aria-label="Bước 4: Tổng hợp cục bộ 0 LLM">
+<rect x="950" y="424" width="210" height="306" rx="18" fill="#1c1917" stroke="#1c1917" stroke-width="1.2" filter="url(#shadow)"/>
+<circle cx="974" cy="448" r="11" fill="#fbbf24"/>
+<text x="974" y="452" font-size="11" font-weight="800" fill="#1c1917" text-anchor="middle">4</text>
+<text x="992" y="451.5" font-size="10.2" font-weight="700" fill="#fbbf24" letter-spacing="0.7">TỔNG HỢP · 0 LLM</text>
+<circle cx="1144" cy="442" r="9" fill="#fbbf24"/>
+<text x="1144" y="446" font-size="10.5" font-weight="800" fill="#1c1917" text-anchor="middle">C</text>
+
+<text x="964" y="482" font-size="16" font-weight="800" fill="#ffffff">Tổng hợp Cục bộ</text>
+<text x="964" y="502" font-size="11" font-weight="600" fill="#d6d3d1">Hoàn toàn tất định · Không AI</text>
+
+<rect x="964" y="520" width="182" height="44" rx="9" fill="#ffffff" fill-opacity="0.08" stroke="#44403c"/>
+<circle cx="978" cy="542" r="3.8" fill="#5eead4"/>
+<text x="989" y="538" font-size="11.2" font-weight="700" fill="#ffffff">1. Đối chiếu trích dẫn</text>
+<text x="989" y="554" font-size="10" fill="#a8a29e">Khớp nguyên văn CV &amp; JD</text>
+
+<rect x="964" y="574" width="182" height="44" rx="9" fill="#ffffff" fill-opacity="0.08" stroke="#44403c"/>
+<circle cx="978" cy="596" r="3.8" fill="#c4b5fd"/>
+<text x="989" y="592" font-size="11.2" font-weight="700" fill="#ffffff">2. Lọc lỗ hổng năng lực</text>
+<text x="989" y="608" font-size="10" fill="#a8a29e">Thiếu ∪ Yếu → gaps_to_probe</text>
+
+<rect x="964" y="628" width="182" height="44" rx="9" fill="#ffffff" fill-opacity="0.08" stroke="#44403c"/>
+<circle cx="978" cy="650" r="3.8" fill="#fbbf24"/>
+<text x="989" y="646" font-size="11.2" font-weight="700" fill="#ffffff">3. Cờ đỏ mốc thời gian</text>
+<text x="989" y="662" font-size="10" fill="#a8a29e">Phát hiện xung đột lịch sử</text>
+
+<!-- Live Status Footer inside Dark Card -->
+<rect x="964" y="686" width="182" height="28" rx="8.5" fill="#ffffff" fill-opacity="0.07" stroke="#57534e"/>
+<g class="anim" opacity="0.7">
+  <text x="1055" y="704" font-size="10.2" font-weight="600" fill="#a8a29e" text-anchor="middle">Chờ kết quả kiểm định JSON</text>
+  <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.42;0.43;0.505;0.515;0.74;0.75;0.775;0.785;0.93;0.94;0.99;1" values="0.7;0.7;0;0;0.7;0.7;0;0;0.7;0.7;0;0;0.7"/>
+</g>
+<g class="anim" opacity="0">
+  <text x="1055" y="704" font-size="10.2" font-weight="700" fill="#5eead4" text-anchor="middle">Xuất Hồ sơ Năng lực ✓</text>
+  <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.43;0.436;0.50;0.506;1" values="0;0;1;1;0;0"/>
+</g>
+<g class="anim" opacity="0">
+  <text x="1055" y="704" font-size="10.2" font-weight="700" fill="#fcd34d" text-anchor="middle">Đạt sau Tự sửa Schema (1/2)</text>
+  <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.745;0.75;0.775;0.78;1" values="0;0;1;1;0;0"/>
+</g>
+<g class="anim" opacity="0">
+  <text x="1055" y="704" font-size="10.2" font-weight="700" fill="#fda4af" text-anchor="middle">Đã chặn sớm · Chưa gọi AI</text>
+  <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.935;0.94;0.985;0.99;1" values="0;0;1;1;0;0"/>
+</g>
+<g class="static-note">
+  <text x="1055" y="704" font-size="10.2" font-weight="600" fill="#fbbf24" text-anchor="middle">Xuất CompetencyProfile chuẩn</text>
+</g>
+</g>
+
+<g id="node-output" class="interactive-node flow-node s1 s2" data-node="node-output" role="button" tabindex="0" aria-label="Đầu ra: Hồ sơ Năng lực chuyển sang UC-02">
+<rect x="950" y="776" width="210" height="64" rx="14" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.6" filter="url(#shadow)"/>
+<circle class="blink" cx="972" cy="798" r="4.5" fill="#0d9488"/>
+<text x="984" y="802" font-size="13.5" font-weight="800" fill="#115e59">Hồ sơ Năng lực</text>
+<text x="1055" y="824" font-size="10.6" font-weight="700" fill="#0d9488" text-anchor="middle">→ Chuyển sang UC-02 Lập kế hoạch</text>
+</g>
+
+<!-- Bottom Limit Note inside Main Panel -->
+<path d="M54 861 L60 858 L66 861 V866 C66 870 60 872.5 60 872.5 C60 872.5 54 870 54 866 Z" fill="none" stroke="#78716c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="74" y="869" font-size="11" font-weight="500" fill="#78716c">Giới hạn an toàn: JD ≤ 20.000 ký tự · CV ≤ 5 MiB (≤ 20 trang) · Lỗi mạng/HTTP dừng ngay, không retry mù</text>
+
+<!-- ===================== SMIL ANIMATIONS (18s CYCLE) ===================== -->
+<!-- Animated Highlight Rings -->
+<!-- Scen 1 & 3: Branch A & B rings -->
+<g class="anim" opacity="0" pointer-events="none"><rect x="205" y="427" width="234" height="164" rx="20" fill="none" stroke="#d97706" stroke-width="9" stroke-opacity="0.16"/><rect x="205" y="427" width="234" height="164" rx="20" fill="none" stroke="#d97706" stroke-width="2.3"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.05;0.056;0.104;0.11;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="205" y="599" width="234" height="202" rx="20" fill="none" stroke="#0284c7" stroke-width="9" stroke-opacity="0.16"/><rect x="205" y="599" width="234" height="202" rx="20" fill="none" stroke="#0284c7" stroke-width="2.3"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.05;0.056;0.104;0.11;1" values="0;0;1;1;0;0"/></g>
+
+<!-- Scen 1: Stage 2 Confirm ring -->
+<g class="anim" opacity="0" pointer-events="none"><rect x="473" y="471" width="176" height="268" rx="22" fill="none" stroke="#059669" stroke-width="9" stroke-opacity="0.16"/><rect x="473" y="471" width="176" height="268" rx="22" fill="none" stroke="#059669" stroke-width="2.3"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.16;0.166;0.204;0.21;1" values="0;0;1;1;0;0"/></g>
+
+<!-- Scen 1 & 2: Stage 3 LLMs rings -->
+<g class="anim" opacity="0" pointer-events="none"><rect x="689" y="371" width="220" height="152" rx="22" fill="none" stroke="#7c3aed" stroke-width="9" stroke-opacity="0.18"/><rect x="689" y="371" width="220" height="152" rx="22" fill="none" stroke="#7c3aed" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.26;0.266;0.304;0.31;0.56;0.566;0.594;0.60;0.688;0.694;0.706;0.712;1" values="0;0;1;1;0;0;1;1;0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="689" y="693" width="220" height="152" rx="22" fill="none" stroke="#4f46e5" stroke-width="9" stroke-opacity="0.18"/><rect x="689" y="693" width="220" height="152" rx="22" fill="none" stroke="#4f46e5" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.26;0.266;0.304;0.31;0.56;0.566;0.594;0.60;0.688;0.694;0.706;0.712;1" values="0;0;1;1;0;0;1;1;0;0;1;1;0;0"/></g>
+
+<!-- Verify Ring: Emerald on Pass (Scen 1 & Scen 2 pass), Amber/Rose on Repair (Scen 2 fail) -->
+<g class="anim" opacity="0" pointer-events="none"><rect x="689" y="551" width="220" height="114" rx="20" fill="none" stroke="#059669" stroke-width="9" stroke-opacity="0.18"/><rect x="689" y="551" width="220" height="114" rx="20" fill="none" stroke="#059669" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.35;0.356;0.384;0.39;0.724;0.729;0.736;0.741;1" values="0;0;1;1;0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="689" y="551" width="220" height="114" rx="20" fill="none" stroke="#d97706" stroke-width="9" stroke-opacity="0.2"/><rect x="689" y="551" width="220" height="114" rx="20" fill="none" stroke="#d97706" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.625;0.631;0.654;0.66;1" values="0;0;1;1;0;0"/></g>
+<!-- Pop Badge on Verify during Scen 2 Schema Error -->
+<g class="anim" opacity="0" pointer-events="none">
+  <rect x="746" y="544" width="106" height="20" rx="10" fill="#fff1f2" stroke="#fda4af"/>
+  <text x="799" y="557.5" font-size="9.8" font-weight="700" fill="#9f1239" text-anchor="middle">✕ Sai JSON · Sửa</text>
+  <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.625;0.631;0.66;0.666;1" values="0;0;1;1;0;0"/>
+</g>
+
+<!-- Synthesis & Output Rings -->
+<g class="anim" opacity="0" pointer-events="none"><rect x="945" y="419" width="220" height="316" rx="22" fill="none" stroke="#fbbf24" stroke-width="9" stroke-opacity="0.18"/><rect x="945" y="419" width="220" height="316" rx="22" fill="none" stroke="#fbbf24" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.43;0.436;0.458;0.464;0.745;0.75;0.758;0.763;1" values="0;0;1;1;0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="946" y="772" width="218" height="72" rx="18" fill="none" stroke="#0d9488" stroke-width="9" stroke-opacity="0.18"/><rect x="946" y="772" width="218" height="72" rx="18" fill="none" stroke="#0d9488" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.48;0.486;0.498;0.504;0.766;0.77;0.776;0.78;1" values="0;0;1;1;0;0;1;1;0;0"/></g>
+
+<!-- Scen 3: Rose Alert Rings on Branch A, Branch B & Block Gate -->
+<g class="anim" opacity="0" pointer-events="none"><rect x="205" y="427" width="234" height="164" rx="20" fill="none" stroke="#e11d48" stroke-width="9" stroke-opacity="0.18"/><rect x="205" y="427" width="234" height="164" rx="20" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.83;0.836;0.884;0.89;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="205" y="599" width="234" height="202" rx="20" fill="none" stroke="#e11d48" stroke-width="9" stroke-opacity="0.18"/><rect x="205" y="599" width="234" height="202" rx="20" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.83;0.836;0.884;0.89;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none">
+  <rect x="252" y="592" width="140" height="20" rx="10" fill="#fff1f2" stroke="#fda4af"/>
+  <text x="322" y="605.5" font-size="9.8" font-weight="700" fill="#9f1239" text-anchor="middle">⚠ Lọc bẫy ẩn &amp; gắn cờ</text>
+  <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.835;0.841;0.92;0.926;1" values="0;0;1;1;0;0"/>
+</g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="473" y="343" width="176" height="106" rx="19" fill="none" stroke="#e11d48" stroke-width="9" stroke-opacity="0.18"/><rect x="473" y="343" width="176" height="106" rx="19" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.935;0.941;0.984;0.99;1" values="0;0;1;1;0;0"/></g>
+
+<!-- Moving Data Packets: Scenario 1 (Violet/Semantic) -->
+<g class="anim" opacity="0"><circle r="9" fill="#d97706" opacity="0.22"/><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.01;0.05;1"><mpath href="#e-in-jd" xlink:href="#e-in-jd"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.01;0.016;0.044;0.05;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="9" fill="#0284c7" opacity="0.22"/><circle r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.01;0.05;1"><mpath href="#e-in-cv" xlink:href="#e-in-cv"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.01;0.016;0.044;0.05;1" values="0;0;1;1;0;0"/></g>
+
+<g class="anim" opacity="0"><circle r="9" fill="#d97706" opacity="0.22"/><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.11;0.16;1"><mpath href="#e-jd-to-s2" xlink:href="#e-jd-to-s2"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.11;0.116;0.154;0.16;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="9" fill="#0284c7" opacity="0.22"/><circle r="5" fill="#0284c7" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.11;0.16;1"><mpath href="#e-cv-to-s2" xlink:href="#e-cv-to-s2"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.11;0.116;0.154;0.16;1" values="0;0;1;1;0;0"/></g>
+
+<g class="anim" opacity="0"><circle r="9" fill="#7c3aed" opacity="0.22"/><circle r="5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.21;0.26;1"><mpath href="#e-s2-to-jd" xlink:href="#e-s2-to-jd"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.21;0.216;0.254;0.26;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="9" fill="#7c3aed" opacity="0.22"/><circle r="5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.21;0.26;1"><mpath href="#e-s2-to-cv" xlink:href="#e-s2-to-cv"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.21;0.216;0.254;0.26;1" values="0;0;1;1;0;0"/></g>
+
+<g class="anim" opacity="0"><circle r="9" fill="#7c3aed" opacity="0.22"/><circle r="5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.31;0.35;1"><mpath href="#e-jd-ver" xlink:href="#e-jd-ver"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.31;0.316;0.344;0.35;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="9" fill="#4f46e5" opacity="0.22"/><circle r="5" fill="#4f46e5" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.31;0.35;1"><mpath href="#e-cv-ver" xlink:href="#e-cv-ver"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.31;0.316;0.344;0.35;1" values="0;0;1;1;0;0"/></g>
+
+<g class="anim" opacity="0"><circle r="9" fill="#059669" opacity="0.24"/><circle r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.39;0.43;1"><mpath href="#e-ver-synth" xlink:href="#e-ver-synth"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.39;0.396;0.424;0.43;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="9" fill="#0d9488" opacity="0.24"/><circle r="5" fill="#0d9488" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.46;0.482;1"><mpath href="#e-synth-out" xlink:href="#e-synth-out"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.46;0.465;0.477;0.482;1" values="0;0;1;1;0;0"/></g>
+
+<!-- Moving Data Packets: Scenario 2 (Amber Schema Self-Repair) -->
+<g class="anim" opacity="0"><circle r="9" fill="#d97706" opacity="0.22"/><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.52;0.56;1"><mpath href="#e-s2-to-jd" xlink:href="#e-s2-to-jd"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.52;0.526;0.554;0.56;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="9" fill="#d97706" opacity="0.22"/><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.52;0.56;1"><mpath href="#e-s2-to-cv" xlink:href="#e-s2-to-cv"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.52;0.526;0.554;0.56;1" values="0;0;1;1;0;0"/></g>
+
+<g class="anim" opacity="0"><circle r="9" fill="#d97706" opacity="0.22"/><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;0;1;1" keyTimes="0;0.60;0.625;0.712;0.725;1"><mpath href="#e-jd-ver" xlink:href="#e-jd-ver"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.60;0.605;0.62;0.625;0.712;0.715;0.722;0.725;1" values="0;0;1;1;0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="9" fill="#d97706" opacity="0.22"/><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;0;1;1" keyTimes="0;0.60;0.625;0.712;0.725;1"><mpath href="#e-cv-ver" xlink:href="#e-cv-ver"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.60;0.605;0.62;0.625;0.712;0.715;0.722;0.725;1" values="0;0;1;1;0;0;1;1;0;0"/></g>
+
+<g class="anim" opacity="0"><circle r="9" fill="#d97706" opacity="0.26"/><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.66;0.688;1"><mpath href="#e-ver-fix-jd" xlink:href="#e-ver-fix-jd"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.66;0.665;0.683;0.688;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="9" fill="#d97706" opacity="0.26"/><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.66;0.688;1"><mpath href="#e-ver-fix-cv" xlink:href="#e-ver-fix-cv"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.66;0.665;0.683;0.688;1" values="0;0;1;1;0;0"/></g>
+
+<g class="anim" opacity="0"><circle r="9" fill="#d97706" opacity="0.24"/><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.735;0.748;1"><mpath href="#e-ver-synth" xlink:href="#e-ver-synth"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.735;0.738;0.745;0.748;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="9" fill="#d97706" opacity="0.24"/><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.758;0.768;1"><mpath href="#e-synth-out" xlink:href="#e-synth-out"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.758;0.761;0.765;0.768;1" values="0;0;1;1;0;0"/></g>
+
+<!-- Moving Data Packets: Scenario 3 (Rose Injection / Unsupported Role Block) -->
+<g class="anim" opacity="0"><circle r="9" fill="#e11d48" opacity="0.24"/><circle r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.79;0.83;1"><mpath href="#e-in-jd" xlink:href="#e-in-jd"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.79;0.796;0.824;0.83;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="9" fill="#e11d48" opacity="0.24"/><circle r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.79;0.83;1"><mpath href="#e-in-cv" xlink:href="#e-in-cv"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.79;0.796;0.824;0.83;1" values="0;0;1;1;0;0"/></g>
+
+<g class="anim" opacity="0"><circle r="9" fill="#e11d48" opacity="0.26"/><circle r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.8"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.89;0.935;1"><mpath href="#e-block-a" xlink:href="#e-block-a"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.89;0.896;0.929;0.935;1" values="0;0;1;1;0;0"/></g>
+</g>
+
+<!-- ===================================================================== -->
+<!-- RIGHT SIDEBAR: 3 NGUYÊN TẮC CỐT LÕI (x = 1200..1564, y = 284..888)    -->
+<!-- ===================================================================== -->
+<g id="rules" class="zone-group" data-zone="rules">
+
+<!-- Card A: Level Precedence -->
+<g id="rule-a" class="interactive-node flow-node s1 s3" data-node="rule-a" data-xref="node-jd-infer" role="button" tabindex="0" aria-label="Nguyên tắc A: Ưu tiên xác định cấp độ">
+<rect x="1200" y="284" width="364" height="186" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+<circle cx="1224" cy="310" r="12" fill="#4f46e5"/>
+<text x="1224" y="314" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">A</text>
+<text x="1245" y="306" font-size="14.5" font-weight="800" fill="#1c1917">Ưu tiên xác định cấp độ</text>
+<text x="1245" y="323" font-size="11.2" fill="#78716c">Thứ tự suy luận từ nội dung JD</text>
+
+<line x1="1226" y1="350" x2="1226" y2="434" stroke="#e7e5e4" stroke-width="2"/>
+
+<circle cx="1226" cy="350" r="7" fill="#4f46e5"/>
+<text x="1226" y="353.2" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+<text x="1242" y="354" font-size="11.2" font-weight="700" fill="#1c1917">Nhãn rõ (Regex)</text>
+<path d="M1352 350 H1376" fill="none" stroke="#a8a29e" stroke-width="1.4" marker-end="url(#m-stone)"/>
+<rect x="1384" y="339.5" width="160" height="21" rx="7.5" fill="#eef2ff" stroke="#a5b4fc"/>
+<text x="1464" y="353.5" font-size="10.2" font-weight="700" fill="#3730a3" text-anchor="middle">intern / junior / cao hơn</text>
+
+<circle cx="1226" cy="378" r="7" fill="#4f46e5"/>
+<text x="1226" y="381.2" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">2</text>
+<text x="1242" y="382" font-size="11.2" font-weight="700" fill="#1c1917">Số năm KN</text>
+<path d="M1352 378 H1376" fill="none" stroke="#a8a29e" stroke-width="1.4" marker-end="url(#m-stone)"/>
+<rect x="1384" y="367.5" width="160" height="21" rx="7.5" fill="#eef2ff" stroke="#a5b4fc"/>
+<text x="1464" y="381.5" font-size="10.2" font-weight="700" fill="#3730a3" text-anchor="middle">&lt;1n · 1–2n · &gt;2n (lệch)</text>
+
+<circle cx="1226" cy="406" r="7" fill="#7c3aed"/>
+<text x="1226" y="409.2" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1242" y="410" font-size="11.2" font-weight="700" fill="#1c1917">Phạm vi (LLM)</text>
+<path d="M1352 406 H1376" fill="none" stroke="#a8a29e" stroke-width="1.4" marker-end="url(#m-stone)"/>
+<rect x="1384" y="395.5" width="160" height="21" rx="7.5" fill="#f5f3ff" stroke="#c4b5fd"/>
+<text x="1464" y="409.5" font-size="10.2" font-weight="700" fill="#5b21b6" text-anchor="middle">Hỗ trợ / Tự phụ trách</text>
+
+<circle cx="1226" cy="434" r="7" fill="#d97706"/>
+<text x="1226" y="437.2" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">4</text>
+<text x="1242" y="438" font-size="11.2" font-weight="700" fill="#1c1917">Chưa rõ / Lệch</text>
+<path d="M1352 434 H1376" fill="none" stroke="#a8a29e" stroke-width="1.4" marker-end="url(#m-stone)"/>
+<rect x="1384" y="423.5" width="160" height="21" rx="7.5" fill="#fffbeb" stroke="#fcd34d"/>
+<text x="1464" y="437.5" font-size="10.2" font-weight="700" fill="#92400e" text-anchor="middle">Hỏi ứng viên chọn</text>
+
+<text x="1546" y="460" font-size="9.8" font-weight="600" fill="#a8a29e" text-anchor="end">Role ngoài phạm vi ưu tiên chặn trước</text>
+</g>
+
+<!-- Card B: Security & Privacy Fence -->
+<g id="rule-b" class="interactive-node flow-node s1 s3" data-node="rule-b" data-xref="node-cv-redact" role="button" tabindex="0" aria-label="Nguyên tắc B: Hàng rào Bảo mật và An toàn">
+<rect x="1200" y="484" width="364" height="206" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+<circle cx="1224" cy="510" r="12" fill="#e11d48"/>
+<text x="1224" y="514" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">B</text>
+<text x="1245" y="506" font-size="14.5" font-weight="800" fill="#1c1917">Hàng rào Bảo mật &amp; An toàn</text>
+<text x="1245" y="523" font-size="11.2" fill="#78716c">Bảo toàn dữ liệu cá nhân xuyên suốt UC-01</text>
+
+<circle cx="1224" cy="548" r="2.6" fill="#e11d48"/>
+<text x="1235" y="552" font-size="11.4" font-weight="500" fill="#44403c">CV gốc không bao giờ gửi ra ngoài hay tới LLM</text>
+
+<circle cx="1224" cy="570" r="2.6" fill="#e11d48"/>
+<text x="1235" y="574" font-size="11.4" font-weight="500" fill="#44403c">Che PII cục bộ bằng Regex (0 model NER ngoài)</text>
+
+<circle cx="1224" cy="592" r="2.6" fill="#e11d48"/>
+<text x="1235" y="596" font-size="11.4" font-weight="500" fill="#44403c">Lọc văn bản ẩn, chữ siêu nhỏ &amp; Prompt Injection</text>
+
+<circle cx="1224" cy="614" r="2.6" fill="#e11d48"/>
+<text x="1235" y="618" font-size="11.4" font-weight="500" fill="#44403c">Nhật ký chỉ ghi metadata, không lưu prompt thô</text>
+
+<rect x="1218" y="634" width="328" height="40" rx="10" fill="#fff1f2" stroke="#fecdd3"/>
+<text x="1382" y="651" font-size="10.6" font-weight="700" fill="#9f1239" text-anchor="middle">PATCH rà soát giữ cờ injection tăng đơn điệu</text>
+<text x="1382" y="666" font-size="10.2" font-weight="600" fill="#9f1239" text-anchor="middle">Staging SQLite theo chủ sở hữu · tự xóa sau 30 phút</text>
+</g>
+
+<!-- Card C: CompetencyProfile Output -->
+<g id="rule-c" class="interactive-node flow-node s1 s2" data-node="rule-c" data-xref="node-synth" role="button" tabindex="0" aria-label="Nguyên tắc C: Đầu ra Hồ sơ Năng lực">
+<rect x="1200" y="704" width="364" height="184" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+<circle cx="1224" cy="730" r="12" fill="#fbbf24"/>
+<text x="1224" y="734" font-size="11" font-weight="800" fill="#1c1917" text-anchor="middle">C</text>
+<text x="1245" y="726" font-size="14.5" font-weight="800" fill="#1c1917">Đầu ra Hồ sơ Năng lực</text>
+<text x="1245" y="743" font-size="11.2" fill="#78716c">CompetencyProfile chuẩn hóa chuyển UC-02</text>
+
+<rect x="1218" y="758" width="110" height="22" rx="7" fill="#fffbeb" stroke="#fcd34d"/>
+<text x="1273" y="772.5" font-size="10.2" font-weight="700" fill="#92400e" text-anchor="middle">Trọng số JD</text>
+<text x="1338" y="773" font-size="11.2" fill="#44403c">Năng lực Bắt buộc / Ưu tiên</text>
+
+<rect x="1218" y="787" width="110" height="22" rx="7" fill="#f0f9ff" stroke="#7dd3fc"/>
+<text x="1273" y="801.5" font-size="10.2" font-weight="700" fill="#075985" text-anchor="middle">Trích dẫn gốc</text>
+<text x="1338" y="802" font-size="11.2" fill="#44403c">Xác minh nguyên văn CV–JD</text>
+
+<rect x="1218" y="816" width="110" height="22" rx="7" fill="#f5f3ff" stroke="#c4b5fd"/>
+<text x="1273" y="830.5" class="mono" font-size="9.8" font-weight="700" fill="#5b21b6" text-anchor="middle">gaps_to_probe</text>
+<text x="1338" y="831" font-size="11.2" fill="#44403c">Hợp của Thiếu ∪ Yếu</text>
+
+<rect x="1218" y="845" width="110" height="22" rx="7" fill="#fff1f2" stroke="#fda4af"/>
+<text x="1273" y="859.5" class="mono" font-size="9.8" font-weight="700" fill="#9f1239" text-anchor="middle">red_flags</text>
+<text x="1338" y="860" font-size="11.2" fill="#44403c">Xung đột mốc thời gian CV</text>
+</g>
+</g>
+
+<!-- ===================================================================== -->
+<!-- FOOTER (y = 908..982)                                                 -->
+<!-- ===================================================================== -->
+<g id="footer">
+<line x1="48" y1="908" x2="1552" y2="908" stroke="#e7e5e4" stroke-width="1.2"/>
+
+<!-- Left Guarantee -->
+<rect x="49" y="925" width="13" height="10" rx="2.5" fill="none" stroke="#1c1917" stroke-width="1.6"/>
+<path d="M52 925 V922 A3.5 3.5 0 0 1 59 922 V925" fill="none" stroke="#1c1917" stroke-width="1.6"/>
+<text x="72" y="933.5" font-size="13" font-weight="800" fill="#1c1917">Bảo toàn Quyền riêng tư</text>
+<text x="48" y="955" font-size="11.5" fill="#78716c">CV gốc đọc trong bộ nhớ và che PII cục bộ 100% trước mọi lời gọi AI.</text>
+<text x="48" y="974" font-size="11.5" fill="#78716c">Chỉ lưu bản đã ẩn danh trong SQLite tạm thời (TTL 30 phút, xóa ngay sau Bước 3).</text>
+
+<!-- Middle Guarantee -->
+<path d="M563 924 L571 920 L579 924 V930 C579 935 571 938 571 938 C571 938 563 935 563 930 Z" fill="none" stroke="#1c1917" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="588" y="933.5" font-size="13" font-weight="800" fill="#1c1917">Tất định &amp; Chống ảo giác</text>
+<text x="562" y="955" font-size="11.5" fill="#78716c">Mọi trích dẫn được đối chiếu nguyên văn với văn bản gốc CV/JD sau bước LLM.</text>
+<text x="562" y="974" font-size="11.5" fill="#78716c">Khâu tổng hợp dùng 0 LLM — minh bạch hóa lỗ hổng năng lực và cờ đỏ thời gian.</text>
+
+<!-- Right Legend -->
+<text x="1060" y="933.5" font-size="13" font-weight="800" fill="#1c1917">Chú giải</text>
+<rect x="1060" y="944" width="14" height="14" rx="4" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+<text x="1080" y="955" font-size="11" font-weight="600" fill="#44403c">Nhánh JD</text>
+<rect x="1152" y="944" width="14" height="14" rx="4" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.4"/>
+<text x="1172" y="955" font-size="11" font-weight="600" fill="#44403c">CV cục bộ</text>
+<rect x="1248" y="944" width="14" height="14" rx="4" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4"/>
+<text x="1268" y="955" font-size="11" font-weight="600" fill="#44403c">Xác nhận</text>
+<rect x="1340" y="944" width="14" height="14" rx="4" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="1360" y="955" font-size="11" font-weight="600" fill="#44403c">LLM</text>
+<rect x="1408" y="944" width="14" height="14" rx="4" fill="#1c1917" stroke="#1c1917" stroke-width="1.4"/>
+<text x="1428" y="955" font-size="11" font-weight="600" fill="#44403c">0 LLM</text>
+<rect x="1484" y="944" width="14" height="14" rx="4" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4"/>
+<text x="1504" y="955" font-size="11" font-weight="600" fill="#44403c">Chặn</text>
+
+<text x="1060" y="980" font-size="11" font-weight="600" fill="#78716c">Mô phỏng:</text>
+<circle cx="1132" cy="976" r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.6"/>
+<text x="1142" y="980" font-size="11" font-weight="600" fill="#44403c">Hợp lệ</text>
+<circle cx="1208" cy="976" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="1.6"/>
+<text x="1218" y="980" font-size="11" font-weight="600" fill="#44403c">Tự sửa Schema</text>
+<circle cx="1328" cy="976" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1.6"/>
+<text x="1338" y="980" font-size="11" font-weight="600" fill="#44403c">Chặn / Bẫy</text>
+</g>
+</svg>
     </div>
+
+    <section class="inspector" id="inspector" aria-live="polite">
+      <div class="inspector-empty">
+        <span>Nhấn vào bất kỳ <strong>bước 01–03</strong>, <strong>khối xử lý</strong> hoặc <strong>nguyên tắc A / B / C</strong> để xem giải thích chi tiết.</span>
+        <span>
+          <span class="kbd">Space</span> chạy/dừng ·
+          <span class="kbd">0</span>–<span class="kbd">3</span> chọn kịch bản ·
+          <span class="kbd">C</span> trình chiếu
+        </span>
+      </div>
+      <div class="inspector-body">
+        <div>
+          <span class="ins-badge" id="ins-badge"></span>
+          <div class="ins-title" id="ins-title"></div>
+        </div>
+        <div>
+          <p class="ins-desc" id="ins-desc"></p>
+          <div class="ins-tags" id="ins-tags"></div>
+        </div>
+        <button class="ins-close" id="ins-close" type="button" aria-label="Đóng chi tiết">×</button>
+      </div>
+    </section>
   </div>
 
   <script>
     (function () {
+      const DETAILS = {
+        'step-1': {
+          badge: 'BƯỚC 01 · CHUẨN BỊ HỒ SƠ',
+          tone: 'sky',
+          title: 'Chuẩn bị song song qua POST /api/profiles/prepare',
+          desc: 'Kích hoạt LangGraph StateGraph giai đoạn 1 gồm 2 nhánh chạy đồng thời: nhánh A suy luận vị trí/cấp độ từ JD (kết hợp quy tắc + LLM), nhánh B trích xuất CV và che PII hoàn toàn cục bộ bằng Regex. Kết quả lưu tạm có thời hạn 30 phút.',
+          tags: ['LangGraph Giai đoạn 1', '2 nhánh song song', 'Trả về prepare_id + CV đã che']
+        },
+        'step-2': {
+          badge: 'BƯỚC 02 · RÀ SOÁT & XÁC NHẬN',
+          tone: 'eme',
+          title: 'Ứng viên kiểm tra CV ẩn danh & chốt mục tiêu',
+          desc: 'Ứng viên xem trước bản CV đã che PII, có thể chỉnh sửa ẩn thêm chi tiết nhạy cảm qua PATCH /api/profiles/prepare/{prepare_id} (chạy lại bộ lọc bẫy và giữ cờ injection tăng đơn điệu), sau đó xác nhận vị trí và cấp độ (intern/junior).',
+          tags: ['Con người trong vòng lặp', 'PATCH ẩn thêm PII', 'SQLite Staging TTL 30 phút']
+        },
+        'step-3': {
+          badge: 'BƯỚC 03 · PHÂN TÍCH & TỔNG HỢP',
+          tone: 'vio',
+          title: 'Phân tích năng lực song song & tổng hợp tất định',
+          desc: 'POST /api/profiles tái sử dụng dữ liệu đã lưu tạm (xóa staging khi xong) để chạy LangGraph giai đoạn 2: hai nhánh LLM phân tích yêu cầu JD và bằng chứng CV song song, kiểm định JSON (tự sửa ≤ 2 lần), rồi tổng hợp 0 LLM ra Hồ sơ Năng lực.',
+          tags: ['POST /api/profiles', 'Tự sửa Schema ≤ 2 lần', 'Tổng hợp 0 LLM → UC-02']
+        },
+        'node-jd-in': {
+          badge: 'ĐẦU VÀO · JD',
+          tone: 'amb',
+          title: 'Mô tả công việc (JD gốc)',
+          desc: 'Hỗ trợ dán văn bản trực tiếp hoặc tải tệp TXT/PDF (hoặc chọn lại từ kho lưu trữ ứng viên). Giới hạn tối đa 20.000 ký tự; JD được lọc Prompt Injection nhưng không che PII như CV.',
+          tags: ['TXT / PDF', '≤ 20.000 ký tự', 'Kho lưu trữ ứng viên']
+        },
+        'node-cv-in': {
+          badge: 'ĐẦU VÀO · CV',
+          tone: 'sky',
+          title: 'Hồ sơ ứng viên (CV gốc chứa PII)',
+          desc: 'Chấp nhận PDF (cần có lớp văn bản) và DOCX với giới hạn 5 MiB, tối đa 20 trang, 50.000 ký tự trích xuất (DOCX giải nén ≤ 20 MiB). Tệp gốc chỉ được xử lý trong bộ nhớ máy chủ và không bao giờ gửi thẳng tới LLM.',
+          tags: ['PDF / DOCX', '≤ 5 MiB · ≤ 20 trang', 'Chứa PII cần che cục bộ']
+        },
+        'node-jd-infer': {
+          badge: 'NHÁNH 1A · SUY LUẬN JD',
+          tone: 'amb',
+          title: 'Suy luận Vị trí & Cấp độ từ JD',
+          desc: 'Lọc lệnh tấn công điều hướng trước khi phân loại vị trí (Backend/Frontend theo cấu hình Admin) và xác định cấp độ theo 4 bậc ưu tiên. Nếu vị trí chưa hỗ trợ hoặc bị Admin tắt sẽ trả role_supported: false để chặn sớm.',
+          tags: ['Ưu tiên cấp độ 4 bậc', 'Cấu hình Role Admin', 'Liên kết Nguyên tắc A']
+        },
+        'node-cv-redact': {
+          badge: 'NHÁNH 1B · 100% CỤC BỘ',
+          tone: 'sky',
+          title: 'Trích xuất bố cục 2 cột & Che PII cục bộ',
+          desc: 'Đọc PDF kể cả bố cục 2 cột bất đối xứng (gutter detection), loại bỏ văn bản ẩn/bẫy Prompt Injection và thay thế họ tên, email, số điện thoại bằng nhãn [TÊN], [EMAIL], [SĐT] bằng Regex tất định — không tải model NER ngoài.',
+          tags: ['Gutter PDF 2 cột', '0 LLM · 0 NER ngoài', 'CV gốc không rời máy chủ', 'Liên kết Nguyên tắc B']
+        },
+        'node-gate-block': {
+          badge: 'CỔNG CHẶN AN TOÀN',
+          tone: 'rose',
+          title: 'Chặn vị trí ngoài phạm vi & cảnh báo bẫy ẩn',
+          desc: 'Khi JD thuộc vị trí không hỗ trợ hoặc bị tắt bởi Admin, hệ thống trả role_supported: false để dừng luồng trước Bước 3 (vẫn hiển thị bản CV đã che nếu nhánh 1B thành công). Bẫy ẩn trong CV bị lọc và gắn cờ đỏ cv_injection_detected.',
+          tags: ['role_supported: false', 'cv_injection_detected', 'Chặn trước khi gọi LLM']
+        },
+        'node-confirm': {
+          badge: 'GIAI ĐOẠN 2 · XÁC NHẬN & STAGING',
+          tone: 'eme',
+          title: 'Ứng viên rà soát & Lưu tạm SQLite an toàn',
+          desc: 'Chỉ lưu bản JD đã làm sạch và CV đã che PII theo từng chủ sở hữu trong profile_staging.sqlite3 (tự xóa sau 30 phút hoặc ngay khi Bước 3 hoàn tất). Cho phép ứng viên che thêm thông tin nhạy cảm chưa có nhãn trước khi phân tích.',
+          tags: ['profile_staging.sqlite3', 'TTL 30 phút', 'PATCH ẩn thêm · DELETE hủy']
+        },
+        'node-llm-jd': {
+          badge: 'NHÁNH 3A · LLM PHÂN TÍCH JD',
+          tone: 'vio',
+          title: 'Trích xuất yêu cầu năng lực từ JD',
+          desc: 'Chạy song song với nhánh CV trên khung năng lực chuẩn của vị trí đã chốt. Phân tách yêu cầu Bắt buộc và Ưu tiên, trích dẫn nguyên văn câu nguồn trong JD và quy đổi trọng số chuẩn hóa.',
+          tags: ['Khung năng lực vị trí', 'Bắt buộc / Ưu tiên', 'Trích dẫn nguyên văn JD']
+        },
+        'node-verify': {
+          badge: 'KIỂM ĐỊNH ĐẦU RA · SCHEMA',
+          tone: 'ind',
+          title: 'Kiểm tra JSON, mã năng lực & tự sửa ≤ 2 lần',
+          desc: 'Mỗi bước gọi LLM có 1 lần thử ban đầu và tối đa 2 lần tự sửa lỗi cấu trúc JSON hoặc mã năng lực sai danh mục. Nếu vẫn không đạt chuẩn sẽ dừng và trả lỗi 502; lỗi mạng/HTTP dừng tức thì không retry mù.',
+          tags: ['1 lần đầu + ≤ 2 lần sửa', 'Đúng mã năng lực', 'Thất bại → HTTP 502']
+        },
+        'node-llm-cv': {
+          badge: 'NHÁNH 3B · LLM TRÍCH BẰNG CHỨNG CV',
+          tone: 'ind',
+          title: 'Trích xuất bằng chứng năng lực từ CV ẩn danh',
+          desc: 'Chỉ tiếp nhận văn bản CV đã che PII từ vùng staging. Trích dẫn bằng chứng tương ứng từng năng lực và phân loại mức độ Yếu / Trung bình / Mạnh, tuyệt đối không đưa ra nhận định tuyển hay loại.',
+          tags: ['Chỉ đọc CV đã che PII', 'Mức Yếu / TB / Mạnh', 'Không kết luận tuyển dụng']
+        },
+        'node-synth': {
+          badge: 'BƯỚC 4 · TỔNG HỢP 0 LLM',
+          tone: 'ink',
+          title: 'Tổng hợp cục bộ hoàn toàn tất định',
+          desc: 'Không dùng LLM ở bước chốt: hệ thống đối chiếu trực tiếp mọi trích dẫn nguyên văn với CV/JD để loại bỏ ảo giác, tính toán missing_competencies, weak_competencies, hợp thành gaps_to_probe và kiểm tra xung đột mốc thời gian (red_flags).',
+          tags: ['0 LLM · Tất định 100%', 'Xác minh trích dẫn gốc', 'gaps_to_probe & red_flags', 'Liên kết Nguyên tắc C']
+        },
+        'node-output': {
+          badge: 'ĐẦU RA CHUẨN HÓA',
+          tone: 'teal',
+          title: 'Hồ sơ Năng lực (CompetencyProfile) → UC-02',
+          desc: 'Đầu ra đã xác thực chứa đầy đủ trọng số yêu cầu JD, bằng chứng CV đã đối chiếu, danh sách lỗ hổng cần đào sâu (gaps_to_probe) và cờ đỏ mốc thời gian — sẵn sàng bàn giao cho UC-02 Lập kế hoạch phỏng vấn.',
+          tags: ['CompetencyProfile', 'Chuyển sang UC-02', 'Xóa staging khi hoàn tất']
+        },
+        'rule-a': {
+          badge: 'NGUYÊN TẮC A · PHÂN CẤP',
+          tone: 'ind',
+          title: 'Thứ tự ưu tiên 4 bậc khi xác định cấp độ JD',
+          desc: 'Hệ thống áp dụng thứ tự nghiêm ngặt: (1) từ khóa cấp độ tường minh bằng Regex, (2) số năm kinh nghiệm yêu cầu (<1 năm → intern, 1–2 năm → junior, >2 năm → lệch), (3) phạm vi trách nhiệm qua LLM, và (4) để trống để ứng viên tự chọn nếu chưa đủ bằng chứng.',
+          tags: ['Regex trước LLM', 'level_mismatch → chọn tay', 'Role sai chặn trước']
+        },
+        'rule-b': {
+          badge: 'NGUYÊN TẮC B · BẢO MẬT',
+          tone: 'rose',
+          title: 'Hàng rào bảo vệ quyền riêng tư & chống Injection',
+          desc: 'CV gốc không bao giờ rời máy chủ tới LLM. Mọi bước che PII và lọc bẫy ẩn chạy cục bộ; khi ứng viên chỉnh sửa thêm qua PATCH, cờ phát hiện injection được giữ tăng đơn điệu. Nhật ký hệ thống chỉ lưu metadata, không ghi prompt hay CV thô.',
+          tags: ['CV gốc ở lại máy chủ', 'Chặn Prompt Injection', 'Trace chỉ lưu metadata']
+        },
+        'rule-c': {
+          badge: 'NGUYÊN TẮC C · ĐẦU RA CHUẨN',
+          tone: 'amb',
+          title: 'Cấu trúc Hồ sơ Năng lực chuyển sang UC-02',
+          desc: 'CompetencyProfile tổng hợp minh bạch 4 thành phần: trọng số năng lực JD, bằng chứng trích dẫn nguyên văn đã kiểm chứng, tập lỗ hổng gaps_to_probe (hợp của năng lực Thiếu và Yếu), cùng danh sách red_flags về mâu thuẫn mốc thời gian để người dùng rà soát.',
+          tags: ['Trọng số JD', 'Trích dẫn xác minh', 'Thiếu ∪ Yếu', 'Cờ đỏ thời gian']
+        }
+      };
+
+      const SCEN_WINDOWS = {
+        1: [0.05, 9.05],
+        2: [9.36, 13.90],
+        3: [14.22, 17.88]
+      };
+      const CYCLE = 18;
+
       const svg = document.getElementById('diagram');
       const btnPlay = document.getElementById('btn-play');
       const playIcon = document.getElementById('play-icon');
       const playLabel = document.getElementById('play-label');
-      const speedBtns = document.querySelectorAll('.speed-btn');
-      const focusBtns = document.querySelectorAll('.focus-btn');
-      const btnExport = document.getElementById('btn-export');
+      const scenBtns = Array.from(document.querySelectorAll('.scen-btn'));
+      const spotBtns = Array.from(document.querySelectorAll('.spot-btn'));
       const btnClean = document.getElementById('btn-clean');
       const btnExitClean = document.getElementById('btn-exit-clean');
-      const anims = Array.from(svg.querySelectorAll('animateMotion.am'));
+      const btnExport = document.getElementById('btn-export');
+      const inspector = document.getElementById('inspector');
+      const insBadge = document.getElementById('ins-badge');
+      const insTitle = document.getElementById('ins-title');
+      const insDesc = document.getElementById('ins-desc');
+      const insTags = document.getElementById('ins-tags');
+      const insClose = document.getElementById('ins-close');
+      const nodes = Array.from(svg.querySelectorAll('.interactive-node'));
 
       let paused = false;
+      let activeScen = 'all';
+      let selectedId = null;
+      let rafId = null;
 
-      function togglePlay() {
-        paused = !paused;
+      function setPaused(next) {
+        paused = next;
         if (paused) {
-          svg.pauseAnimations();
+          if (svg.pauseAnimations) svg.pauseAnimations();
           svg.classList.add('paused');
           playIcon.textContent = '▶';
-          playLabel.textContent = 'Play';
+          playLabel.textContent = 'Chạy';
         } else {
-          svg.unpauseAnimations();
+          if (svg.unpauseAnimations) svg.unpauseAnimations();
           svg.classList.remove('paused');
           playIcon.textContent = '⏸';
-          playLabel.textContent = 'Pause';
+          playLabel.textContent = 'Tạm dừng';
         }
       }
 
-      btnPlay.addEventListener('click', togglePlay);
+      btnPlay.addEventListener('click', () => setPaused(!paused));
 
-      speedBtns.forEach((btn) => {
+      function tickScenarioLoop() {
+        if (activeScen !== 'all' && !paused && svg.getCurrentTime && svg.setCurrentTime) {
+          const [start, end] = SCEN_WINDOWS[activeScen];
+          const t = svg.getCurrentTime() % CYCLE;
+          if (t < start - 0.05 || t >= end) {
+            svg.setCurrentTime(start);
+          }
+        }
+        rafId = requestAnimationFrame(tickScenarioLoop);
+      }
+
+      function selectScenario(scen) {
+        activeScen = scen;
+        scenBtns.forEach((b) => b.classList.toggle('active', b.dataset.scen === scen));
+        svg.classList.remove('scen-1', 'scen-2', 'scen-3');
+        if (scen !== 'all') {
+          svg.classList.add('scen-' + scen);
+          if (svg.setCurrentTime) {
+            svg.setCurrentTime(SCEN_WINDOWS[scen][0]);
+          }
+          if (!rafId) rafId = requestAnimationFrame(tickScenarioLoop);
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      scenBtns.forEach((btn) => {
+        btn.addEventListener('click', () => selectScenario(btn.dataset.scen));
+      });
+
+      spotBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const factor = parseFloat(btn.dataset.speed || '1');
-          speedBtns.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          anims.forEach((el) => {
-            const base = parseFloat(el.dataset.dur || '1.8');
-            el.setAttribute('dur', (base / factor).toFixed(2) + 's');
-          });
+          const spot = btn.dataset.spot;
+          spotBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          svg.classList.remove('spot-stepper', 'spot-pipeline', 'spot-rules');
+          if (spot !== 'all') svg.classList.add('spot-' + spot);
         });
       });
 
-      focusBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mode = btn.dataset.focus;
-          focusBtns.forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          svg.classList.remove('spotlight-step1', 'spotlight-step2', 'spotlight-step3');
-          if (mode !== 'all') {
-            svg.classList.add('spotlight-' + mode);
+      function selectNode(id) {
+        selectedId = id;
+        nodes.forEach((n) => {
+          n.classList.remove('is-selected', 'is-xref');
+          n.setAttribute('aria-pressed', 'false');
+        });
+        if (!id || !DETAILS[id]) {
+          inspector.classList.remove('has-selection');
+          return;
+        }
+        const target = svg.querySelector('[data-node="' + id + '"]');
+        if (target) {
+          target.classList.add('is-selected');
+          target.setAttribute('aria-pressed', 'true');
+          const xref = target.dataset.xref;
+          if (xref) {
+            const peer = svg.querySelector('[data-node="' + xref + '"]');
+            if (peer) peer.classList.add('is-xref');
+          }
+        }
+        const info = DETAILS[id];
+        insBadge.textContent = info.badge;
+        insBadge.className = 'ins-badge tone-' + info.tone;
+        insTitle.textContent = info.title;
+        insDesc.textContent = info.desc;
+        insTags.replaceChildren(
+          ...info.tags.map((tag) => {
+            const span = document.createElement('span');
+            span.className = 'ins-tag';
+            span.textContent = tag;
+            return span;
+          })
+        );
+        inspector.classList.add('has-selection');
+      }
+
+      nodes.forEach((node) => {
+        node.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = node.dataset.node;
+          selectNode(selectedId === id ? null : id);
+        });
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const id = node.dataset.node;
+            selectNode(selectedId === id ? null : id);
           }
         });
       });
 
+      svg.addEventListener('click', () => selectNode(null));
+      insClose.addEventListener('click', () => selectNode(null));
+
       function setCleanMode(enable) {
         document.body.classList.toggle('clean-mode', enable);
+      }
+
+      if (new URLSearchParams(window.location.search).get('embed') === '1') {
+        document.body.classList.add('clean-mode', 'embed-mode');
       }
 
       btnClean.addEventListener('click', () => setCleanMode(true));
       btnExitClean.addEventListener('click', () => setCleanMode(false));
 
       document.addEventListener('keydown', (e) => {
-        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
-        if (e.code === 'Space') {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.code === 'Space' && (!document.activeElement || !document.activeElement.classList.contains('interactive-node'))) {
           e.preventDefault();
-          togglePlay();
+          setPaused(!paused);
         } else if (e.key === 'c' || e.key === 'C') {
           setCleanMode(!document.body.classList.contains('clean-mode'));
-        } else if (e.key === 'Escape' && document.body.classList.contains('clean-mode')) {
-          setCleanMode(false);
+        } else if (e.key === 'Escape') {
+          if (document.body.classList.contains('clean-mode')) setCleanMode(false);
+          else if (selectedId) selectNode(null);
+        } else if (e.key === '0') {
+          selectScenario('all');
+        } else if (['1', '2', '3'].includes(e.key)) {
+          selectScenario(e.key);
         }
       });
 
       btnExport.addEventListener('click', () => {
         const clone = svg.cloneNode(true);
-        clone.classList.remove('spotlight-step1', 'spotlight-step2', 'spotlight-step3', 'paused');
-        const serializer = new XMLSerializer();
-        const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(clone);
+        clone.classList.remove('paused', 'spot-stepper', 'spot-pipeline', 'spot-rules', 'scen-1', 'scen-2', 'scen-3');
+        clone.setAttribute('width', '1600');
+        clone.setAttribute('height', '1000');
+        clone.querySelectorAll('.is-selected, .is-xref').forEach((el) => {
+          el.classList.remove('is-selected', 'is-xref');
+        });
+        const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
         const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'mocktrics-cv-jd-analyzer-slide-16x9.svg';
+        a.download = 'cv_jd_analyzer_diagram.svg';
         document.body.appendChild(a);
         a.click();
         a.remove();
