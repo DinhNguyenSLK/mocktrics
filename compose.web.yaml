@@ -43,12 +43,6 @@ services:
     volumes:
       - api_runtime:/var/lib/mocktrics
       - type: bind
-        source: ${NER_CACHE:?Set NER_CACHE to the cached PII redactor directory}
-        target: /home/service/.cache/huggingface/hub/models--Horizon-Labs--pii-redactor-small
-        read_only: true
-        bind:
-          create_host_path: false
-      - type: bind
         source: ${JINA_CACHE:?Set JINA_CACHE to the cached Jina model directory}
         target: /home/service/.cache/huggingface/hub/models--jinaai--jina-embeddings-v5-text-nano
         read_only: true
