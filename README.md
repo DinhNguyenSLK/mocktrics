@@ -1,4 +1,4 @@
-# Mocktrics
+# Mocktrics: Adaptive AI Technical Interview & Evidence-Based Assessment Platform
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.165%2B-009688?logo=fastapi&logoColor=white)](src/mocktrics/api/app.py)
@@ -7,7 +7,7 @@
 [![LangGraph](https://img.shields.io/badge/LangGraph-Agent_Orchestration-7C3AED)](src/mocktrics/interview/engine.py)
 [![Docker Sandbox](https://img.shields.io/badge/Docker-Isolated_Coding_Sandbox-2496ED?logo=docker&logoColor=white)](src/mocktrics/coding/docker.py)
 
-**An adaptive, privacy-first AI technical interview and evidence-based assessment platform** for Vietnamese **Backend** and **Frontend** candidates (**Intern** and **Junior** levels). Mocktrics unifies local PII-redacted CV/JD profiling, hybrid `pgvector` + BM25 retrieval, bounded LangGraph oral interviewing, disposable Docker coding sandboxes, verbatim-quote-verified single/council grading, and closed-loop STAR coaching with long-term memory.
+**Privacy-preserving · Hybrid RAG · Sandboxed Coding · Evidence Coaching** — built for Vietnamese **Backend** and **Frontend** candidates (**Intern** and **Junior** levels). Mocktrics unifies local PII-redacted CV/JD profiling, hybrid `pgvector` + BM25 retrieval, bounded LangGraph oral interviewing, disposable Docker coding sandboxes, verbatim-quote-verified single/council grading, and closed-loop STAR coaching with long-term memory.
 
 [The Problem](#the-problem--why-mocktrics) · [UI Showcase](#product-walkthrough-live-ui-showcase) · [Architecture & Workflows](#architecture--subsystem-workflows) · [Evaluation Results](#empirical-evaluation-results) · [Quick Start](#getting-started) · [Security & Privacy](#security-privacy--data-boundaries) · [Documentation](#documentation)
 
