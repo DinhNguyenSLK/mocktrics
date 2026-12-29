@@ -35,13 +35,37 @@ class Summary(Record):
     objective: Text
     competencies: dict[str, Coverage]
     pending_question_id: Text
+    asked_prompts_for_current_question: list[Text] = Field(default_factory=list)
     constraints: Constraints
     next_step: Text
+
+
+def asked_prompts_for_current_question(state: InterviewState) -> list[str]:
+    """Preserve every prompt asked for the active question even after history compaction."""
+    qid = state.question.question_id
+    seen: list[str] = []
+
+    def add(text: str) -> None:
+        cleaned = text.strip()
+        if cleaned and cleaned not in seen:
+            seen.append(cleaned)
+
+    add(state.question.text)
+    for turn in state.transcript:
+        if turn.question_id == qid:
+            add(turn.prompt)
+            if turn.decision.action in {"follow_up", "clarify"} and not turn.decision.blocked:
+                add(turn.decision.utterance)
+    if not state.decision.blocked and state.decision.action in {"start", "follow_up", "clarify"}:
+        add(state.decision.utterance)
+    return seen
 
 
 def _summary(state: InterviewState, now: float) -> Summary:
     coverage = {}
     for turn in state.transcript:
+        if turn.competency_id.startswith("__"):
+            continue
         item = coverage.setdefault(turn.competency_id, Coverage())
         item.asked += 1
         if turn.guard == "clean" and turn.answer:
@@ -52,6 +76,7 @@ def _summary(state: InterviewState, now: float) -> Summary:
         objective=f"{state.plan.role} / {state.plan.level}",
         competencies=coverage,
         pending_question_id=state.question.question_id,
+        asked_prompts_for_current_question=asked_prompts_for_current_question(state),
         constraints=Constraints(
             language=state.question.language,
             remaining_seconds=max(0, state.deadline - now),

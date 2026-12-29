@@ -145,7 +145,7 @@ def start_quick_session(body: QuickStartRequest, user: User) -> interviews.Sessi
         body.target_level
     )
     with interviews.interview_store() as store:
-        state = start(plan, by_id, interviews.time())
+        state = start(plan, by_id, interviews.time(), with_intro=True)
         state.bank_revision = revision
         state.interview_round = "quick_drill"
         state.max_follow_ups = policy.max_follow_ups

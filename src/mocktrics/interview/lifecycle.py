@@ -85,8 +85,10 @@ def end(state: InterviewState, now: float) -> None:
         raise TurnConflict
     state.paused_at = state.resume_until = None
     state.follow_ups = 0
+    state.phase = "ended"
     state.decision = TurnDecision(
         action="end",
         reason="candidate_ended",
         utterance="Cảm ơn bạn đã tham gia. Buổi phỏng vấn đã kết thúc.",
     )
+    state.append_chat("assistant", "end", state.decision.utterance, now)

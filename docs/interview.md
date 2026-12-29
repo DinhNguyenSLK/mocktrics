@@ -1,8 +1,8 @@
 # UC-03 text interviews
 
-Use the [staff API](workspace.md) with the configured origin and a signed-in
-staff cookie. Follow the [profiling setup](profiling.md) for local NER and
-9Router. Keep the RAG extra enabled on the API host. Protect
+Use the [practice API](workspace.md) with the configured origin and a signed-in
+session cookie. Follow the [profiling setup](profiling.md) for local privacy
+redaction and 9Router. Keep the RAG extra enabled on the API host. Protect
 `MOCKTRICS_RUNTIME_DIR` with filesystem permissions.
 
 ## Run an interview
@@ -10,8 +10,8 @@ staff cookie. Follow the [profiling setup](profiling.md) for local NER and
 1. Obtain an [InterviewPlan](architecture.md#phase-5-interview-planning).
    Review coverage warnings. The plan needs at least one section.
 2. Obtain the candidate's consent for recording, processing masked answers with
-   the model provider and retaining the transcript. The authenticated staff
-   member attests to consent by sending JSON to `POST /api/interviews` with
+   the model provider and retaining the transcript. The authenticated owner
+   attests to consent by sending JSON to `POST /api/interviews` with
    `consent` set to true and the complete plan under `plan`. False returns 403
    before storage. A modified question or invalid budget returns 422.
 3. Read the 201 response. Present `decision.utterance` and keep `session_id`
@@ -34,33 +34,48 @@ Timestamps use Unix seconds. No score or hiring recommendation is produced.
 
 ## Runtime behavior
 
+- Live sessions run as a continuous chatbot controlled by a bounded 6-node
+  LangGraph agent loop (`guard` → `compact_context` → `agent_reason` ⇄
+  `agent_tools` → `fallback_decide` → `finalize`, capped at `MAX_AGENT_STEPS = 4`).
+- Sessions begin with an interactive `intro` greeting before transitioning into
+  `interview` Q&A. During live (`active`/`paused`) sessions, question counts,
+  section roadmaps, and manual section switching (`POST /section` returns `403`)
+  are hidden so candidates interact strictly with the interviewer stream.
+- The local guard blocks empty inputs and prompt injections (including
+  Base64-encoded payloads) without writing blocked turns to the grading
+  `transcript`; three consecutive blocked attempts on the same question
+  auto-advance cleanly.
+- Candidate messages are wrapped in `<candidate_response>` delimiters. When a
+  personalized session has a `ProfileContext` (server-re-sanitized redacted CV
+  text, cleaned JD text, UC-01 evidence, and gaps), the interviewer binds
+  `search_cv_jd` and `submit_decision` via `ToolRunner` (`Role.INTERVIEWER`,
+  strictly denying confidential rubric/hidden-test tools). Invalid decisions
+  return structured error codes in `ToolMessage` for bounded self-correction.
+  Exhausted steps or tool-calling failures fall back to `Router.generate`
+  structured JSON and then to deterministic hints/progression.
+- When coding is enabled, completing the main oral plan enters `phase="coding"`
+  and posts an interactive **Bài tập code** card in chat. Submitting code closes
+  the modal and runs the three explanation prompts directly inside the chat
+  stream. Afterward, if at least 2 minutes remain and a skipped competency has
+  unused `easy` questions in the pinned bank revision, the interviewer offers
+  one optional recovery round via `Tool.SEARCH` and appends approved `easy`
+  questions to `state.plan.sections` so grading/council/coaching remain intact.
 - The server checks deadlines on reads, before accepting answers and after
-  model processing. A late turn is discarded. A section timeout advances
-  to the next section. The session deadline ends the interview. Idle sessions
-  have no background timer.
-- The public plan supplies main questions and hints. The local guard rejects
-  known instructions and uses local NER before external processing. Missing
-  NER returns 503 without writing an answer. Automated redaction and injection
-  detection can miss cases. Use synthetic data for development.
-- 9Router classifies substantive masked answers and can draft a neutral
-  follow-up referencing an exact span of the latest answer. The server rejects
-  repeated prompts, invalid spans and detected verdicts. At most three draft
-  attempts are allowed. Provider failure or missing configuration uses a
-  local hint or advances. Clarification and follow-up share two slots per
-  main question. Only the server advances the plan.
-- SQLite stores the verified plan and masked transcript in
+  model processing. A late turn is discarded. A section timeout advances to the
+  next section, and the session deadline ends the interview.
+- SQLite stores the verified plan, live chat timeline, and masked transcript in
   `interviews.sqlite3`. The public retention policy currently allows 90 days
   from consent. Expired rows are purged on the next store operation. Concurrent
-  updates use a version check. Avoid concurrent submissions because the model
-  can be called before a conflicting write is rejected.
+  updates use optimistic `version` and `turn` checks.
 
-Run `uv run pytest tests/test_interview.py` with deterministic model and NER
-doubles. Live model quality and manual follow-up relevance need separate evaluation.
+Run `uv run pytest tests/test_interview.py` with deterministic model doubles.
+See `evals/uc03/report.md` for live agent decision, tool-calling, question-quality,
+and multi-turn benchmark results.
 
 ## UC-07 session controls
 
-Only the authenticated staff account that created the session can read,
-answer, pause, resume or delete it. No candidate link is issued. Keep the
+Only the authenticated account that created the session can read,
+answer, pause, resume or delete it. No anonymous link is issued. Keep the
 session ID to reopen it after a restart. Read the latest snapshot with
 `GET /api/interviews/{session_id}` before changing state.
 

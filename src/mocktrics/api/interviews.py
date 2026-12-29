@@ -1,4 +1,4 @@
-"""Authenticated UC-03 session lifecycle and explicit transcript projection."""
+"""Authenticated UC-03 live chatbot session lifecycle and explicit transcript projection."""
 
 import logging
 import sqlite3
@@ -11,6 +11,7 @@ from typing import Literal
 from uuid import UUID
 
 import httpx
+import psycopg
 from fastapi import APIRouter, HTTPException
 from pydantic import Field, ValidationError
 
@@ -25,12 +26,18 @@ from mocktrics.interview.lifecycle import (
     end,
     pause,
     resume,
-    switch_section,
 )
-from mocktrics.interview.models import InterviewState, Status, Turn, TurnDecision
+from mocktrics.interview.models import (
+    ChatMessage,
+    InterviewState,
+    Phase,
+    Status,
+    Turn,
+    TurnDecision,
+)
 from mocktrics.interview.store import InterviewStore, MissingInterview
-from mocktrics.knowledge import load_public
-from mocktrics.knowledge.schemas import Difficulty, Record
+from mocktrics.knowledge import editions, load_public
+from mocktrics.knowledge.schemas import Difficulty, Question, Record
 from mocktrics.profiling.privacy import PrivacyUnavailable
 
 from .accounts import User
@@ -63,12 +70,16 @@ class SectionStatus(Record):
 
 
 class Session(Record):
+    phase: Phase = "interview"
     coding_active: bool
     coding_enabled: bool
     coding_completed: bool
     coding_pending: bool
     coding_budget_min: int
     coding_difficulty: Difficulty | None
+    coding_explain_index: int | None = None
+    coding_explain_prompt: str | None = None
+    can_skip: bool = False
     interview_round: str = "full_loop"
     max_follow_ups: int = 2
     status: Status
@@ -87,6 +98,7 @@ class Session(Record):
     section_remaining_seconds: float
     follow_ups: int
     sections: list[SectionStatus]
+    chat: list[ChatMessage] = Field(default_factory=list)
     decision: TurnDecision
     transcript: list[Turn]
 
@@ -94,6 +106,17 @@ class Session(Record):
 @cache
 def knowledge():
     return load_public(Path("data/knowledge"))
+
+
+def recovery_bank(state: InterviewState) -> dict[str, Question]:
+    """Load the approved public question bank pinned to this session's revision."""
+    if state.bank_revision is not None:
+        try:
+            items = editions.public_revision(state.bank_revision)
+            return {q.question_id: q for q in items}
+        except (psycopg.Error, LookupError, ValueError, OSError, ValidationError):
+            pass
+    return knowledge().questions
 
 
 def _section_statuses(state: InterviewState, now: float) -> list[SectionStatus]:
@@ -114,6 +137,7 @@ def _section_statuses(state: InterviewState, now: float) -> list[SectionStatus]:
                 answered = total
             elif (
                 not closed
+                and state.phase == "interview"
                 and not state.all_oral_completed
                 and idx == state.section_index
             ):
@@ -145,30 +169,109 @@ def _section_statuses(state: InterviewState, now: float) -> list[SectionStatus]:
     return items
 
 
+def _legacy_chat(state: InterviewState) -> list[ChatMessage]:
+    """Synthesize a chat stream for legacy SQLite snapshots created before chat persistence."""
+    items: list[ChatMessage] = []
+    if state.transcript:
+        first_prompt = state.transcript[0].prompt
+        items.append(
+            ChatMessage(
+                id="legacy-0",
+                role="assistant",
+                kind="question",
+                text=first_prompt,
+                at=state.consent_at,
+            )
+        )
+        for idx, turn in enumerate(state.transcript, 1):
+            if turn.answer:
+                items.append(
+                    ChatMessage(
+                        id=f"legacy-u-{idx}",
+                        role="user",
+                        kind="answer",
+                        text=turn.answer,
+                        at=turn.at,
+                    )
+                )
+            kind = (
+                turn.decision.action
+                if turn.decision.action in {"follow_up", "clarify", "end"}
+                else "question"
+            )
+            items.append(
+                ChatMessage(
+                    id=f"legacy-a-{idx}",
+                    role="assistant",
+                    kind=kind,  # type: ignore[arg-type]
+                    text=turn.decision.utterance,
+                    at=turn.at,
+                    referenced_answer_span=turn.decision.referenced_answer_span,
+                )
+            )
+    else:
+        items.append(
+            ChatMessage(
+                id="legacy-start",
+                role="assistant",
+                kind="greeting" if state.phase == "intro" else "question",
+                text=state.decision.utterance,
+                at=state.consent_at,
+            )
+        )
+    return items
+
+
 def _view(key: UUID, state: InterviewState) -> Session:
     now = time()
     status = state.status(now)
     frozen = state.paused_at if state.paused_at is not None else now
     closed = status in {"expired", "ended"}
-    oral_open = not closed and not state.all_oral_completed
-    total_questions = sum(len(section.questions) for section in state.plan.sections)
-    question_number = (
-        None
-        if not oral_open
-        else 1
-        + sum(
-            len(section.questions)
-            for section in state.plan.sections[: state.section_index]
+    chat_messages = state.chat if state.chat else _legacy_chat(state)
+
+    explain_index: int | None = None
+    explain_prompt: str | None = None
+    if (
+        not closed
+        and state.coding_active
+        and state.coding is not None
+        and state.coding.submission is not None
+        and state.coding.pending is not None
+    ):
+        explain_index = (
+            state.coding.submission.questions.index(state.coding.pending) + 1
         )
-        + state.question_index
+        explain_prompt = state.coding.pending.prompt
+
+    can_answer_chat = (
+        status == "active"
+        and not state.coding_active
+        and state.phase in {"intro", "interview", "wrap_up_offer"}
     )
+    can_skip = (
+        status == "active"
+        and state.phase == "interview"
+        and not state.coding_active
+        and not state.all_oral_completed
+    )
+
+    total_questions = (
+        sum(len(section.questions) for section in state.plan.sections) if closed else 0
+    )
+
+    # During live sessions, hide question roadmap, counts, and section navigation
+    # so the candidate interacts purely with the live interviewer chatbot.
     return Session(
+        phase="ended" if closed else state.phase,
         coding_active=state.coding_active and not closed,
         coding_enabled=state.coding_enabled,
         coding_completed=state.coding_completed,
         coding_pending=state.coding_pending and not closed,
         coding_budget_min=state.plan.coding_budget_min,
         coding_difficulty=state.coding_difficulty,
+        coding_explain_index=explain_index,
+        coding_explain_prompt=explain_prompt,
+        can_skip=can_skip,
         interview_round=state.interview_round,
         max_follow_ups=state.max_follow_ups,
         status=status,
@@ -176,23 +279,22 @@ def _view(key: UUID, state: InterviewState) -> Session:
         resume_until=state.resume_until,
         session_id=str(key),
         consent_at=state.consent_at,
-        turn=len(state.transcript) + 1
-        if status == "active" and not state.coding_active and not state.all_oral_completed
-        else None,
-        section_index=state.section_index if oral_open else None,
-        question_id=state.question.question_id if oral_open else None,
-        question_text=state.question.text if oral_open else None,
-        competency_id=state.question.competency_id if oral_open else None,
-        question_number=question_number,
+        turn=state.next_input_turn() if can_answer_chat else None,
+        section_index=None,
+        question_id=None,
+        question_text=None,
+        competency_id=None,
+        question_number=None,
         total_questions=total_questions,
         remaining_seconds=0 if closed else max(0, state.deadline - frozen),
         section_remaining_seconds=0
         if closed
         else max(0, state.section_deadline - frozen),
-        follow_ups=state.follow_ups if oral_open else 0,
-        sections=_section_statuses(state, now),
+        follow_ups=state.follow_ups if (not closed and state.phase == "interview") else 0,
+        sections=_section_statuses(state, now) if closed else [],
+        chat=chat_messages,
         decision=state.decision,
-        transcript=state.transcript,
+        transcript=state.transcript if closed else [],
     )
 
 
@@ -221,20 +323,35 @@ def interview_store():
 def read(key: UUID, user: User) -> Session:
     with interview_store() as store:
         state = store.read(key, user.id, time())
-        if expire(state, time()):
+        if expire(state, time(), recovery_bank=lambda: recovery_bank(state)):
             store.update(key, user.id, state, time())
         return _view(key, state)
 
 
 def process_answer(key: UUID, state: InterviewState, text: str) -> InterviewState:
+    bank_loader = lambda: recovery_bank(state)
+    runtime_dir = Runtime().mocktrics_runtime_dir
+    run = Run(runtime_dir, session_id=key)
     try:
         settings = ModelSettings()
     except ValidationError:
-        return answer_turn(state, text, None, time)
+        return answer_turn(
+            state, text, None, time, run=run, recovery_bank=bank_loader
+        )
     run = Run(settings.mocktrics_runtime_dir, session_id=key)
     with httpx.Client(trust_env=False) as client:
-        generate = partial(Router(settings, client).generate, run)
-        return answer_turn(state, text, generate, time)
+        model = Router(settings, client)
+        chat_fn = partial(model.chat_with_tools, run)
+        generate = partial(model.generate, run)
+        return answer_turn(
+            state,
+            text,
+            generate,
+            time,
+            chat_fn=chat_fn,
+            run=run,
+            recovery_bank=bank_loader,
+        )
 
 
 @router.post("/{key}/answers")
@@ -243,9 +360,9 @@ def answer(key: UUID, body: Answer, user: User) -> Session:
         state = store.read(key, user.id, time())
         if (
             state.coding_active
-            or state.all_oral_completed
+            or state.phase == "coding"
             or state.status(time()) != "active"
-            or body.turn != len(state.transcript) + 1
+            or body.turn != state.next_input_turn()
         ):
             raise TurnConflict
         state = process_answer(key, state, body.answer)
@@ -271,12 +388,12 @@ def _control(
 @router.post("/{key}/section")
 def change_section(key: UUID, body: SectionSwitch, user: User) -> Session:
     with interview_store() as store:
-        state = store.read(key, user.id, time())
-        if state.version != body.version:
-            raise TurnConflict
-        switch_section(state, body.section_index, time())
-        store.update(key, user.id, state, time())
-        return _view(key, state)
+        # Still verify session ownership so other candidates get 404.
+        store.read(key, user.id, time())
+    raise HTTPException(
+        403,
+        "Không thể chuyển thủ công câu hỏi hoặc năng lực khi đang phỏng vấn trực tiếp.",
+    )
 
 
 @router.post("/{key}/pause")
