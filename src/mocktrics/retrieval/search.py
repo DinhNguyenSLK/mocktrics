@@ -27,8 +27,8 @@ class Search(Record):
     limit: PositiveInt = 5
 
 
-def ranked(
-    db: Database,
+def _fetch_candidates(
+    connection,
     request: Search,
     vector: list[float],
     *,
@@ -50,9 +50,22 @@ def ranked(
         SELECT kind,id,role,level,competency,body,payload FROM {}
         WHERE {} ORDER BY embedding <=> %s::vector, id
     """).format(table(Scope.PUBLIC), sql.SQL(" AND ").join(conditions))
+    rows = connection.execute(statement, [*values, vector_literal(vector)])
+    return [Chunk(*row) for row in rows]
+
+
+def ranked(
+    db: Database,
+    request: Search,
+    vector: list[float],
+    *,
+    level: Level | None = None,
+    kind: Literal["question", "competency"] = "question",
+) -> list[Chunk]:
     with db.connect(Scope.PUBLIC) as connection:
-        rows = connection.execute(statement, [*values, vector_literal(vector)])
-        candidates = [Chunk(*row) for row in rows]
+        candidates = _fetch_candidates(
+            connection, request, vector, level=level, kind=kind
+        )
     return rerank(request.query, candidates)[: request.limit]
 
 
@@ -66,6 +79,34 @@ def search(
 ) -> list[Chunk]:
     (vector,) = encoder.encode([request.query], "query")
     return ranked(db, request, vector, level=level, kind=kind)
+
+
+def search_batch(
+    db: Database,
+    encoder: Jina,
+    requests: list[Search],
+    *,
+    level: Level | None = None,
+    kind: Literal["question", "competency"] = "question",
+) -> list[list[Chunk]]:
+    """Encode unique queries in one batch and search all requests over one DB connection."""
+    if not requests:
+        return []
+    unique_queries = list(dict.fromkeys(req.query for req in requests))
+    encoded = encoder.encode(unique_queries, "query")
+    vectors = dict(zip(unique_queries, encoded, strict=True))
+    candidate_sets: list[list[Chunk]] = []
+    with db.connect(Scope.PUBLIC) as connection:
+        for req in requests:
+            candidate_sets.append(
+                _fetch_candidates(
+                    connection, req, vectors[req.query], level=level, kind=kind
+                )
+            )
+    return [
+        rerank(req.query, candidates)[: req.limit]
+        for req, candidates in zip(requests, candidate_sets, strict=True)
+    ]
 
 
 def _question(db: Database, question_id: str) -> dict:
