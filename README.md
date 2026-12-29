@@ -9,10 +9,13 @@
 
 **An adaptive, privacy-first AI technical interview and evidence-based assessment platform** for Vietnamese **Backend** and **Frontend** candidates (**Intern** and **Junior** levels). Mocktrics unifies local PII-redacted CV/JD profiling, hybrid `pgvector` + BM25 retrieval, bounded LangGraph oral interviewing, disposable Docker coding sandboxes, verbatim-quote-verified single/council grading, and closed-loop STAR coaching with long-term memory.
 
-[The Problem](#the-problem--why-mocktrics) · [UI Showcase](#product-walkthrough-live-ui-showcase) · [Architecture](#architecture--trust-boundaries) · [Evaluation Results](#empirical-evaluation-results) · [Quick Start](#getting-started) · [Security & Privacy](#security-privacy--data-boundaries) · [Documentation](#documentation)
+[The Problem](#the-problem--why-mocktrics) · [UI Showcase](#product-walkthrough-live-ui-showcase) · [Architecture & Workflows](#architecture--subsystem-workflows) · [Evaluation Results](#empirical-evaluation-results) · [Quick Start](#getting-started) · [Security & Privacy](#security-privacy--data-boundaries) · [Documentation](#documentation)
 
 <p align="center">
-  <img src="docs/assets/architecture-overview.png" alt="Mocktrics End-to-End System Architecture and Trust Boundaries" width="100%" />
+  <img src="docs/assets/diagrams/system-overview.png" alt="Mocktrics End-to-End Architecture Workflow (UC-01 through UC-08)" width="100%" />
+</p>
+<p align="center">
+  <sub>End-to-end architecture workflow (<code>UC-01 → UC-08</code>) — <a href="docs/system_overview_diagram.html">interactive animated diagram</a> · <a href="docs/assets/diagrams/">all workflow diagrams</a></sub>
 </p>
 
 ---
@@ -39,47 +42,137 @@ Junior engineers and graduating students rarely have access to realistic, struct
 
 ## Product Walkthrough (Live UI Showcase)
 
-> *Mocktrics serves a Vietnamese-language candidate practice experience alongside an administrator knowledge & policy workspace. Screenshots below are captured directly from the Next.js 16 production build using synthetic demo data.*
+> *Captured directly from the Next.js 16 production build using synthetic demo data. Browse the full gallery in **[`docs/assets/ui/`](docs/assets/ui/)** (`ui-dashboard`, `ui-profiling`, `ui-interview`, `ui-coding-sandbox`, `ui-feedback-star`).*
 
-### 1. Candidate Progress Dashboard & Long-Term Memory (`UC-08`)
-Tracks readiness score, multi-session score trends, competency radar, weekly streak/activity, and role-scoped improvement plans that feed directly back into future session planning.
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/ui/ui-dashboard.png" alt="Mocktrics Candidate Progress Dashboard and Long-Term Memory" width="100%" />
+      <br />
+      <sub><strong>1. Candidate Progress Dashboard &amp; Long-Term Memory (<code>UC-08</code>)</strong> — Readiness score, multi-session trends, per-competency bars, and weak-area priority plans.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/ui/ui-coding-sandbox.png" alt="Mocktrics Interactive Sandboxed Coding Modal" width="100%" />
+      <br />
+      <sub><strong>2. Live Interview &amp; Isolated Docker Coding Modal (<code>UC-03</code>, <code>UC-04</code>)</strong> — Real-time public test execution inside a non-root, no-network container before 3 adaptive code-explanation chat prompts.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/ui/ui-feedback-star.png" alt="Mocktrics Evidence-Based Coaching and STAR Sample Answer" width="100%" />
+      <br />
+      <sub><strong>3. Evidence-Grounded Feedback &amp; STAR Coaching (<code>UC-05</code>, <code>UC-06</code>, <code>UC-08</code>)</strong> — Code explanation verdicts, verbatim transcript quote strengths, missing core/bonus rubric signals, and structured STAR sample answers.</sub>
+    </td>
+  </tr>
+</table>
 
-<p align="center">
-  <img src="docs/assets/ui-dashboard.png" alt="Mocktrics Candidate Progress Dashboard and Long-Term Memory" width="100%" />
-</p>
-
-### 2. Three-Step CV & JD Profiling with Local PII Redaction (`UC-01`)
-Infers target role/level from the JD in parallel with local PDF/DOCX extraction (including asymmetric 2-column layout recovery) and deterministic regex PII masking, lets the candidate inspect/edit the redacted CV, and splits matched evidence vs. missing and weak competency gaps.
-
-<p align="center">
-  <img src="docs/assets/ui-profiling.png" alt="Mocktrics 3-Step CV and JD Profiling Results" width="100%" />
-</p>
-
-### 3. Adaptive AI Interviewer & Live Docker Coding Sandbox (`UC-03`, `UC-04`, `UC-07`)
-Conducts timed chatbot interviews with grounded follow-ups referencing exact candidate spans, pause/resume controls, and an interactive coding modal backed by isolated Docker test runs and 3 follow-up code explanation prompts.
-
-<p align="center">
-  <img src="docs/assets/ui-interview.png" alt="Mocktrics Live Adaptive AI Interview Chat" width="100%" />
-</p>
-
-<p align="center">
-  <img src="docs/assets/ui-coding-sandbox.png" alt="Mocktrics Interactive Sandboxed Coding Modal" width="100%" />
-</p>
-
-### 4. Evidence-Based Coaching, Code Explanations & STAR Sample Answers (`UC-05`, `UC-06`, `UC-08`)
-Highlights code-explanation verdicts by line and aspect, per-question strengths backed by verbatim transcript quotes, missing core/bonus rubric signals, expandable structured **STAR** sample answers, and saved long-term improvement plans (supporting both Single-Grader and 3-Perspective Council reports).
-
-<p align="center">
-  <img src="docs/assets/ui-feedback-star.png" alt="Mocktrics Evidence-Based Feedback and STAR Sample Answer" width="100%" />
-</p>
+📂 **[View all 5 UI screenshots in `docs/assets/ui/` →](docs/assets/ui/)** *(includes 3-step CV/JD profiling breakdown and live adaptive interview chat)*
 
 ---
 
-## Architecture & Trust Boundaries
+## Architecture & Subsystem Workflows
 
-<p align="center">
-  <img src="docs/assets/agent-and-council-flow.png" alt="Bounded LangGraph Interview Loop and Multi-Grader Council Workflow" width="100%" />
-</p>
+Detailed workflows below are exported directly from the unified presentation diagrams in [`docs/`](docs/). Browse all static PNG exports in **[`docs/assets/diagrams/`](docs/assets/diagrams/)**.
+
+<details open>
+  <summary><strong>UC-03 · Adaptive Interview Agent (6-Node Bounded LangGraph Loop)</strong> — <em><a href="docs/interview_agent_diagram.html">interactive HTML</a></em></summary>
+  <br />
+  <table>
+    <tr>
+      <td align="center">
+        <img src="docs/assets/diagrams/uc03-interview-agent.png" alt="UC-03 Adaptive Interview Agent Workflow" width="100%" />
+        <br />
+        <sub>Local injection guard, <code>&lt;candidate_response&gt;</code> isolation, permission-checked <code>search_cv_jd</code> &amp; <code>submit_decision</code> tools (≤4 steps), two-tier fallback, and optimistic-locked SQLite checkpoints.</sub>
+      </td>
+    </tr>
+  </table>
+</details>
+
+<details>
+  <summary><strong>UC-01 · Privacy-First CV &amp; JD Profiling (Parallel LangGraph + Local Regex PII)</strong> — <em><a href="docs/cv_jd_analyzer_diagram.html">interactive HTML</a></em></summary>
+  <br />
+  <table>
+    <tr>
+      <td align="center">
+        <img src="docs/assets/diagrams/uc01-cv-jd-analyzer.png" alt="UC-01 CV and JD Profiling Workflow" width="100%" />
+        <br />
+        <sub>Asymmetric 2-column PDF/DOCX extraction, 100% local regex PII redaction, 30-min staged SQLite editor, parallel JD/CV evidence extraction, and deterministic gap synthesis.</sub>
+      </td>
+    </tr>
+  </table>
+</details>
+
+<details>
+  <summary><strong>UC-02 · Hybrid RAG Interview Planner &amp; Safe 1–1 JD Contextualization</strong> — <em><a href="docs/interview_planner_diagram.html">interactive HTML</a></em></summary>
+  <br />
+  <table>
+    <tr>
+      <td align="center">
+        <img src="docs/assets/diagrams/uc02-interview-planner.png" alt="UC-02 Hybrid Interview Planner Workflow" width="100%" />
+        <br />
+        <sub><code>pgvector</code> cosine (0.85) + Okapi BM25 (0.15) W-RRF retrieval, gap-weighted time allocation, bounded 1–1 JD rewrite with local guardrails &amp; self-correction, and 0-LLM deterministic fallback.</sub>
+      </td>
+    </tr>
+  </table>
+</details>
+
+<details>
+  <summary><strong>UC-04 · Two-Phase Sandboxed Coding Assessment (7-Layer Docker Isolation)</strong> — <em><a href="docs/coding_assessment_diagram.html">interactive HTML</a></em></summary>
+  <br />
+  <table>
+    <tr>
+      <td align="center">
+        <img src="docs/assets/diagrams/uc04-coding-assessment.png" alt="UC-04 Sandboxed Coding Assessment Workflow" width="100%" />
+        <br />
+        <sub>Live public tests + 3 adaptive line-grounded explanation questions during the session; audited 30 hidden tests + <code>SKILL.md</code> code review after session end with host-side verdict comparison.</sub>
+      </td>
+    </tr>
+  </table>
+</details>
+
+<details>
+  <summary><strong>UC-05 · Evidence-Based Single Grader (Verbatim Quotes + Local v1.0 Scoring)</strong> — <em><a href="docs/single_grader_diagram.html">interactive HTML</a></em></summary>
+  <br />
+  <table>
+    <tr>
+      <td align="center">
+        <img src="docs/assets/diagrams/uc05-single-grader.png" alt="UC-05 Evidence-Based Single Grader Workflow" width="100%" />
+        <br />
+        <sub>Audited private key/rubric fetch, 100% verbatim transcript quote verification (≤1 repair), and deterministic local 1–5 scoring with <code>common_mistake_cap = 2</code> and <code>insufficient_evidence</code> handling.</sub>
+      </td>
+    </tr>
+  </table>
+</details>
+
+<details>
+  <summary><strong>UC-06 · Multi-Perspective Grading Council &amp; Deterministic Local Moderation</strong> — <em><a href="docs/grading_council_diagram.html">interactive HTML</a></em></summary>
+  <br />
+  <table>
+    <tr>
+      <td align="center">
+        <img src="docs/assets/diagrams/uc06-grading-council.png" alt="UC-06 Grading Council Workflow" width="100%" />
+        <br />
+        <sub>Three isolated worker contexts (Technical, Behavioral, Critical), bounded 1-round justification when spread ≥ 2, median aggregation, and traceable human-review flagging.</sub>
+      </td>
+    </tr>
+  </table>
+</details>
+
+<details>
+  <summary><strong>UC-08 · Grounded STAR Coaching &amp; Adaptive Long-Term Candidate Memory</strong> — <em><a href="docs/coaching_memory_diagram.html">interactive HTML</a></em></summary>
+  <br />
+  <table>
+    <tr>
+      <td align="center">
+        <img src="docs/assets/diagrams/uc08-coaching-memory.png" alt="UC-08 STAR Coaching and Long-Term Memory Workflow" width="100%" />
+        <br />
+        <sub>Per-answer strengths &amp; missing signals, STAR/technical sample answers with 0-LLM outline fallback, zero-PII SQLite memory (<code>score &lt; 4/5</code>), and automatic weak-area prioritization in subsequent plans.</sub>
+      </td>
+    </tr>
+  </table>
+</details>
 
 ### Storage & Isolation Boundaries
 
@@ -89,8 +182,6 @@ Highlights code-explanation verdicts by line and aspect, per-question strengths 
 | **Knowledge & RAG DB (`mocktrics`)** | Hybrid `pgvector` + BM25 search and atomic versioned bank editions | Separate `interview` (public) and `grading` (private) schemas (`55433`) with distinct read-only and editor roles |
 | **Runtime Vault (`.runtime/`)** | Owner-scoped checkpoints (`interviews.sqlite3`), 30m CV staging, audit log, traces | Pre-execution audit logging in `audit.sqlite3` with SQLite triggers rejecting `UPDATE`/`DELETE`; metadata-only JSONL traces |
 | **Coding Sandbox** | Public trial runs and post-session 30-case hidden evaluation | Disposable non-root containers (`--network=none`, `--read-only`, 1 CPU, 64 PIDs, 256 MiB RAM, 10s/test, host-side comparison) |
-
-Interactive animated architecture diagrams for every subsystem (`UC-01` through `UC-08`) are maintained in [`docs/`](docs/) and embedded in the Slidev deck under [`slides/`](slides/).
 
 ---
 
