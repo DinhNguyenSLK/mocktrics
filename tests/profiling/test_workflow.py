@@ -17,7 +17,7 @@ from mocktrics.api.accounts import require_user
 from mocktrics.api.app import app
 from mocktrics.config import ModelSettings
 from mocktrics.core.trace import Run
-from mocktrics.integrations.router import ModelError, Router
+from mocktrics.integrations.router import InvalidOutput, ModelError, Router
 from mocktrics.profiling import privacy, workflow
 from mocktrics.profiling.documents import InvalidDocument
 from mocktrics.profiling.roles import RolePolicy
@@ -197,17 +197,17 @@ def test_step2_and_step3_parallel_analysis_splits_missing_weak_and_filters_extra
                 "required_competencies": [
                     {
                         "competency_id": "backend.api_design",
-                        "weight": 1.0,
+                        "importance": "must_have",
                         "source_quote_jd": "REST API",
                     },
                     {
                         "competency_id": "backend.database",
-                        "weight": 0.8,
+                        "importance": "must_have",
                         "source_quote_jd": "PostgreSQL queries",
                     },
                     {
                         "competency_id": "backend.automated_testing",
-                        "weight": 0.6,
+                        "importance": "nice_to_have",
                         "source_quote_jd": "automated tests",
                     },
                 ]
@@ -253,6 +253,23 @@ def test_step2_and_step3_parallel_analysis_splits_missing_weak_and_filters_extra
 
     assert set(threads) == {"jd", "cv"}
     assert threads["jd"] != threads["cv"]
+    weights_by_id = {
+        item.competency_id: item.weight for item in profile.required_competencies
+    }
+    importance_by_id = {
+        item.competency_id: item.importance for item in profile.required_competencies
+    }
+    assert weights_by_id == {
+        "backend.api_design": pytest.approx(3 / 7),
+        "backend.database": pytest.approx(3 / 7),
+        "backend.automated_testing": pytest.approx(1 / 7),
+    }
+    assert importance_by_id == {
+        "backend.api_design": "must_have",
+        "backend.database": "must_have",
+        "backend.automated_testing": "nice_to_have",
+    }
+    assert sum(weights_by_id.values()) == pytest.approx(1.0)
     assert profile.missing_competencies == ["backend.automated_testing"]
     assert profile.weak_competencies == ["backend.database"]
     assert profile.gaps_to_probe == ["backend.database", "backend.automated_testing"]
@@ -349,12 +366,12 @@ def test_http_3step_prepare_reuses_redacted_cv_without_second_ner(
                 "required_competencies": [
                     {
                         "competency_id": "backend.api_design",
-                        "weight": 1.0,
+                        "importance": "must_have",
                         "source_quote_jd": "REST API",
                     },
                     {
                         "competency_id": "backend.database",
-                        "weight": 0.7,
+                        "importance": "nice_to_have",
                         "source_quote_jd": "PostgreSQL",
                     },
                 ]
@@ -463,6 +480,20 @@ def test_http_3step_prepare_reuses_redacted_cv_without_second_ner(
     )
     assert final.status_code == 200
     prof = final.json()
+    assert {
+        item["competency_id"]: item["weight"]
+        for item in prof["required_competencies"]
+    } == {
+        "backend.api_design": pytest.approx(0.75),
+        "backend.database": pytest.approx(0.25),
+    }
+    assert {
+        item["competency_id"]: item["importance"]
+        for item in prof["required_competencies"]
+    } == {
+        "backend.api_design": "must_have",
+        "backend.database": "nice_to_have",
+    }
     assert prof["weak_competencies"] == ["backend.api_design"]
     assert prof["missing_competencies"] == ["backend.database"]
     assert prof["gaps_to_probe"] == ["backend.api_design", "backend.database"]
@@ -643,4 +674,174 @@ def test_http_patch_prepared_cv_updates_staging_and_enforces_safety(
     assert done.status_code == 200
     assert seen_cv["text"] == "Built REST API at [REDACTED]"
     assert done.json()["injection_detected"] is True
+
+
+def test_jd_weight_normalization_dedup_priority_and_ungrounded_filtering(tmp_path):
+    jd = (
+        "Yêu cầu bắt buộc: REST API, tối ưu PostgreSQL.\n"
+        "Ưu tiên: kinh nghiệm PostgreSQL nâng cao và Docker CI/CD."
+    )
+    cv = "Built REST API."
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        body = request.content.decode()
+        if "<jd_data>" in body:
+            payload = {
+                "required_competencies": [
+                    # Appears first as nice_to_have, later upgraded by valid must_have
+                    {
+                        "competency_id": "backend.database",
+                        "importance": "nice_to_have",
+                        "source_quote_jd": "kinh nghiệm PostgreSQL nâng cao",
+                    },
+                    {
+                        "competency_id": "backend.api_design",
+                        "importance": "must_have",
+                        "source_quote_jd": "REST API",
+                    },
+                    {
+                        "competency_id": "backend.database",
+                        "importance": "must_have",
+                        "source_quote_jd": "tối ưu PostgreSQL",
+                    },
+                    {
+                        "competency_id": "backend.devops_delivery",
+                        "importance": "nice_to_have",
+                        "source_quote_jd": "Docker CI/CD",
+                    },
+                    # Ungrounded quote must be dropped BEFORE normalization
+                    {
+                        "competency_id": "backend.automated_testing",
+                        "importance": "must_have",
+                        "source_quote_jd": "Quote not present in JD",
+                    },
+                ]
+            }
+        else:
+            payload = {"evidence_in_cv": []}
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(payload)}}]}
+        )
+
+    router, client = _router(reply)
+    with client:
+        profile = workflow.run_analyze_graph(
+            Target(role="backend", target_level="junior"),
+            cleaned_jd=jd,
+            jd_injection=False,
+            redacted_cv=cv,
+            redacted_fields=(),
+            cv_injection=False,
+            router=router,
+            run=Run(tmp_path),
+        )
+
+    by_id = {item.competency_id: item for item in profile.required_competencies}
+    assert set(by_id) == {
+        "backend.database",
+        "backend.api_design",
+        "backend.devops_delivery",
+    }
+    # 2 must_have (3+3) + 1 nice_to_have (1) = 7 total points
+    assert by_id["backend.database"].weight == pytest.approx(3 / 7)
+    assert by_id["backend.database"].importance == "must_have"
+    assert by_id["backend.database"].source_quote_jd == "tối ưu PostgreSQL"
+    assert by_id["backend.api_design"].weight == pytest.approx(3 / 7)
+    assert by_id["backend.api_design"].importance == "must_have"
+    assert by_id["backend.devops_delivery"].weight == pytest.approx(1 / 7)
+    assert by_id["backend.devops_delivery"].importance == "nice_to_have"
+    assert by_id["backend.database"].weight == by_id["backend.api_design"].weight
+    assert sum(item.weight for item in profile.required_competencies) == pytest.approx(
+        1.0
+    )
+    assert profile.warnings == ["Đã loại yêu cầu không khớp JD hoặc khung năng lực."]
+
+
+@pytest.mark.parametrize(
+    "importances,expected",
+    [
+        (["must_have"], [1.0]),
+        (["nice_to_have"], [1.0]),
+        (["must_have", "must_have"], [0.5, 0.5]),
+        (["nice_to_have", "nice_to_have"], [0.5, 0.5]),
+        (["must_have", "nice_to_have", "nice_to_have"], [0.6, 0.2, 0.2]),
+    ],
+)
+def test_jd_weight_normalization_cases(tmp_path, importances, expected):
+    comp_ids = [
+        "backend.api_design",
+        "backend.database",
+        "backend.devops_delivery",
+    ]
+    quotes = ["REST API", "PostgreSQL", "Docker"]
+    jd = "REST API, PostgreSQL, Docker"
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        body = request.content.decode()
+        if "<jd_data>" in body:
+            payload = {
+                "required_competencies": [
+                    {
+                        "competency_id": comp_ids[i],
+                        "importance": imp,
+                        "source_quote_jd": quotes[i],
+                    }
+                    for i, imp in enumerate(importances)
+                ]
+            }
+        else:
+            payload = {"evidence_in_cv": []}
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(payload)}}]}
+        )
+
+    router, client = _router(reply)
+    with client:
+        profile = workflow.run_analyze_graph(
+            Target(role="backend", target_level="junior"),
+            cleaned_jd=jd,
+            jd_injection=False,
+            redacted_cv="Built REST API.",
+            redacted_fields=(),
+            cv_injection=False,
+            router=router,
+            run=Run(tmp_path),
+        )
+
+    actual = [item.weight for item in profile.required_competencies]
+    assert actual == pytest.approx(expected)
+    assert sum(actual) == pytest.approx(1.0)
+
+
+def test_jd_rejects_raw_weight_or_invalid_importance_from_llm(tmp_path):
+    def bad_reply(request: httpx.Request) -> httpx.Response:
+        body = request.content.decode()
+        if "<jd_data>" in body:
+            payload = {
+                "required_competencies": [
+                    {
+                        "competency_id": "backend.api_design",
+                        "weight": 0.9,
+                        "source_quote_jd": "REST API",
+                    }
+                ]
+            }
+        else:
+            payload = {"evidence_in_cv": []}
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(payload)}}]}
+        )
+
+    router, client = _router(bad_reply)
+    with client, pytest.raises(InvalidOutput):
+        workflow.run_analyze_graph(
+            Target(role="backend", target_level="junior"),
+            cleaned_jd="REST API",
+            jd_injection=False,
+            redacted_cv="Built REST API.",
+            redacted_fields=(),
+            cv_injection=False,
+            router=router,
+            run=Run(tmp_path),
+        )
 

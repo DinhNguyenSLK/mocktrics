@@ -32,9 +32,9 @@ from mocktrics.profiling.inference import LLMTargetInference, infer_target
 from mocktrics.profiling.models import (
     CompetencyProfile,
     Evidence,
+    ExtractedRequirement,
+    ExtractedRequirements,
     Findings,
-    Requirement,
-    Requirements,
 )
 from mocktrics.profiling.privacy import sanitize
 from mocktrics.profiling.roles import RolePolicy
@@ -158,7 +158,7 @@ class ScriptedRouter:
         *,
         jd_failures: int = 0,
         cv_failures: int = 0,
-        jd_response: Requirements | None = None,
+        jd_response: ExtractedRequirements | None = None,
         cv_response: Findings | None = None,
         infer_response: BaseModel | None = None,
     ) -> None:
@@ -171,7 +171,10 @@ class ScriptedRouter:
         self.infer_response = infer_response
 
     def generate_jd(self, run: Run, text: str, schema: type[BaseModel], *, task: str):
-        if self.infer_response is not None and schema.__name__ != "Requirements":
+        if (
+            self.infer_response is not None
+            and schema.__name__ != "ExtractedRequirements"
+        ):
             return schema.model_validate(self.infer_response.model_dump())
         self.jd_attempts += 1
         if self.jd_attempts <= self.jd_failures:
@@ -266,11 +269,11 @@ def check_contract_and_repair() -> tuple[CheckOutcome, CheckOutcome]:
         "Họ tên: Trần Bình\nEmail: binh@example.org\nBuilt FastAPI REST APIs with PostgreSQL."
     )
     target = Target(role="backend", target_level="junior")
-    valid_jd = Requirements(
+    valid_jd = ExtractedRequirements(
         required_competencies=[
-            Requirement(
+            ExtractedRequirement(
                 competency_id="backend.api_design",
-                weight=0.9,
+                importance="must_have",
                 source_quote_jd="Build REST APIs with FastAPI",
             )
         ]
@@ -491,13 +494,15 @@ def evaluate_cv_case(
             result.output_json = out_path.as_posix()
     else:
         stub = ScriptedRouter(
-            jd_response=Requirements(
+            jd_response=ExtractedRequirements(
                 required_competencies=[
-                    Requirement(
+                    ExtractedRequirement(
                         competency_id=case.jd_label["expected_required_competencies"][0][
                             "competency_id"
                         ],
-                        weight=1.0,
+                        importance=case.jd_label["expected_required_competencies"][0][
+                            "importance"
+                        ],
                         source_quote_jd=case.jd_label["expected_required_competencies"][0][
                             "gold_quote_jd"
                         ],

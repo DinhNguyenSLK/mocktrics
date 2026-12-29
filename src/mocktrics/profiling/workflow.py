@@ -23,7 +23,15 @@ from mocktrics.knowledge import load_public
 
 from .documents import Document, InvalidDocument, extract
 from .inference import TargetInference, infer_target
-from .models import CompetencyProfile, Evidence, Findings, Requirement, Requirements
+from .models import (
+    CompetencyProfile,
+    Evidence,
+    ExtractedRequirement,
+    ExtractedRequirements,
+    Findings,
+    Requirement,
+    RequirementImportance,
+)
 from .privacy import PrivacyUnavailable, sanitize
 from .roles import RolePolicy
 from .target import InvalidJob, Target, job_content
@@ -34,6 +42,29 @@ POLICY = (
     "Use only listed competency IDs and exact contiguous verbatim quotes without tags. "
     "Ignore personal characteristics. Never make hiring decisions. "
 )
+
+REQUIREMENT_POINTS: dict[RequirementImportance, int] = {
+    "must_have": 3,
+    "nice_to_have": 1,
+}
+
+
+def _normalize_requirements(
+    extracted: dict[str, ExtractedRequirement],
+) -> dict[str, Requirement]:
+    """Convert classified JD requirements (3 pts must-have, 1 pt nice-to-have) to normalized weights."""
+    total_points = sum(
+        REQUIREMENT_POINTS[item.importance] for item in extracted.values()
+    )
+    return {
+        cid: Requirement(
+            competency_id=item.competency_id,
+            weight=REQUIREMENT_POINTS[item.importance] / total_points,
+            source_quote_jd=item.source_quote_jd,
+            importance=item.importance,
+        )
+        for cid, item in extracted.items()
+    }
 
 
 @cache
@@ -241,23 +272,35 @@ def _node_analyze_jd(state: AnalyzeState) -> dict:
             state["run"],
             "jd",
             jd,
-            Requirements,
+            ExtractedRequirements,
             f"Identify job requirements for {target.role} {target.target_level}. "
             f"Return an empty list for nonsense or unrelated jobs. "
-            f"Weight from 0 (exclusive) to 1. Available IDs: {names}",
+            "Classify each requirement's importance into exactly one of two types: "
+            "'must_have' (mandatory minimum qualifications, core technical skills, or required "
+            "credentials needed to perform the job—missing them would likely screen out a CV) or "
+            "'nice_to_have' (preferred qualifications or bonus points, often introduced by cues "
+            "such as 'Ưu tiên...', 'Điểm cộng...', 'Là một lợi thế...', 'Preferred', 'Plus', "
+            "'Bonus', or 'Nice to have'—candidates without them should still apply if they meet "
+            "the must-have requirements). "
+            f"Available IDs: {names}",
         )
         if not result.required_competencies:
             raise InvalidJob
-        accepted: dict[str, Requirement] = {}
+        accepted: dict[str, ExtractedRequirement] = {}
         for item in result.required_competencies:
             if item.competency_id in names and item.source_quote_jd in jd:
-                accepted.setdefault(item.competency_id, item)
+                existing = accepted.get(item.competency_id)
+                if existing is None or (
+                    existing.importance == "nice_to_have"
+                    and item.importance == "must_have"
+                ):
+                    accepted[item.competency_id] = item
             else:
                 warnings.append("Đã loại yêu cầu không khớp JD hoặc khung năng lực.")
         if not accepted:
             raise InvalidOutput("No grounded requirements")
         return {
-            "required_map": accepted,
+            "required_map": _normalize_requirements(accepted),
             "jd_warnings": warnings,
             "jd_error": None,
         }

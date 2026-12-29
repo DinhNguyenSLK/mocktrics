@@ -25,7 +25,11 @@ CV = "Built REST API"
 KEY = "backend.api_design"
 JOB = {
     "required_competencies": [
-        {"competency_id": KEY, "weight": 1, "source_quote_jd": "REST API"}
+        {
+            "competency_id": KEY,
+            "importance": "must_have",
+            "source_quote_jd": "REST API",
+        }
     ]
 }
 MATCH = {"competency_id": KEY, "quote": CV, "strength": "strong"}
