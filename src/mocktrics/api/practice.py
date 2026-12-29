@@ -1,6 +1,8 @@
 """Practice planning preview, coaching feedback, candidate memory and dashboard APIs."""
 
 from collections import Counter
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
@@ -16,16 +18,23 @@ from pydantic import BaseModel, Field, StrictBool, ValidationError
 from mocktrics.coaching.feedback import build_coaching_feedback
 from mocktrics.coaching.memory import MemoryStore, retention_days, weak_for_role
 from mocktrics.coaching.models import AnswerFeedback, CandidateMemory
+from mocktrics.coding.models import CodingEvaluation, Explanation
 from mocktrics.coding.settings import apply_settings, difficulty_defaults
 from mocktrics.config import ModelSettings, Runtime
 from mocktrics.core.trace import Run
 from mocktrics.integrations.router import Router
 from mocktrics.interview.engine import expire, start
-from mocktrics.interview.models import InterviewState, Status, Turn
+from mocktrics.interview.models import (
+    InterviewState,
+    ProfileContext,
+    ProfileEvidenceItem,
+    Status,
+    Turn,
+)
 from mocktrics.interview.policy import AgentPolicyStore
 from mocktrics.knowledge import editions
 from mocktrics.knowledge.editions import published
-from mocktrics.knowledge.schemas import Difficulty, Level, QuestionKey, Role
+from mocktrics.knowledge.schemas import Difficulty, Level, Question, QuestionKey, Role
 from mocktrics.knowledge.validation import load_grading
 from mocktrics.operations.store import (
     IssueReport,
@@ -41,7 +50,10 @@ from mocktrics.planning import (
     plan_interview,
     resolve_target,
 )
+from mocktrics.profiling.documents import Document
+from mocktrics.profiling.privacy import filter_instructions, sanitize
 from mocktrics.recruitment.report import Score, Source, compose
+from mocktrics.retrieval.search import Search
 
 from . import interviews, questions
 from .accounts import Input, User
@@ -112,6 +124,7 @@ class PracticePreview(BaseModel):
 
 class Feedback(BaseModel):
     source: Source
+    available_sources: list[Source]
     scores: list[Score]
     strengths: list[str]
     clarification: list[str]
@@ -119,6 +132,7 @@ class Feedback(BaseModel):
     answers: list[AnswerFeedback] = Field(default_factory=list)
     improvement_plan: list[str] = Field(default_factory=list)
     weak_competencies: list[str] = Field(default_factory=list)
+    coding_evaluation: CodingEvaluation | None = None
 
 
 class Summary(BaseModel):
@@ -143,9 +157,11 @@ class CodingSubmissionDetail(BaseModel):
     public_failed: int
     public_errors: int
     public_timeout: int
-    hidden_passed: int
-    hidden_total: int
+    hidden_passed: int | None = None
+    hidden_total: int | None = None
     runtime_ms: int
+    explanations: list[Explanation] = Field(default_factory=list)
+    evaluation: CodingEvaluation | None = None
 
 
 class SessionDetail(BaseModel):
@@ -324,6 +340,68 @@ def _round_types(interview_round: InterviewRound) -> set[str] | None:
     return None
 
 
+@contextmanager
+def _planner_generate(directory: Path) -> Iterator[Callable | None]:
+    try:
+        settings = ModelSettings()
+    except ValidationError:
+        yield None
+        return
+    run = Run(directory)
+    with httpx.Client(trust_env=False) as client:
+        yield partial(Router(settings, client).generate, run)
+
+
+def _retrieve_for_practice(
+    by_id: dict[str, Question], *, use_semantic: bool
+) -> Callable[[Search], list[str]]:
+    published_ids = list(by_id)
+    if not use_semantic:
+        return lambda query: published_ids
+
+    def retrieve(query: Search) -> list[str]:
+        try:
+            ranked = questions.retrieve_ids(query)
+        except (
+            HTTPException,
+            psycopg.Error,
+            ValueError,
+            RuntimeError,
+            ImportError,
+            OSError,
+        ):
+            return published_ids
+        # Keep hybrid-ranked published IDs first, then append newly published items
+        # that may not yet be reflected in the semantic index.
+        return [*ranked, *published_ids]
+
+    return retrieve
+
+
+def _retrieve_batch_for_practice(
+    by_id: dict[str, Question], *, use_semantic: bool
+) -> Callable[[list[Search]], list[list[str]]] | None:
+    if not use_semantic:
+        return None
+    published_ids = list(by_id)
+
+    def retrieve_batch(queries: list[Search]) -> list[list[str]]:
+        try:
+            ranked_lists = questions.retrieve_ids_batch(queries)
+        except (
+            HTTPException,
+            psycopg.Error,
+            ValueError,
+            RuntimeError,
+            ImportError,
+            OSError,
+        ):
+            return [published_ids for _ in queries]
+        return [[*ranked, *published_ids] for ranked in ranked_lists]
+
+    return retrieve_batch
+
+
 def _compose(
     request: ManualRequest | ProfileRequest,
     coding: CodingSelection | None,
@@ -331,6 +409,8 @@ def _compose(
     *,
     weak_competencies: list[str] | None = None,
     interview_round: InterviewRound = "full_loop",
+    use_semantic: bool = False,
+    generate: Callable | None = None,
 ) -> tuple[InterviewPlan | None, CodingPreview, list[str]]:
     target = resolve_target(request, bank.competencies)
     options = _coding_options()
@@ -360,6 +440,8 @@ def _compose(
         return None, coding_preview, warnings
 
     by_id = {item.question_id: item for item in bank.questions}
+    retrieve = _retrieve_for_practice(by_id, use_semantic=use_semantic)
+    retrieve_batch = _retrieve_batch_for_practice(by_id, use_semantic=use_semantic)
     oral_request = request.model_copy(update={"duration_min": oral_duration})
     allowed_types = _round_types(interview_round)
     diff_order = _difficulty_order(target.target_level)
@@ -367,10 +449,12 @@ def _compose(
         oral_request,
         bank.competencies,
         bank.questions,
-        lambda query: list(by_id),
+        retrieve,
+        retrieve_batch=retrieve_batch,
         weak_competencies=weak_competencies,
         allowed_types=allowed_types,
         difficulty_order=diff_order,
+        generate=generate,
     )
     if not plan.sections and allowed_types is not None:
         warnings.append(
@@ -380,9 +464,11 @@ def _compose(
             oral_request,
             bank.competencies,
             bank.questions,
-            lambda query: list(by_id),
+            retrieve,
+            retrieve_batch=retrieve_batch,
             weak_competencies=weak_competencies,
             difficulty_order=diff_order,
+            generate=generate,
         )
     plan = plan.model_copy(
         update={
@@ -449,6 +535,38 @@ def preview(body: PreviewRequest, user: User) -> PracticePreview:
     )
 
 
+def _build_profile_context(request: ProfileRequest) -> ProfileContext:
+    """Re-sanitize redacted CV and JD text on the server before storing in session state."""
+    safe_cv = ""
+    if request.cv_text and request.cv_text.strip():
+        redacted, _ = sanitize(Document(request.cv_text))
+        safe_cv = redacted.text
+    safe_jd = ""
+    if request.jd_text and request.jd_text.strip():
+        cleaned_jd, _ = filter_instructions(request.jd_text)
+        safe_jd = cleaned_jd.strip()
+    profile = request.profile
+    return ProfileContext(
+        cv_text=safe_cv,
+        jd_text=safe_jd,
+        jd_quotes={
+            req.competency_id: req.source_quote_jd
+            for req in profile.required_competencies
+            if req.source_quote_jd.strip()
+        },
+        cv_evidence=[
+            ProfileEvidenceItem(
+                competency_id=ev.competency_id,
+                quote=ev.quote,
+                strength=ev.strength,
+            )
+            for ev in profile.evidence_in_cv
+        ],
+        gaps_to_probe=list(profile.gaps_to_probe),
+        red_flags=list(profile.red_flags),
+    )
+
+
 @router.post("/practice/start", status_code=201)
 def begin(body: Begin, user: User) -> interviews.Session:
     if not body.consent:
@@ -456,14 +574,27 @@ def begin(body: Begin, user: User) -> interviews.Session:
     revision, bank = catalog()
     by_id = {item.question_id: item for item in bank.questions}
     weak = _weak_from_memory(user.id, body.request, body.use_memory)
+    personalized = isinstance(body.request, ProfileRequest)
     try:
-        plan, coding_preview, warnings = _compose(
-            body.request,
-            body.coding,
-            bank,
-            weak_competencies=weak,
-            interview_round=body.interview_round,
-        )
+        if personalized:
+            with _planner_generate(Runtime().mocktrics_runtime_dir) as generate:
+                plan, coding_preview, warnings = _compose(
+                    body.request,
+                    body.coding,
+                    bank,
+                    weak_competencies=weak,
+                    interview_round=body.interview_round,
+                    use_semantic=True,
+                    generate=generate,
+                )
+        else:
+            plan, coding_preview, warnings = _compose(
+                body.request,
+                body.coding,
+                bank,
+                weak_competencies=weak,
+                interview_round=body.interview_round,
+            )
     except InvalidTarget as exc:
         raise HTTPException(422, str(exc)) from None
     if coding_preview.enabled and coding_preview.eligible_count == 0:
@@ -478,10 +609,21 @@ def begin(body: Begin, user: User) -> interviews.Session:
     policy = AgentPolicyStore(Runtime().mocktrics_runtime_dir).read().for_level(
         plan.level
     )
+    profile_ctx = (
+        _build_profile_context(body.request)
+        if isinstance(body.request, ProfileRequest)
+        else None
+    )
     with interviews.interview_store() as store:
-        state = start(plan, by_id, interviews.time())
+        state = start(
+            plan,
+            by_id,
+            interviews.time(),
+            with_intro=True,
+            profile_context=profile_ctx,
+        )
         state.bank_revision = revision
-        state.personalized = isinstance(body.request, ProfileRequest)
+        state.personalized = personalized
         state.interview_round = body.interview_round
         state.max_follow_ups = policy.max_follow_ups
         state.hint_threshold = policy.hint_threshold
@@ -521,14 +663,28 @@ def _lookup_keys(state: InterviewState) -> dict[str, QuestionKey]:
     return keys
 
 
+def _report_view(state: InterviewState, source: Source | None) -> InterviewState:
+    if source == "single" and state.council:
+        return state.model_copy(
+            update={"council": None, "coaching": state.single_coaching}
+        )
+    return state
+
+
 def finalize_coaching(
-    key: UUID, user_id: UUID, state: InterviewState, directory: Path
+    key: UUID,
+    user_id: UUID,
+    state: InterviewState,
+    directory: Path,
+    *,
+    source: Source,
 ) -> None:
     """Generate grounded per-answer coaching and record session progress in memory."""
     if not state.ended or not (state.grading or state.council):
         return
+    view = _report_view(state, source)
     try:
-        report = compose(state, "practice")
+        report = compose(view, "practice")
     except (ValueError, KeyError):
         return
 
@@ -548,11 +704,17 @@ def finalize_coaching(
         generate = None
 
     try:
-        coaching = build_coaching_feedback(state, keys, comp_names, generate=generate)
+        coaching = build_coaching_feedback(view, keys, comp_names, generate=generate)
     finally:
         if client is not None:
             client.close()
 
+    # Council takes precedence for memory, regardless of grading order.
+    if state.council and state.grading:
+        if source == "single":
+            state.single_coaching = coaching
+            return
+        state.single_coaching = state.coaching
     state.coaching = coaching
     numeric_scores = {
         item.competency: item.score for item in report.scores if item.score is not None
@@ -569,30 +731,42 @@ def finalize_coaching(
     )
 
 
-def feedback(state: InterviewState) -> Feedback | None:
-    if not (state.council or state.grading):
+def feedback(state: InterviewState, source: Source | None = None) -> Feedback | None:
+    available: list[Source] = []
+    if state.grading:
+        available.append("single")
+    if state.council:
+        available.append("council")
+    if not available or (source and source not in available):
         return None
+    view = _report_view(state, source)
     try:
-        report = compose(state, "practice")
+        report = compose(view, "practice")
     except (ValueError, KeyError):
         raise HTTPException(502, "Không xác minh được dẫn chứng.") from None
     base = report.model_dump(
         include={"source", "scores", "strengths", "clarification", "next_questions"}
     )
-    if state.coaching:
+    if view.coaching:
         base.update(
-            answers=state.coaching.answers,
-            improvement_plan=state.coaching.improvement_plan,
-            weak_competencies=state.coaching.weak_competencies,
+            answers=view.coaching.answers,
+            improvement_plan=view.coaching.improvement_plan,
+            weak_competencies=view.coaching.weak_competencies,
         )
-    return Feedback.model_validate(base)
+    if (
+        state.coding
+        and state.coding.submission
+        and state.coding.submission.evaluation is not None
+    ):
+        base["coding_evaluation"] = state.coding.submission.evaluation
+    return Feedback(available_sources=available, **base)
 
 
 @router.get("/practice/{key}/feedback")
-def review(key: UUID, user: User) -> Feedback:
+def review(key: UUID, user: User, source: Source | None = None) -> Feedback:
     with interviews.interview_store() as store:
         state = store.read(key, user.id, interviews.time())
-    result = feedback(state)
+    result = feedback(state, source)
     if result is None:
         raise HTTPException(404, "Phiên chưa có kết quả.")
     return result
@@ -833,8 +1007,11 @@ def mistakes(user: User) -> MistakesView:
                     )
         if state.coding and state.coding.submission:
             sub = state.coding.submission
+            hid = sub.hidden
             pub_bad = sub.public.failed + sub.public.errors + sub.public.timeout
-            hid_bad = sub.hidden.failed + sub.hidden.errors + sub.hidden.timeout
+            hid_bad = (
+                (hid.failed + hid.errors + hid.timeout) if hid is not None else 0
+            )
             if pub_bad > 0 or hid_bad > 0:
                 task = tasks.get(state.coding.task_id)
                 coding_mistakes.append(
@@ -844,10 +1021,10 @@ def mistakes(user: User) -> MistakesView:
                         task_id=state.coding.task_id,
                         task_title=task.meta.title if task else state.coding.task_id,
                         language=task.meta.language if task else "python",
-                        passed=sub.public.passed + sub.hidden.passed,
-                        failed=sub.public.failed + sub.hidden.failed,
-                        errors=sub.public.errors + sub.hidden.errors,
-                        timeout=sub.public.timeout + sub.hidden.timeout,
+                        passed=sub.public.passed + (hid.passed if hid else 0),
+                        failed=sub.public.failed + (hid.failed if hid else 0),
+                        errors=sub.public.errors + (hid.errors if hid else 0),
+                        timeout=sub.public.timeout + (hid.timeout if hid else 0),
                         failed_cases=[],
                         code=sub.code,
                         created_at=sub.submitted_at,
@@ -904,10 +1081,16 @@ def session_detail(key: UUID, user: User) -> SessionDetail:
     coding_detail: CodingSubmissionDetail | None = None
     if state.coding and state.coding.submission:
         sub = state.coding.submission
+        hid = sub.hidden
         tasks = apply_settings(
             runtime_dir, interviews.knowledge().coding_tasks, include_unpublished=True
         )
         task = tasks.get(state.coding.task_id)
+        hidden_total = (
+            (hid.passed + hid.failed + hid.errors + hid.timeout)
+            if hid is not None
+            else (sub.evaluation.hidden_total if sub.evaluation else None)
+        )
         coding_detail = CodingSubmissionDetail(
             task_id=state.coding.task_id,
             task_title=task.meta.title if task else state.coding.task_id,
@@ -917,14 +1100,11 @@ def session_detail(key: UUID, user: User) -> SessionDetail:
             public_failed=sub.public.failed,
             public_errors=sub.public.errors,
             public_timeout=sub.public.timeout,
-            hidden_passed=sub.hidden.passed,
-            hidden_total=(
-                sub.hidden.passed
-                + sub.hidden.failed
-                + sub.hidden.errors
-                + sub.hidden.timeout
-            ),
-            runtime_ms=sub.public.runtime_ms + sub.hidden.runtime_ms,
+            hidden_passed=hid.passed if hid is not None else None,
+            hidden_total=hidden_total,
+            runtime_ms=sub.public.runtime_ms + (hid.runtime_ms if hid else 0),
+            explanations=sub.questions,
+            evaluation=sub.evaluation,
         )
 
     return SessionDetail(

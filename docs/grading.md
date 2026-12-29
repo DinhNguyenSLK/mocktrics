@@ -10,7 +10,7 @@ criteria and masked answers. Extraction calls can incur charges.
 ## HTTP contract
 
 Send `POST /api/interviews/{session_id}/grading` with the configured origin,
-staff cookie and JSON body `{}`. The server reads the stored interview.
+session cookie and JSON body `{}`. The server reads the stored interview.
 It accepts no client-provided score or replacement transcript. Only an ended
 session can be graded. A paused or expired pause window is ineligible.
 
@@ -43,8 +43,10 @@ submissions. Coding results remain separate pending a task-specific rubric.
 The server validates question, competency, role, rubric ID, version and scale.
 9Router identifies attempts, expected signals, common mistakes and demonstrated
 technical qualities. Every claim must cite a literal candidate quote from its
-own question in both the masked input and the persisted transcript. A quote
-match establishes provenance. Semantic support still needs evaluator review.
+own question in both the masked input and the persisted transcript. Multiple distinct
+quotes may support a signal. Each quote must pass validation and each signal
+counts once. Duplicate citations trigger a repair with a specific reason.
+A quote match establishes provenance. Semantic support still needs evaluator review.
 The first invalid extraction gets one repair attempt. Failed grading never
 publishes a partial report.
 
@@ -66,5 +68,20 @@ Run `uv run pytest tests/test_grading.py` for extraction, scoring, access and
 retention behavior. Run `uv run python -m evals.grading` for three deterministic
 paired comparisons each of name, gender, age and hometown. The offline check
 compares sanitized inputs, reports and absolute score gaps. It tests one
-synthetic answer per attribute with a model double. Live fairness, stability
-and accuracy against human labels remain unmeasured.
+synthetic answer per attribute with a model double. Live fairness remains unmeasured.
+
+## Single-grader benchmark
+
+Run `uv run python -m evals.uc05.run` to rebuild the [report](../evals/uc05/report.md)
+from local `gold_answers.json` and `runs.jsonl` under `evals/data/gold_answers/`.
+The benchmark compares three trials per answer with the final consensus score.
+It computes rater agreement from the original scores.
+The UC-05 and UC-06 gold runners skip the interview injection heuristic for
+curated answers. Both retain PII masking and evidence validation. Keep this
+mode restricted to curated data. Production grading uses the default checks.
+
+For a new billable run, use
+`uv run python -m evals.uc05.run --live --runs evals/data/gold_answers/new.jsonl`
+with a new output filename. The live runner uses the local grading reader and
+the configured router. It sends masked answers and grading criteria to the
+provider. Keep reference data and raw runs out of Git.

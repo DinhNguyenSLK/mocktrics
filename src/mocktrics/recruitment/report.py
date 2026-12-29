@@ -121,7 +121,9 @@ def compose(state: InterviewState, model: str) -> InterviewReport:
     flags = []
     if any(r.review for r in rows):
         flags.append("needs_human_review")
-    if any(t.guard == "injection" for t in state.transcript):
+    if state.injection_detected or any(
+        t.guard == "injection" for t in state.transcript
+    ):
         flags.append("injection_attempt")
     return InterviewReport(
         source="council" if state.council else "single",

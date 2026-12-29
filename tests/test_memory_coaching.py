@@ -11,10 +11,11 @@ from fastapi.testclient import TestClient
 
 from evals.memory import evaluate as evaluate_memory
 from mocktrics.accounts.database import settings
-from mocktrics.api import grading, interviews, practice
+from mocktrics.api import council, grading, interviews, practice
 from mocktrics.api.accounts import require_user
 from mocktrics.api.app import app
 from mocktrics.coaching.memory import MemoryStore, find_pii_violations
+from mocktrics.council.models import Consensus, CouncilReport
 from mocktrics.grading.models import CompetencyScore, Evidence, Report, SignalRef
 from mocktrics.knowledge import load_public
 from mocktrics.knowledge.validation import load_grading
@@ -38,6 +39,17 @@ def client(monkeypatch, tmp_path, bank):
     monkeypatch.setenv("APP_WEB_ORIGIN", origin)
     monkeypatch.setenv("MOCKTRICS_RUNTIME_DIR", str(tmp_path))
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    from mocktrics.config import ModelSettings
+
+    monkeypatch.setattr(
+        interviews, "ModelSettings", lambda: ModelSettings(_env_file=None)
+    )
+    monkeypatch.setattr(
+        practice, "ModelSettings", lambda: ModelSettings(_env_file=None)
+    )
+    monkeypatch.setattr(
+        interviews.editions, "public_revision", lambda rev: list(bank.questions.values())
+    )
     settings.cache_clear()
     now = [1735000000.0]
     monkeypatch.setattr(interviews, "time", lambda: now[0])
@@ -190,8 +202,9 @@ def test_existing_memory_keeps_scores_and_plan_when_adding_level(client):
     assert saved["weak_competencies"] == []
 
 
+@pytest.mark.parametrize("council_first", [False, True])
 def test_grading_populates_grounded_feedback_and_dashboard_memory(
-    client, monkeypatch, bank
+    client, monkeypatch, bank, council_first
 ):
     session, _, _, _ = client
     _, keys = load_grading(Path("data/knowledge"), bank)
@@ -212,19 +225,28 @@ def test_grading_populates_grounded_feedback_and_dashboard_memory(
         },
     ).json()
     sid = started["session_id"]
-    qid = started["question_id"]
-    key = keys[qid]
+    assert started["phase"] == "intro"
+    assert started["question_id"] is None
+
+    # Confirm readiness to enter Question 1.
+    entered = session.post(
+        f"/api/interviews/{sid}/answers",
+        json={"turn": started["turn"], "answer": "Em sẵn sàng bắt đầu."},
+    ).json()
+    assert entered["phase"] == "interview"
 
     answer_text = "Tôi sử dụng idempotency key và trả mã trạng thái HTTP rõ ràng."
     answered = session.post(
         f"/api/interviews/{sid}/answers",
-        json={"turn": 1, "answer": answer_text},
+        json={"turn": entered["turn"], "answer": answer_text},
     ).json()
     ended = session.post(
         f"/api/interviews/{sid}/end",
         json={"version": answered["version"]},
     ).json()
     assert ended["status"] == "ended"
+    qid = ended["transcript"][0]["question_id"]
+    key = keys[qid]
 
     def fake_evaluate(plan, transcript, run, **kwargs):
         return Report(
@@ -256,9 +278,35 @@ def test_grading_populates_grounded_feedback_and_dashboard_memory(
         )
 
     monkeypatch.setattr(grading, "evaluate", fake_evaluate)
+    council_report = CouncilReport(
+        scores=[
+            Consensus(
+                competency_id="backend.api_design",
+                score="insufficient_evidence",
+                initial_spread=None,
+                final_spread=None,
+                votes=[],
+                needs_human_review=True,
+                reason="insufficient_evidence",
+            )
+        ],
+        trace=[],
+        elapsed_ms=1,
+        agreement_rate=None,
+        initial_agreement_rate=None,
+        cost_usd=None,
+    )
+    monkeypatch.setattr(council, "make_grader", lambda *args: None)
+    monkeypatch.setattr(council, "convene", lambda *args: council_report)
+    base = f"/api/interviews/{sid}"
+    feedback_url = f"/api/practice/{sid}/feedback"
+    if council_first:
+        assert session.post(base + "/council", json={}).json()["source"] == "council"
+        assert session.get(feedback_url + "?source=single").status_code == 404
     graded = session.post(f"/api/interviews/{sid}/grading", json={})
     assert graded.status_code == 200
     fb = graded.json()
+    assert fb["source"] == "single"
     assert len(fb["answers"]) >= 1
     first_ans = next(a for a in fb["answers"] if a["question_id"] == qid)
     assert all(st["quote"] in answer_text for st in first_ans["strengths"])
@@ -267,11 +315,26 @@ def test_grading_populates_grounded_feedback_and_dashboard_memory(
     assert first_ans["sample_answer"]
     assert fb["weak_competencies"] == ["backend.api_design"]
 
-    # Dashboard reflects progress and weak competency straight from candidate memory.
-    dash = session.get("/api/practice/dashboard").json()
-    assert dash["memory"]["target_role"] == "backend"
-    assert dash["memory"]["weak_competencies"] == ["backend.api_design"]
-    assert dash["average_score"] == 2.0
-    assert len(dash["session_trend"]) == 1
-    assert dash["competency_radar"][0]["competency_id"] == "backend.api_design"
-    assert dash["competency_radar"][0]["is_weak"] is True
+    if not council_first:
+        # Dashboard reflects progress and weak competency straight from candidate memory.
+        dash = session.get("/api/practice/dashboard").json()
+        assert dash["memory"]["target_role"] == "backend"
+        assert dash["memory"]["weak_competencies"] == ["backend.api_design"]
+        assert dash["average_score"] == 2.0
+        assert len(dash["session_trend"]) == 1
+        assert dash["competency_radar"][0]["competency_id"] == "backend.api_design"
+        assert dash["competency_radar"][0]["is_weak"] is True
+
+        assert session.post(base + "/council", json={}).json()["source"] == "council"
+
+    single = session.get(base + "/grading").json()
+    multi = session.get(base + "/council").json()
+    assert single["answers"] == fb["answers"]
+    assert single["scores"][0]["score"] == 2
+    assert multi["scores"][0]["score"] is None
+    assert single["available_sources"] == multi["available_sources"] == ["single", "council"]
+    assert session.get(feedback_url).json() == multi
+    assert session.get(feedback_url + "?source=single").json() == single
+    assert session.get(feedback_url + "?source=council").json() == multi
+    assert session.get(feedback_url + "?source=unknown").status_code == 422
+    assert len(session.get("/api/practice/dashboard").json()["session_trend"]) == 1

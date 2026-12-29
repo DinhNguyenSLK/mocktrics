@@ -11,11 +11,17 @@ from mocktrics.planning import InterviewPlan, Section
 
 from .models import Assessment, CompetencyScore, Report
 from .scoring import insufficient, score
-from .validation import InvalidEvidence, InvalidRubric, checked_pair, validate
+from .validation import (
+    EvidenceMismatch,
+    InvalidEvidence,
+    InvalidRubric,
+    checked_pair,
+    validate,
+)
 
 
 def eligible_answers(
-    section: Section, transcript: list[Turn]
+    section: Section, transcript: list[Turn], *, trusted_gold: bool = False
 ) -> dict[str, dict[int, str]]:
     allowed = {q.question_id for q in section.questions}
     answers = {}
@@ -28,7 +34,7 @@ def eligible_answers(
         if (
             turn.guard not in {"clean", "short"}
             or not turn.answer
-            or unsafe(turn.answer)
+            or (not trusted_gold and unsafe(turn.answer))
         ):
             continue
         # Keep only original substrings so every citation can be checked verbatim.
@@ -68,8 +74,10 @@ def _context(plan, section, answers, lookup):
     )
 
 
-def _grade_section(plan, section, transcript, lookup, extract) -> CompetencyScore:
-    answers = eligible_answers(section, transcript)
+def _grade_section(
+    plan, section, transcript, lookup, extract, *, trusted_gold
+) -> CompetencyScore:
+    answers = eligible_answers(section, transcript, trusted_gold=trusted_gold)
     if not answers:
         return insufficient(section.competency_id)
     rubric, keys, data = _context(plan, section, answers, lookup)
@@ -79,11 +87,13 @@ def _grade_section(plan, section, transcript, lookup, extract) -> CompetencyScor
             result = extract(data)
             validate(result, keys, answers, originals)
             return score(section, rubric, keys, result)
-        except (InvalidOutput, InvalidEvidence):
+        except (InvalidOutput, InvalidEvidence) as error:
             if attempt:
-                raise InvalidEvidence from None
+                raise InvalidEvidence from error
             data["repair"] = (
-                "Correct the invalid evidence. Copy exact quotes and use only supplied IDs."
+                str(error)
+                if isinstance(error, EvidenceMismatch)
+                else "Return the complete assessment as JSON with all required fields and valid types."
             )
 
 
@@ -92,11 +102,14 @@ def grade(
     transcript: list[Turn],
     lookup: Callable[[str], dict],
     extract: Callable[[dict], Assessment],
+    *,
+    trusted_gold: bool = False,
 ) -> Report:
     if any(t.turn != i for i, t in enumerate(transcript, 1)):
         raise InvalidEvidence
     scores = [
-        _grade_section(plan, s, transcript, lookup, extract) for s in plan.sections
+        _grade_section(plan, s, transcript, lookup, extract, trusted_gold=trusted_gold)
+        for s in plan.sections
     ]
     scores.extend(insufficient(key) for key in plan.uncovered_competencies)
     return Report(scores=scores)

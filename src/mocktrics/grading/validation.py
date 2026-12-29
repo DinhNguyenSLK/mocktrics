@@ -19,6 +19,10 @@ class InvalidEvidence(ValueError):
     pass
 
 
+class EvidenceMismatch(InvalidEvidence):
+    """Only fixed validation instructions may be returned to the extractor."""
+
+
 class InvalidRubric(ValueError):
     pass
 
@@ -71,9 +75,19 @@ def checked_pair(
     return rubric, key
 
 
-def _unique(values: list, allowed: set) -> None:
-    if len(set(values)) != len(values) or not set(values) <= allowed:
-        raise InvalidEvidence
+def _check_signals(item: QuestionAssessment, key: QuestionKey) -> None:
+    allowed = {signal.id for signal in key.expected_signals}
+    seen = set()
+    for ref in item.signals:
+        if ref.signal_id not in allowed:
+            raise EvidenceMismatch("Unknown signal ID. Use only the supplied IDs.")
+        # Separate excerpts can support one signal. Scoring counts its ID once.
+        citation = (ref.signal_id, ref.turn_id, ref.quote)
+        if citation in seen:
+            raise EvidenceMismatch(
+                "Repeated signal ID and quote. Remove duplicate citations."
+            )
+        seen.add(citation)
 
 
 def _check_question(
@@ -85,22 +99,35 @@ def _check_question(
     claims = [*item.signals, *item.mistakes, *item.qualities]
     if item.attempt is None:
         if claims:
-            raise InvalidEvidence
+            raise EvidenceMismatch(
+                "Return an attempt for any answer with claims, or clear all claims."
+            )
         return
-    _unique([s.signal_id for s in item.signals], {s.id for s in key.expected_signals})
-    _unique(
-        [m.index for m in item.mistakes], set(range(1, len(key.common_mistakes) + 1))
-    )
+    _check_signals(item, key)
+    indices = [m.index for m in item.mistakes]
+    if any(i > len(key.common_mistakes) for i in indices):
+        raise EvidenceMismatch("Use only one-based indices from the supplied mistakes.")
+    if len(set(indices)) != len(indices):
+        raise EvidenceMismatch("Use each mistake index at most once per question.")
     if len({q.kind for q in item.qualities}) != len(item.qualities):
-        raise InvalidEvidence
+        raise EvidenceMismatch("Use each quality kind at most once per question.")
     for ref in [item.attempt, *claims]:
-        fragments = re.split(r"\[[A-Z_]+\]", answers.get(ref.turn_id, ""))
+        if ref.turn_id not in answers:
+            raise EvidenceMismatch(
+                "Use only a turn ID from this question's numbered answers."
+            )
+        fragments = re.split(r"\[[A-Z_]+\]", answers[ref.turn_id])
         if not any(ref.quote in fragment for fragment in fragments):
-            raise InvalidEvidence
+            raise EvidenceMismatch(
+                "Copy short contiguous excerpts from the specified answer turn. "
+                "Preserve case, accents, punctuation and spacing. Do not join excerpts or use ellipses."
+            )
         if ref.quote not in (originals.get(ref.turn_id) or "") or not re.search(
             r"\w", ref.quote
         ):
-            raise InvalidEvidence
+            raise EvidenceMismatch(
+                "Use meaningful literal excerpts without redaction markers."
+            )
 
 
 def validate(
@@ -111,7 +138,7 @@ def validate(
 ) -> None:
     ids = [q.question_id for q in assessment.questions]
     if len(ids) != len(keys) or set(ids) != set(keys):
-        raise InvalidEvidence
+        raise EvidenceMismatch("Return every supplied question ID exactly once.")
     for item in assessment.questions:
         _check_question(
             item, keys[item.question_id], answers[item.question_id], originals

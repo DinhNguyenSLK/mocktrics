@@ -383,7 +383,7 @@ def test_admin_coding_verify_and_operations_monitoring(env, monkeypatch):
         "/api/practice/reports",
         json={
             "target_type": "question",
-            "target_id": start_res.json()["question_id"],
+            "target_id": "BE-COM-INTERN-B02-01-VI",
             "category": "unclear_prompt",
             "description": "Đề câu hỏi thiếu ngữ cảnh về giới hạn hệ thống.",
         },

@@ -6,7 +6,7 @@ uses the configured 9Router model and can incur multiple billable requests.
 
 ## HTTP operations
 
-- Send `POST /api/interviews/{session_id}/council` with JSON `{}`, the staff
+- Send `POST /api/interviews/{session_id}/council` with JSON `{}`, the session
   cookie and the configured origin. Repeated requests return the saved report.
 - Use `GET /api/interviews/{session_id}/council` to read it without running
   the graders. Missing reports and other owners' sessions return 404.

@@ -16,7 +16,7 @@ from mocktrics.interview.engine import expire
 from mocktrics.interview.models import Turn
 from mocktrics.planning import InterviewPlan
 
-from . import grading, interviews, practice
+from . import coding, grading, interviews, practice
 from .accounts import User
 
 router = APIRouter(prefix="/interviews/{key}/council")
@@ -78,11 +78,26 @@ def read_council(key: UUID, user: User) -> CouncilReport | practice.Feedback:
 def create_council(key: UUID, user: User) -> CouncilReport | practice.Feedback:
     with interviews.interview_store() as store:
         state = store.read(key, user.id, interviews.time())
-        if state.council:
+        needs_coding_eval = bool(
+            state.coding
+            and state.coding.submission
+            and (
+                state.coding.submission.evaluation is None
+                or state.coding.submission.evaluation.status != "graded"
+            )
+        )
+        if state.council and not needs_coding_eval:
             return practice.feedback(state) if state.bank_revision else state.council
         with grading.reserve(key):
             state = store.read(key, user.id, interviews.time())
-            if state.council:
+            if state.council and not (
+                state.coding
+                and state.coding.submission
+                and (
+                    state.coding.submission.evaluation is None
+                    or state.coding.submission.evaluation.status != "graded"
+                )
+            ):
                 return (
                     practice.feedback(state) if state.bank_revision else state.council
                 )
@@ -90,17 +105,29 @@ def create_council(key: UUID, user: User) -> CouncilReport | practice.Feedback:
                 store.update(key, user.id, state, interviews.time())
             if not state.ended:
                 raise HTTPException(409, "Chỉ chấm hội đồng khi phiên đã kết thúc.")
-            try:
-                state.council = convene(
-                    state.plan,
-                    state.transcript,
-                    make_grader(key, store.path.parent, state.bank_revision),
+            if state.council is None:
+                try:
+                    state.council = convene(
+                        state.plan,
+                        state.transcript,
+                        make_grader(key, store.path.parent, state.bank_revision),
+                    )
+                except CouncilUnavailable:
+                    raise HTTPException(
+                        503, "Hội đồng chưa thể chấm. Vui lòng thử lại."
+                    ) from None
+                if state.bank_revision:
+                    practice.finalize_coaching(
+                        key, user.id, state, store.path.parent, source="council"
+                    )
+            if (
+                state.coding
+                and state.coding.submission
+                and (
+                    state.coding.submission.evaluation is None
+                    or state.coding.submission.evaluation.status != "graded"
                 )
-            except CouncilUnavailable:
-                raise HTTPException(
-                    503, "Hội đồng chưa thể chấm. Vui lòng thử lại."
-                ) from None
-            if state.bank_revision:
-                practice.finalize_coaching(key, user.id, state, store.path.parent)
+            ):
+                coding.evaluate_session_coding(key, state, store.path.parent)
             store.update(key, user.id, state, interviews.time())
             return practice.feedback(state) if state.bank_revision else state.council

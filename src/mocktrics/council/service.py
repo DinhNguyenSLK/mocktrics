@@ -105,12 +105,12 @@ def _ask(role, plan, section, turns, evaluate, previous=None):
     )
 
 
-def _round(pool, plan, turns, evaluate, initial=None):
+def _round(pool, plan, turns, evaluate, initial=None, *, trusted_gold=False):
     jobs = {}
     for section in plan.sections:
         key = section.competency_id
         if initial is None:
-            if not eligible_answers(section, turns):
+            if not eligible_answers(section, turns, trusted_gold=trusted_gold):
                 continue
             roster = [(role, None) for role in GRADERS]
         elif key in initial and contested(initial[key]):
@@ -137,11 +137,15 @@ def _without_evidence(key: str) -> Consensus:
 
 
 def convene(
-    plan: InterviewPlan, turns: list[Turn], evaluate: Evaluator
+    plan: InterviewPlan,
+    turns: list[Turn],
+    evaluate: Evaluator,
+    *,
+    trusted_gold: bool = False,
 ) -> CouncilReport:
     started = perf_counter()
     with ThreadPoolExecutor(max_workers=len(GRADERS)) as pool:
-        first = _round(pool, plan, turns, evaluate)
+        first = _round(pool, plan, turns, evaluate, trusted_gold=trusted_gold)
         if first and all(e.error for group in first.values() for e in group):
             raise CouncilUnavailable
         second = _round(pool, plan, turns, evaluate, first)

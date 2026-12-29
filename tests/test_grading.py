@@ -145,24 +145,47 @@ def test_no_eligible_answer_no_grade(plan, guard):
 
 
 @pytest.mark.parametrize(
-    "bad",
+    ("bad", "hint"),
     [
-        {"number": 99},
-        {"refs": ["forged"]},
-        {"quote": "fabricated"},
-        {"refs": ["a", "a"]},
+        ({"number": 99}, "turn ID"),
+        ({"refs": ["forged"]}, "Unknown signal ID"),
+        ({"quote": "fabricated"}, "contiguous"),
+        ({"refs": ["a", "a"]}, "Repeated signal ID"),
     ],
 )
-def test_repair_bounded(plan, bad):
+def test_repair_bounded(plan, bad, hint):
     calls = []
 
     def extract(data):
-        calls.append(1)
+        calls.append(data.get("repair"))
         return extraction(plan, **bad)
 
     with pytest.raises(InvalidEvidence):
         grade(plan, [turn(plan)], lookup(plan), extract)
     assert len(calls) == 2
+    assert calls[0] is None
+    assert hint in calls[1]
+    assert "fabricated" not in calls[1]
+
+
+def test_distinct_quotes_count_one_signal_and_require_literal_support(plan):
+    assessment = extraction(plan, refs=("a", "a"))
+    extra = assessment.questions[0].signals[1]
+    extra.quote = "reduce latency"
+
+    def extract(data):
+        return assessment
+
+    result = grade(plan, [turn(plan)], lookup(plan), extract).scores[0]
+    assert result.score == 2
+    assert len(result.signals_found) == 1
+    assert [e.quote for e in result.evidence if e.signal_id == "a"] == [
+        "cache",
+        "reduce latency",
+    ]
+    extra.quote = "fabricated"
+    with pytest.raises(InvalidEvidence):
+        grade(plan, [turn(plan)], lookup(plan), extract)
 
 
 def test_council_api_independent_scoped_reports(plan, tmp_path, monkeypatch):
