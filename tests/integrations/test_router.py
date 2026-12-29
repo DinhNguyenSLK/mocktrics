@@ -96,3 +96,56 @@ def test_missing_prices_are_unknown(settings):
         )
         is None
     )
+
+
+def test_chat_with_tools_redacts_and_parses_tool_calls(settings, tmp_path):
+    def respond(request):
+        body = json.loads(request.content)
+        assert body["tools"][0]["function"]["name"] == "search_cv_jd"
+        assert "candidate@example.org" not in json.dumps(body["messages"])
+        assert "[EMAIL]" in json.dumps(body["messages"])
+        return httpx.Response(
+            200,
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": None,
+                            "tool_calls": [
+                                {
+                                    "id": "call_1",
+                                    "type": "function",
+                                    "function": {
+                                        "name": "search_cv_jd",
+                                        "arguments": '{"query":"FastAPI"}',
+                                    },
+                                }
+                            ],
+                        }
+                    }
+                ],
+                "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+            },
+        )
+
+    run = Run(tmp_path)
+    tools = [
+        {
+            "type": "function",
+            "function": {"name": "search_cv_jd", "parameters": {"type": "object"}},
+        }
+    ]
+    with httpx.Client(transport=httpx.MockTransport(respond)) as client:
+        reply = Router(settings, client).chat_with_tools(
+            run,
+            [
+                {"role": "system", "content": "Interviewer"},
+                {"role": "user", "content": "Contact candidate@example.org about FastAPI"},
+            ],
+            tools,
+        )
+    assert len(reply.tool_calls) == 1
+    assert reply.tool_calls[0].function.name == "search_cv_jd"
+    trace = json.loads((tmp_path / "traces" / f"{run.run_id}.jsonl").read_text())
+    assert trace["status"] == "ok"
+    assert trace["redacted_fields"] == ["email"]

@@ -18,6 +18,12 @@ from mocktrics.knowledge.schemas import (
     Role,
     Text,
 )
+from mocktrics.planner_llm import (
+    MAX_QUOTE_CHARS,
+    TOP_K_CANDIDATES,
+    CompetencySpec,
+    select_and_contextualize,
+)
 from mocktrics.profiling.models import CompetencyProfile
 from mocktrics.retrieval.search import Search
 
@@ -42,10 +48,14 @@ class ProfileRequest(Record):
     profile: CompetencyProfile
     duration_min: PositiveInt
     selected_competencies: list[Text] | None = Field(default=None, min_length=1)
+    cv_text: str | None = Field(default=None, max_length=50000)
+    jd_text: str | None = Field(default=None, max_length=20000)
 
 
 class PlannedQuestion(Question):
     source: Text
+    based_on: Text | None = None
+    original_text: Text | None = None
 
 
 class Section(Focus):
@@ -116,10 +126,13 @@ def plan_interview(
     questions: list[Question],
     retrieve: Callable[[Search], list[str]],
     *,
+    retrieve_batch: Callable[[list[Search]], list[list[str]]] | None = None,
     weak_competencies: list[str] | None = None,
     allowed_types: set[str] | None = None,
     allowed_difficulties: set[Difficulty] | None = None,
     difficulty_order: list[Difficulty] | None = None,
+    generate: Callable | None = None,
+    top_k: int = TOP_K_CANDIDATES,
 ) -> InterviewPlan:
     target = resolve_target(request, names)
     gaps = (
@@ -127,7 +140,30 @@ def plan_interview(
         if isinstance(request, ProfileRequest)
         else set()
     )
-    pools = {}
+    jd_quotes = (
+        {
+            item.competency_id: " ".join(item.source_quote_jd.split())[
+                :MAX_QUOTE_CHARS
+            ]
+            for item in request.profile.required_competencies
+            if item.source_quote_jd.strip()
+        }
+        if isinstance(request, ProfileRequest)
+        else {}
+    )
+    query_type = (
+        next(iter(allowed_types))
+        if allowed_types and len(allowed_types) == 1
+        else None
+    )
+    query_difficulty = (
+        next(iter(allowed_difficulties))
+        if allowed_difficulties and len(allowed_difficulties) == 1
+        else None
+    )
+    pools: dict[str, list[Question]] = {}
+    ranked_pools: dict[str, list[Question]] = {}
+    pending: list[tuple[str, dict[str, Question], Search]] = []
     for focus in target.required_competencies:
         key = focus.competency_id
         approved = {
@@ -139,23 +175,47 @@ def plan_interview(
             and (allowed_difficulties is None or q.difficulty in allowed_difficulties)
         }
         pools[key] = []
+        ranked_pools[key] = []
         if not approved:
             continue
-        query = Search(
-            query=names[key],
-            role=target.role,
-            competency=key,
-            limit=len(approved),
+        quote = jd_quotes.get(key, "")
+        query_text = f"{names[key]} {quote}".strip() if quote else names[key]
+        pending.append(
+            (
+                key,
+                approved,
+                Search(
+                    query=query_text,
+                    role=target.role,
+                    competency=key,
+                    question_type=query_type,
+                    difficulty=query_difficulty,
+                    limit=len(approved),
+                ),
+            )
         )
-        pools[key] = [
-            approved[i] for i in dict.fromkeys(retrieve(query)) if i in approved
-        ]
+    if pending:
+        queries = [item[2] for item in pending]
+        id_lists = (
+            retrieve_batch(queries)
+            if retrieve_batch is not None
+            else [retrieve(query) for query in queries]
+        )
+        for (key, approved, _), ids in zip(pending, id_lists, strict=True):
+            ranked = [approved[i] for i in dict.fromkeys(ids) if i in approved]
+            ranked_pools[key] = ranked
+            pools[key] = list(ranked)
     return _build_plan(
         target,
         gaps,
         pools,
+        names=names,
+        ranked_pools=ranked_pools,
+        jd_quotes=jd_quotes,
         weak_competencies=weak_competencies,
         difficulty_order=difficulty_order,
+        generate=generate,
+        top_k=top_k,
     )
 
 
@@ -243,7 +303,22 @@ def _follow_up_minutes(selected, weights, spare):
     return extra
 
 
-def _sections(selected, weights, gaps, spare):
+def _to_planned(
+    question: Question, contextualized: dict[str, str] | None
+) -> PlannedQuestion:
+    rewritten = contextualized.get(question.question_id) if contextualized else None
+    if rewritten:
+        return PlannedQuestion(
+            **question.model_dump(exclude={"text"}),
+            text=rewritten,
+            source=question.question_id,
+            based_on=question.question_id,
+            original_text=question.text,
+        )
+    return PlannedQuestion(**question.model_dump(), source=question.question_id)
+
+
+def _sections(selected, weights, gaps, spare, contextualized=None):
     extra = _follow_up_minutes(selected, weights, spare)
     return [
         Section(
@@ -252,7 +327,7 @@ def _sections(selected, weights, gaps, spare):
             gap_to_probe=key in gaps,
             time_budget_min=_minutes(selected[key]) + extra[key],
             questions=[
-                PlannedQuestion(**q.model_dump(), source=q.question_id)
+                _to_planned(q, contextualized)
                 for q in sorted(
                     selected[key], key=lambda q: DIFFICULTIES.index(q.difficulty)
                 )
@@ -325,13 +400,81 @@ def _select_weak_focused(
     return selected, minutes - spent
 
 
+def _target_budgets(
+    weights: dict[str, float],
+    candidates_by_comp: dict[str, list[Question]],
+    duration_min: int,
+) -> dict[str, int]:
+    eligible = {key: items for key, items in candidates_by_comp.items() if items}
+    if not eligible:
+        return {}
+    return _follow_up_minutes(eligible, weights, duration_min)
+
+
+def _select_with_llm(
+    target: Target,
+    weights: dict[str, float],
+    gaps: set[str],
+    names: dict[str, str],
+    ranked_pools: dict[str, list[Question]],
+    jd_quotes: dict[str, str],
+    generate: Callable,
+    top_k: int,
+) -> tuple[dict[str, list[Question]], dict[str, str]] | None:
+    candidates_by_comp = {
+        key: [q for q in ranked_pools.get(key, ()) if q.est_minutes <= target.duration_min][
+            : max(1, top_k)
+        ]
+        for key in weights
+    }
+    budgets = _target_budgets(weights, candidates_by_comp, target.duration_min)
+    specs = [
+        CompetencySpec(
+            competency_id=key,
+            name=names.get(key, key),
+            weight=weights[key],
+            target_budget_min=budgets.get(key, 0),
+            gap_to_probe=key in gaps,
+            jd_quote=jd_quotes.get(key, ""),
+            candidates=candidates_by_comp[key],
+        )
+        for key in weights
+        if candidates_by_comp[key]
+    ]
+    llm_picks = select_and_contextualize(
+        role=target.role,
+        level=target.target_level,
+        duration_min=target.duration_min,
+        specs=specs,
+        generate=generate,
+    )
+    if not llm_picks:
+        return None
+
+    selected: dict[str, list[Question]] = {}
+    contextualized: dict[str, str] = {}
+    for key, pairs in llm_picks.items():
+        if not pairs:
+            continue
+        selected[key] = [question for question, _ in pairs]
+        for question, rewritten in pairs:
+            if rewritten:
+                contextualized[question.question_id] = rewritten
+    return (selected, contextualized) if selected else None
+
+
 def _build_plan(
     target: Target,
     gaps: set[str],
     pools: dict[str, list[Question]],
     *,
+    names: dict[str, str] | None = None,
+    ranked_pools: dict[str, list[Question]] | None = None,
+    jd_quotes: dict[str, str] | None = None,
     weak_competencies: list[str] | None = None,
     difficulty_order: list[Difficulty] | None = None,
+    generate: Callable | None = None,
+    top_k: int = TOP_K_CANDIDATES,
 ) -> InterviewPlan:
     weights = {item.competency_id: item.weight for item in target.required_competencies}
     rank = (
@@ -368,7 +511,36 @@ def _build_plan(
             warnings=warnings,
         )
 
-    selected = _coverage(pools, weights, gaps, target.duration_min)
+    contextualized: dict[str, str] = {}
+    selected: dict[str, list[Question]] = {}
+    if generate is not None:
+        llm_result = _select_with_llm(
+            target,
+            weights,
+            gaps,
+            names or {},
+            ranked_pools if ranked_pools is not None else pools,
+            jd_quotes or {},
+            generate,
+            top_k,
+        )
+        if llm_result is not None:
+            selected, contextualized = llm_result
+            remaining = target.duration_min - sum(map(_minutes, selected.values()))
+            if remaining > 0:
+                used = {
+                    _identity(q) for items in selected.values() for q in items
+                }
+                uncovered_pools = {
+                    key: [q for q in pools[key] if _identity(q) not in used]
+                    for key in weights
+                    if key not in selected
+                }
+                extra_cov = _coverage(uncovered_pools, weights, gaps, remaining)
+                selected.update(extra_cov)
+
+    if not selected:
+        selected = _coverage(pools, weights, gaps, target.duration_min)
     remaining = target.duration_min - sum(map(_minutes, selected.values()))
     spare = _expand(selected, pools, weights, gaps, remaining)
     missing = [key for key in weights if key not in selected]
@@ -384,7 +556,9 @@ def _build_plan(
         role=target.role,
         level=target.target_level,
         duration_min=target.duration_min,
-        sections=_sections(selected, weights, gaps, spare),
+        sections=_sections(
+            selected, weights, gaps, spare, contextualized=contextualized
+        ),
         uncovered_competencies=missing,
         warnings=warnings,
     )

@@ -1,3 +1,4 @@
+from contextlib import nullcontext
 from types import SimpleNamespace
 
 import pytest
@@ -8,6 +9,7 @@ from mocktrics.api.accounts import require_user
 from mocktrics.api.app import app
 from mocktrics.api.questions import Catalog
 from mocktrics.knowledge.schemas import Question
+from mocktrics.planner_llm import PlannerChoice, SectionChoice, SelectionDraft
 
 
 def question(key, competency, minutes, difficulty="easy", **changes):
@@ -55,10 +57,11 @@ def client(monkeypatch):
 
     def retrieve(request):
         assert request.role == "backend"
-        assert request.query == request.competency.split(".")[1]
+        assert request.query.startswith(request.competency.split(".")[1])
         return ["unknown", "wrong", "easy", "easy", "copy", "hard", "second", "third"]
 
     monkeypatch.setattr(plans, "retrieve_ids", retrieve)
+    monkeypatch.setattr(plans, "_planner_generate", lambda: nullcontext(None))
     with TestClient(app, headers={"origin": origin}) as session:
         assert session.post("/api/plans", json={}).status_code == 401
         app.dependency_overrides[require_user] = lambda: SimpleNamespace(role="admin")
@@ -109,15 +112,70 @@ def profile_body():
     }
 
 
-def test_profile_maximizes_coverage_then_weight_and_gap(client):
+def test_profile_maximizes_coverage_then_weight_and_gap(client, monkeypatch):
+    queries = []
+
+    def capture_retrieve(request):
+        queries.append(request.query)
+        return ["unknown", "wrong", "easy", "easy", "copy", "hard", "second", "third"]
+
+    monkeypatch.setattr(plans, "retrieve_ids", capture_retrieve)
     body = profile_body()
     response = client.post("/api/plans", json=body)
     assert "private_marker" not in response.text
+    assert all("private_marker" in q for q in queries)
     assert response.json()["uncovered_competencies"] == ["backend.b"]
     assert response.json()["sections"][1]["gap_to_probe"]
     body["duration_min"] = 8
     plan = client.post("/api/plans", json=body).json()
     assert plan["uncovered_competencies"] == ["backend.a"]
+
+
+def test_profile_llm_selection_and_contextualization(client, monkeypatch):
+    def fake_generate(payload, schema, *, task=""):
+        assert "private_marker" in payload
+        assert "<jd_quote>" in payload
+        return SelectionDraft(
+            sections=[
+                SectionChoice(
+                    competency_id="backend.a",
+                    choices=[
+                        PlannerChoice(
+                            question_id="easy",
+                            contextualized_text=(
+                                "Trong hệ thống backend xử lý đơn hàng, bạn giải thích easy như thế nào?"
+                            ),
+                        )
+                    ],
+                ),
+                SectionChoice(
+                    competency_id="backend.c",
+                    choices=[
+                        PlannerChoice(
+                            question_id="third",
+                            contextualized_text=None,
+                        )
+                    ],
+                ),
+            ]
+        )
+
+    monkeypatch.setattr(plans, "_planner_generate", lambda: nullcontext(fake_generate))
+    response = client.post("/api/plans", json=profile_body())
+    assert response.status_code == 200
+    plan = response.json()
+    assert sum(s["time_budget_min"] for s in plan["sections"]) == 7
+    first_q = plan["sections"][0]["questions"][0]
+    second_q = plan["sections"][1]["questions"][0]
+    assert first_q["question_id"] == "easy"
+    assert first_q["source"] == "easy"
+    assert first_q["based_on"] == "easy"
+    assert first_q["original_text"] == "Explain easy?"
+    assert "hệ thống backend xử lý đơn hàng" in first_q["text"]
+    assert second_q["question_id"] == "third"
+    assert second_q["based_on"] is None
+    assert second_q["original_text"] is None
+    assert second_q["text"] == "Explain third?"
 
 
 def test_short_session_and_manual_scope(client):
