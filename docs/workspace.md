@@ -31,14 +31,13 @@ The keyword filters use the authenticated public catalog. Semantic mode requires
 
 ## Container alternative
 
-Stop host processes on ports 3000 and 8001 before starting the containers. Prepare the [retrieval index](retrieval.md) and [privacy model](profiling.md) on the host. Create `.runtime` with restricted access and allow the migration container (UID 10001) to write there on first setup.
+Stop host processes on ports 3000 and 8001 before starting the containers. Prepare the [retrieval index](retrieval.md) on the host (PII redaction uses deterministic local regex and requires no external model mount). Create `.runtime` with restricted access and allow the migration container (UID 10001) to write there on first setup.
 
-Set `JINA_CACHE` and `NER_CACHE` to absolute paths to the complete model directories. Keep the Hugging Face cache structure, including snapshots, refs and any referenced blobs. The API mounts both directories read-only and loads models offline. For a standard Windows cache, set these variables in the PowerShell session running Compose.
+Set `JINA_CACHE` to the absolute path of the complete Jina Hugging Face cache directory (preserving `snapshots`, `refs`, and `blobs`). The API mounts it read-only and loads the encoder offline. For a standard Windows cache, set this variable in the PowerShell session running Compose:
 
 ```powershell
 $hub = "$HOME/.cache/huggingface/hub"
 $env:JINA_CACHE = "$hub/models--jinaai--jina-embeddings-v5-text-nano"
-$env:NER_CACHE = "$hub/models--Horizon-Labs--pii-redactor-small"
 ```
 
 By default the API receives the application runtime login and the public RAG reader. Model and grading credentials configured for host commands stay outside the container. To enable model processing, set `DOCKER_OPENAI_BASE_URL` to a trusted HTTPS endpoint reachable from the container, plus `DOCKER_OPENAI_API_KEY` and `DOCKER_FLIGHT_MODEL`. Container localhost points to the container itself. Live calls may incur costs. Configure both token rates in [the example settings](../.env.example) for cost estimates.

@@ -1,33 +1,30 @@
 # Mocktrics roadmap
 
-The current product is [candidate practice](practice.md). The enterprise milestones below document its development history. Recruitment is disabled.
+The active product is the [candidate practice & admin workspace](practice.md). Legacy recruitment endpoints are unmounted while historical schema rows remain preserved.
 
-The enterprise track covers UC-01 through UC-08. Phases 1 through 11 are implemented on the backend. Phase 4 still needs the 20-CV competency benchmark. Phases 9 and 10 need a matched human-scored benchmark and live model evaluation. Each later phase starts with a review of the relevant legacy behavior and its tests. Record expected results before refactoring, verify failures as well as successful cases, then document any changes.
+## Implementation & evaluation status (UC-01 – UC-08)
 
-| Phase | Scope | Acceptance evidence |
+| Phase | Scope | Status & acceptance evidence |
 | --- | --- | --- |
-| 01 | Knowledge base | Filtered catalog, validated links, public access tests and offline CLI |
-| 02 | Application foundation | 9Router structured output, redaction, tool permissions, JSONL traces, SQLite audit and offline evaluation |
-| 03 | Retrieval | [Hybrid search](retrieval.md), filtered results and isolated PostgreSQL readers |
-| 04 | [UC-01 profiling](profiling.md) | Evidence from the JD and masked CV for a candidate-selected role and level |
-| 05 | [UC-02 planning](architecture.md#phase-5-interview-planning) | Time-bounded plan referencing approved questions and reporting coverage gaps |
-| 06 | [UC-03 interviewing](interview.md) | Consent before recording, bounded follow-ups and structured transcripts |
-| 07 | [UC-07 sessions](interview.md#uc-07-session-controls) | Pause, resume, compaction, retention and deletion tests |
-| 08 | [UC-04 coding](coding.md) | Isolated execution, resource limits and hidden-test confidentiality |
-| 09 | [UC-05 grading](grading.md) | Evidence-linked scores, missing evidence handling and offline paired checks |
-| 10 | [UC-06 council](council.md) | Independent grades, bounded justification, agreement and traceable votes |
-| 11 | [UC-08 recruitment](recruitment.md) | Shared postings, invitations, online interviews and audited human decisions |
-| 12 | [Integration and delivery](delivery.md) | Browser and API checks, paired live evaluation, capacity comparison and release gates |
+| 01 | Knowledge base | **Implemented** · 545 Vietnamese questions, 19 competencies/rubrics, 10 coding tasks × 30 hidden tests (`mocktrics validate-knowledge`) |
+| 02 | Application foundation | **Implemented** · 9Router structured JSON, regex PII masking, `ToolRunner` RBAC, JSONL traces, SQLite audit (`evals.run`) |
+| 03 | Retrieval | **Implemented & evaluated** · [Hybrid pgvector + BM25 RRF](retrieval.md), 50-query benchmark (`evals/retrieval/report.md`: filtered Recall@5 = 100%, MRR@5 = 0.943; unfiltered Recall@5 = 96%, MRR@5 = 0.882) |
+| 04 | [UC-01 profiling](profiling.md) | **Implemented & evaluated** · Parallel LangGraph JD/CV analysis (`evals/uc01/report.md`: PII 47/47, Evidence F1 = 0.931) |
+| 05 | [UC-02 planning](architecture.md#phase-5-interview-planning) | **Implemented & evaluated** · Hybrid + LLM planner & 1–1 JD contextualization (`evals/uc02/report.md`, `evals/contextualize/report.md`: 20/20 valid, 4.80/5 JD alignment) |
+| 06 | [UC-03 interviewing](interview.md) | **Implemented & evaluated** · 6-node LangGraph agent loop (`evals/uc03/report.md`: E01 100%, E02 tool success 100%, E03 4.38/5) |
+| 07 | [UC-07 sessions](interview.md#uc-07-session-controls) | **Implemented** · Pause, resume, early end, compaction, 90-day retention & deletion (unit/API tests; formal eval suite pending) |
+| 08 | [UC-04 coding](coding.md) | **Implemented & evaluated** · 7-layer Docker sandbox (`evals/uc04/report.md`: 30/30 parity, 13/13 isolation probes blocked, 0 hidden-test leaks) |
+| 09 | [UC-05 grading](grading.md) | **Implemented & evaluated** · Evidence-grounded rubric scorer (`evals/uc05/report.md`: MAE 0.452, 92.9% within ±1, 100% verbatim quotes; 14/40 gold answers so far) |
+| 10 | [UC-06 council](council.md) | **Implemented & evaluated** · 3-perspective council + deterministic moderation (`evals/uc06/report.md`: MAE 0.429, ICC(2,1) 0.691) |
+| 11 | [UC-08 coaching & memory](practice.md) | **Implemented** · Per-answer STAR feedback & long-term candidate competency memory (`tests/test_memory_coaching.py`; formal eval suite pending; legacy [recruitment](recruitment.md) disabled) |
+| 12 | [Integration & delivery](delivery.md) | **Implemented** · Docker Compose, isolated PostgreSQL tests, browser E2E, release checks |
 
-## Staff workspace
+## Current corpus scope
 
-The [staff interface and API](workspace.md) support authentication, account administration, a public knowledge dashboard and interview question search. The dashboard reports bank coverage only. Stateless JD and CV analysis is available on the host. The [recruitment workspace](recruitment.md) connects planning, invited text interviews, grading and human review. Coding and standalone session controls remain API-only.
+| Role | Easy | Medium | Hard | Total questions | Coding tasks |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Backend | 124 | 156 | 49 | 329 | 8 Python + 2 JS (role-independent) |
+| Frontend | 108 | 108 | 0 | 216 | *(shared pool, 7 Easy / 3 Medium)* |
+| **Total** | **232** | **264** | **49** | **545** | **10 tasks (300 hidden tests)** |
 
-## Phase 1 scope
-
-| Role | Intern questions | Junior questions | Coding tasks |
-| --- | ---: | ---: | ---: |
-| Backend | 75 | 74 | 3 |
-| Frontend | 27 | 27 | 2 |
-
-The selected subset has 203 Vietnamese questions across 19 competencies. The five coding exercises include no Frontend Junior task. This scope intentionally falls short of the original course targets of three roles, four levels and ten exercises. Do not relabel exercises or invent missing records to fill gaps.
+The corpus covers **Backend** and **Frontend** across **Intern** and **Junior** target levels with **19 competencies** (v1.3) and **19 private rubrics** (v1.0). Do not relabel exercises or invent missing records to fill gaps.
