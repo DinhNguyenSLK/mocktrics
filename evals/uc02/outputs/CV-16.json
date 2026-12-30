@@ -1,0 +1,1199 @@
+{
+  "cv_id": "CV-16",
+  "jd_id": "JD-08",
+  "role": "frontend",
+  "target_level": "junior",
+  "deterministic_30m": {
+    "metrics": {
+      "engine": "deterministic",
+      "duration_min": 30,
+      "total_est_minutes": 30,
+      "total_section_budget_min": 30,
+      "utilization": 1.0,
+      "question_count": 16,
+      "requested_competencies": 7,
+      "covered_competencies": 7,
+      "uncovered_competencies": 0,
+      "competency_coverage": 1.0,
+      "requested_gaps": 2,
+      "covered_gaps": 2,
+      "gap_coverage": 1.0,
+      "gap_minutes_share": 0.2333,
+      "budget_ok": true,
+      "grounding_ok": true,
+      "no_duplicates": true,
+      "partition_ok": true,
+      "engine_valid": true,
+      "contextualized_count": 0,
+      "contextualized_valid_count": 0,
+      "contextualized_jd_aligned_count": 0,
+      "contextualized_base_grounded_count": 0,
+      "latency_ms": 3368.96,
+      "violations": [],
+      "contextualized_samples": []
+    },
+    "plan": {
+      "role": "frontend",
+      "level": "junior",
+      "duration_min": 30,
+      "coding_budget_min": 0,
+      "coding_difficulty": null,
+      "sections": [
+        {
+          "competency_id": "frontend.programming_fundamentals",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 7,
+          "questions": [
+            {
+              "question_id": "FE-PF-INTERN-B03-02-VI",
+              "competency_id": "frontend.programming_fundamentals",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Trong dự án frontend, vai trò của ESLint khác với Prettier ở điểm nào?",
+              "follow_up_hints": [
+                "Khi dùng cả hai công cụ trong cùng dự án, cần lưu ý điều gì trong cấu hình?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PF-INTERN-B03-02-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-PF-INTERN-B03-01-VI",
+              "competency_id": "frontend.programming_fundamentals",
+              "role": "frontend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 3,
+              "text": "PR đầu tiên của bạn bị CI báo lỗi ESLint và Prettier, trong khi tính năng chạy được. Bạn sẽ xử lý thế nào để PR tuân thủ quy ước và cấu trúc dự án?",
+              "follow_up_hints": [
+                "Bạn tìm quy ước của dự án ở đâu?",
+                "Bạn xác nhận PR đã sẵn sàng bằng cách nào?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PF-INTERN-B03-01-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-PF-INTERN-B01-01-VI",
+              "competency_id": "frontend.programming_fundamentals",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 3,
+              "text": "Danh sách sản phẩm hợp lệ có name là chuỗi và active là boolean. Bạn lấy tên các sản phẩm có active bằng true bằng những bước JavaScript nào, và kết quả là gì khi danh sách rỗng?",
+              "follow_up_hints": [
+                "Bạn minh họa kết quả với ba sản phẩm cụ thể thế nào?",
+                "Bạn kiểm chứng cách xử lý của mình ra sao?"
+              ],
+              "version": 2,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PF-INTERN-B01-01-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.ui_fundamentals",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 6,
+          "questions": [
+            {
+              "question_id": "FE-UI-INTERN-B02-03-VI",
+              "competency_id": "frontend.ui_fundamentals",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Trong CSS Box Model, sự khác biệt cơ bản giữa `padding` và `margin` là gì?",
+              "follow_up_hints": [
+                "Màu nền (`background-color`) của phần tử sẽ hiển thị ở vùng `padding` hay vùng `margin`?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-UI-INTERN-B02-03-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-UI-INTERN-B01-01-VI",
+              "competency_id": "frontend.ui_fundamentals",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 3,
+              "text": "Thiết kế có thanh điều hướng và lưới thẻ sản phẩm ba cột. Bạn chọn thẻ HTML và cách bố trí CSS thế nào để vừa đúng ngữ nghĩa vừa sát thiết kế?",
+              "follow_up_hints": [
+                "Bạn kiểm tra kết quả dựng giao diện bằng cách nào?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-UI-INTERN-B01-01-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-UI-INTERN-B01-03-VI",
+              "competency_id": "frontend.ui_fundamentals",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Sự khác biệt cốt lõi giữa CSS Flexbox và CSS Grid trong việc bố trí giao diện là gì?",
+              "follow_up_hints": [
+                "Hãy nêu một ví dụ bố cục phù hợp với Flexbox và một ví dụ phù hợp với CSS Grid."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-UI-INTERN-B01-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.component_design",
+          "weight": 0.85,
+          "gap_to_probe": false,
+          "time_budget_min": 3,
+          "questions": [
+            {
+              "question_id": "FE-CD-INTERN-B03-03-VI",
+              "competency_id": "frontend.component_design",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Ngoài trường hợp giao diện bị lặp lại ở nhiều nơi, dấu hiệu nào cho thấy một component đơn lẻ đã đến lúc nên tách nhỏ?",
+              "follow_up_hints": [
+                "Việc một phần giao diện nhỏ bên trong thay đổi state liên tục có gợi ý gì về việc tách component không?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-CD-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-CD-INTERN-B03-02-VI",
+              "competency_id": "frontend.component_design",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Việc tách component quá nhỏ hoặc quá sớm khi đoạn giao diện chưa thực sự lặp lại có thể gây ra nhược điểm gì?",
+              "follow_up_hints": [
+                "Khi nào thì nên giữ đoạn giao diện trong component hiện tại thay vì tách ngay?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-CD-INTERN-B03-02-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.state_management",
+          "weight": 0.85,
+          "gap_to_probe": false,
+          "time_budget_min": 4,
+          "questions": [
+            {
+              "question_id": "FE-SM-INTERN-B03-04-VI",
+              "competency_id": "frontend.state_management",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Khi gửi dữ liệu JSON lên API bằng `fetch()`, vì sao cần đặt header `Content-Type: application/json`?",
+              "follow_up_hints": [
+                "Ngoài header này, dữ liệu object JavaScript cần xử lý gì trước khi đưa vào `body` của `fetch()`?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-SM-INTERN-B03-04-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-SM-INTERN-B01-01-VI",
+              "competency_id": "frontend.state_management",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 3,
+              "text": "Một ô tìm kiếm nhận tiêu đề từ cha và giữ nội dung đang gõ. Đâu là props, đâu là state, và sự kiện nhập liệu nên làm gì?",
+              "follow_up_hints": [
+                "Giao diện nhận giá trị mới qua luồng nào?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-SM-INTERN-B01-01-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.automated_testing",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 3,
+          "questions": [
+            {
+              "question_id": "FE-AT-INTERN-B02-02-VI",
+              "competency_id": "frontend.automated_testing",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Mục đích chính của việc chạy bộ kiểm thử tự động có sẵn trên máy cục bộ trước khi tạo pull request là gì?",
+              "follow_up_hints": [
+                "Nếu dự án đã có CI tự chạy test khi mở PR, việc chạy trước ở máy cục bộ vẫn mang lại lợi ích gì?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-AT-INTERN-B02-02-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-AT-INTERN-B01-04-VI",
+              "competency_id": "frontend.automated_testing",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Trong unit test JavaScript như Jest hoặc Vitest, sự khác biệt chính giữa `toBe` và `toEqual` khi kiểm tra kết quả là gì?",
+              "follow_up_hints": [
+                "Điều gì xảy ra nếu bạn dùng `toBe` để so sánh hai mảng có cùng phần tử nhưng được tạo mới khác nhau?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-AT-INTERN-B01-04-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.performance_optimization",
+          "weight": 0.55,
+          "gap_to_probe": true,
+          "time_budget_min": 4,
+          "questions": [
+            {
+              "question_id": "FE-PO-INTERN-B02-03-VI",
+              "competency_id": "frontend.performance_optimization",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Vì sao tệp CSS thường được coi là tài nguyên chặn hiển thị (render-blocking resource) của trình duyệt?",
+              "follow_up_hints": [
+                "Điều gì xảy ra với thời điểm hiển thị đầu tiên nếu tệp CSS ban đầu quá nặng?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PO-INTERN-B02-03-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-PO-INTERN-B03-01-VI",
+              "competency_id": "frontend.performance_optimization",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 3,
+              "text": "Trang có một ảnh chính đầu màn hình và 40 ảnh phía dưới. Bạn áp dụng nén và lazy loading thế nào để giảm tải mà không làm ảnh chính xuất hiện muộn?",
+              "follow_up_hints": [
+                "Bạn xác nhận cải thiện trên kết nối chậm thế nào?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PO-INTERN-B03-01-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.communication_collaboration",
+          "weight": 0.45,
+          "gap_to_probe": true,
+          "time_budget_min": 3,
+          "questions": [
+            {
+              "question_id": "FE-CC-INTERN-B03-02-VI",
+              "competency_id": "frontend.communication_collaboration",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Mục đích chính của quy trình Code Review trước khi gộp (merge) pull request là gì?",
+              "follow_up_hints": [
+                "Ngoài việc tìm lỗi, Code Review còn mang lại lợi ích gì cho chính người viết code và cả nhóm?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-CC-INTERN-B03-02-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-CC-INTERN-B03-04-VI",
+              "competency_id": "frontend.communication_collaboration",
+              "role": "frontend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Khi nhận một góp ý trong Code Review mà bạn chưa hiểu rõ lý do hoặc thấy có cách làm khác hợp lý hơn, bạn nên phản hồi như thế nào?",
+              "follow_up_hints": [
+                "Nếu bình luận qua lại trên PR bắt đầu kéo dài và khó hiểu, bạn sẽ làm gì để chốt nhanh?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-CC-INTERN-B03-04-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        }
+      ],
+      "uncovered_competencies": [],
+      "warnings": []
+    }
+  },
+  "deterministic_10m": {
+    "metrics": {
+      "engine": "deterministic",
+      "duration_min": 10,
+      "total_est_minutes": 10,
+      "total_section_budget_min": 10,
+      "utilization": 1.0,
+      "question_count": 8,
+      "requested_competencies": 7,
+      "covered_competencies": 7,
+      "uncovered_competencies": 0,
+      "competency_coverage": 1.0,
+      "requested_gaps": 2,
+      "covered_gaps": 2,
+      "gap_coverage": 1.0,
+      "gap_minutes_share": 0.2,
+      "budget_ok": true,
+      "grounding_ok": true,
+      "no_duplicates": true,
+      "partition_ok": true,
+      "engine_valid": true,
+      "contextualized_count": 0,
+      "contextualized_valid_count": 0,
+      "contextualized_jd_aligned_count": 0,
+      "contextualized_base_grounded_count": 0,
+      "latency_ms": 374.03,
+      "violations": [],
+      "contextualized_samples": []
+    },
+    "plan": {
+      "role": "frontend",
+      "level": "junior",
+      "duration_min": 10,
+      "coding_budget_min": 0,
+      "coding_difficulty": null,
+      "sections": [
+        {
+          "competency_id": "frontend.programming_fundamentals",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 4,
+          "questions": [
+            {
+              "question_id": "FE-PF-INTERN-B03-02-VI",
+              "competency_id": "frontend.programming_fundamentals",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Trong dự án frontend, vai trò của ESLint khác với Prettier ở điểm nào?",
+              "follow_up_hints": [
+                "Khi dùng cả hai công cụ trong cùng dự án, cần lưu ý điều gì trong cấu hình?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PF-INTERN-B03-02-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-PF-INTERN-B03-01-VI",
+              "competency_id": "frontend.programming_fundamentals",
+              "role": "frontend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 3,
+              "text": "PR đầu tiên của bạn bị CI báo lỗi ESLint và Prettier, trong khi tính năng chạy được. Bạn sẽ xử lý thế nào để PR tuân thủ quy ước và cấu trúc dự án?",
+              "follow_up_hints": [
+                "Bạn tìm quy ước của dự án ở đâu?",
+                "Bạn xác nhận PR đã sẵn sàng bằng cách nào?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PF-INTERN-B03-01-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.ui_fundamentals",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-UI-INTERN-B02-03-VI",
+              "competency_id": "frontend.ui_fundamentals",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Trong CSS Box Model, sự khác biệt cơ bản giữa `padding` và `margin` là gì?",
+              "follow_up_hints": [
+                "Màu nền (`background-color`) của phần tử sẽ hiển thị ở vùng `padding` hay vùng `margin`?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-UI-INTERN-B02-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.component_design",
+          "weight": 0.85,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-CD-INTERN-B03-03-VI",
+              "competency_id": "frontend.component_design",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Ngoài trường hợp giao diện bị lặp lại ở nhiều nơi, dấu hiệu nào cho thấy một component đơn lẻ đã đến lúc nên tách nhỏ?",
+              "follow_up_hints": [
+                "Việc một phần giao diện nhỏ bên trong thay đổi state liên tục có gợi ý gì về việc tách component không?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-CD-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.state_management",
+          "weight": 0.85,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-SM-INTERN-B03-04-VI",
+              "competency_id": "frontend.state_management",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Khi gửi dữ liệu JSON lên API bằng `fetch()`, vì sao cần đặt header `Content-Type: application/json`?",
+              "follow_up_hints": [
+                "Ngoài header này, dữ liệu object JavaScript cần xử lý gì trước khi đưa vào `body` của `fetch()`?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-SM-INTERN-B03-04-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.automated_testing",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-AT-INTERN-B02-02-VI",
+              "competency_id": "frontend.automated_testing",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Mục đích chính của việc chạy bộ kiểm thử tự động có sẵn trên máy cục bộ trước khi tạo pull request là gì?",
+              "follow_up_hints": [
+                "Nếu dự án đã có CI tự chạy test khi mở PR, việc chạy trước ở máy cục bộ vẫn mang lại lợi ích gì?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-AT-INTERN-B02-02-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.performance_optimization",
+          "weight": 0.55,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-PO-INTERN-B02-03-VI",
+              "competency_id": "frontend.performance_optimization",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Vì sao tệp CSS thường được coi là tài nguyên chặn hiển thị (render-blocking resource) của trình duyệt?",
+              "follow_up_hints": [
+                "Điều gì xảy ra với thời điểm hiển thị đầu tiên nếu tệp CSS ban đầu quá nặng?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PO-INTERN-B02-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.communication_collaboration",
+          "weight": 0.45,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-CC-INTERN-B03-02-VI",
+              "competency_id": "frontend.communication_collaboration",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Mục đích chính của quy trình Code Review trước khi gộp (merge) pull request là gì?",
+              "follow_up_hints": [
+                "Ngoài việc tìm lỗi, Code Review còn mang lại lợi ích gì cho chính người viết code và cả nhóm?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-CC-INTERN-B03-02-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        }
+      ],
+      "uncovered_competencies": [],
+      "warnings": []
+    }
+  },
+  "hybrid_llm_30m": {
+    "metrics": {
+      "engine": "hybrid_llm",
+      "duration_min": 30,
+      "total_est_minutes": 30,
+      "total_section_budget_min": 30,
+      "utilization": 1.0,
+      "question_count": 10,
+      "requested_competencies": 7,
+      "covered_competencies": 7,
+      "uncovered_competencies": 0,
+      "competency_coverage": 1.0,
+      "requested_gaps": 2,
+      "covered_gaps": 2,
+      "gap_coverage": 1.0,
+      "gap_minutes_share": 0.1333,
+      "budget_ok": true,
+      "grounding_ok": true,
+      "no_duplicates": true,
+      "partition_ok": true,
+      "engine_valid": true,
+      "contextualized_count": 0,
+      "contextualized_valid_count": 0,
+      "contextualized_jd_aligned_count": 0,
+      "contextualized_base_grounded_count": 0,
+      "latency_ms": 13903.13,
+      "violations": [],
+      "contextualized_samples": []
+    },
+    "plan": {
+      "role": "frontend",
+      "level": "junior",
+      "duration_min": 30,
+      "coding_budget_min": 0,
+      "coding_difficulty": null,
+      "sections": [
+        {
+          "competency_id": "frontend.programming_fundamentals",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 6,
+          "questions": [
+            {
+              "question_id": "FE-PF-INTERN-B03-01-VI",
+              "competency_id": "frontend.programming_fundamentals",
+              "role": "frontend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 3,
+              "text": "PR đầu tiên của bạn bị CI báo lỗi ESLint và Prettier, trong khi tính năng chạy được. Bạn sẽ xử lý thế nào để PR tuân thủ quy ước và cấu trúc dự án?",
+              "follow_up_hints": [
+                "Bạn tìm quy ước của dự án ở đâu?",
+                "Bạn xác nhận PR đã sẵn sàng bằng cách nào?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PF-INTERN-B03-01-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-PF-JUNIOR-B02-04-VI",
+              "competency_id": "frontend.programming_fundamentals",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "medium",
+              "est_minutes": 3,
+              "text": "Khi viết hàm `async/await` gọi API có giới hạn thời gian chờ bằng `AbortController` và `setTimeout`, bạn tổ chức khối `try/catch/finally` như thế nào để tránh rò rỉ timer và xử lý đúng lỗi timeout?",
+              "follow_up_hints": [
+                "Nếu hàm gọi API cần phân biệt giữa lỗi quá thời gian chờ và lỗi hủy từ bên ngoài, bạn đánh dấu nguyên nhân ra sao?",
+                "Bạn xử lý thế nào nếu API trả về mã `204 No Content` khi hàm chung đang gọi `response.json()`?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PF-JUNIOR-B02-04-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.ui_fundamentals",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 7,
+          "questions": [
+            {
+              "question_id": "FE-UI-INTERN-B01-01-VI",
+              "competency_id": "frontend.ui_fundamentals",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 3,
+              "text": "Thiết kế có thanh điều hướng và lưới thẻ sản phẩm ba cột. Bạn chọn thẻ HTML và cách bố trí CSS thế nào để vừa đúng ngữ nghĩa vừa sát thiết kế?",
+              "follow_up_hints": [
+                "Bạn kiểm tra kết quả dựng giao diện bằng cách nào?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-UI-INTERN-B01-01-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-UI-JUNIOR-B02-01-VI",
+              "competency_id": "frontend.ui_fundamentals",
+              "role": "frontend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "medium",
+              "est_minutes": 4,
+              "text": "Form đăng ký chỉ dùng placeholder làm nhãn, báo lỗi bằng màu đỏ và không thấy vị trí focus. Bạn sẽ sửa và kiểm chứng khả năng tiếp cận thế nào?",
+              "follow_up_hints": [
+                "Bạn thử luồng hoàn thành form ra sao?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-UI-JUNIOR-B02-01-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.component_design",
+          "weight": 0.85,
+          "gap_to_probe": false,
+          "time_budget_min": 4,
+          "questions": [
+            {
+              "question_id": "FE-CD-JUNIOR-B02-01-VI",
+              "competency_id": "frontend.component_design",
+              "role": "frontend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "medium",
+              "est_minutes": 4,
+              "text": "Hai component có giao diện khác nhau nhưng cùng tải và lọc danh sách đơn hàng. Bạn dùng custom hook hoặc composable để chia sẻ logic thế nào?",
+              "follow_up_hints": [
+                "Bạn kiểm tra logic tách ra bằng cách nào?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-CD-JUNIOR-B02-01-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.state_management",
+          "weight": 0.85,
+          "gap_to_probe": false,
+          "time_budget_min": 4,
+          "questions": [
+            {
+              "question_id": "FE-SM-JUNIOR-B02-01-VI",
+              "competency_id": "frontend.state_management",
+              "role": "frontend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "medium",
+              "est_minutes": 4,
+              "text": "Trang tìm kiếm phải giữ từ khóa, bộ lọc và trang hiện tại khi tải lại, chia sẻ link hoặc bấm Back. Bạn đặt state và đồng bộ URL thế nào?",
+              "follow_up_hints": [
+                "Bạn thử chuỗi thao tác nào để kiểm tra lịch sử trình duyệt?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-SM-JUNIOR-B02-01-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.automated_testing",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 5,
+          "questions": [
+            {
+              "question_id": "FE-AT-INTERN-B02-02-VI",
+              "competency_id": "frontend.automated_testing",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Mục đích chính của việc chạy bộ kiểm thử tự động có sẵn trên máy cục bộ trước khi tạo pull request là gì?",
+              "follow_up_hints": [
+                "Nếu dự án đã có CI tự chạy test khi mở PR, việc chạy trước ở máy cục bộ vẫn mang lại lợi ích gì?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-AT-INTERN-B02-02-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-AT-JUNIOR-B02-01-VI",
+              "competency_id": "frontend.automated_testing",
+              "role": "frontend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "medium",
+              "est_minutes": 4,
+              "text": "Bạn dùng MSW để kiểm thử màn hình lấy danh sách qua API trong CI. Bạn tổ chức phản hồi giả lập và cách ly từng test thế nào?",
+              "follow_up_hints": [
+                "Bạn phát hiện test vô tình gọi mạng thật thế nào?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-AT-JUNIOR-B02-01-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.performance_optimization",
+          "weight": 0.55,
+          "gap_to_probe": true,
+          "time_budget_min": 3,
+          "questions": [
+            {
+              "question_id": "FE-PO-JUNIOR-B01-02-VI",
+              "competency_id": "frontend.performance_optimization",
+              "role": "frontend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "medium",
+              "est_minutes": 3,
+              "text": "Khi áp dụng route-based code splitting với `React.lazy` và `Suspense`, bạn xử lý tình huống trình duyệt không tải được chunk do mất mạng hoặc do bản deploy mới như thế nào?",
+              "follow_up_hints": [
+                "Bạn nên đặt ranh giới `Suspense` và `ErrorBoundary` ở cấp nào để thanh điều hướng chung không bị biến mất khi lỗi tải một trang?",
+                "Vì sao ngay sau một đợt deploy mới, người dùng đang mở tab cũ lại dễ gặp lỗi không tìm thấy file chunk?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PO-JUNIOR-B01-02-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.communication_collaboration",
+          "weight": 0.45,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-CC-INTERN-B02-04-VI",
+              "competency_id": "frontend.communication_collaboration",
+              "role": "frontend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Vì sao sau khi trao đổi trực tiếp để chốt yêu cầu giao diện với Designer hoặc mentor, bạn nên ghi nhận lại kết luận ngắn gọn trên ticket hoặc bình luận thiết kế?",
+              "follow_up_hints": [
+                "Điều gì có thể xảy ra ở bước nghiệm thu QA nếu các thỏa thuận miệng không được ghi lại?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-CC-INTERN-B02-04-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        }
+      ],
+      "uncovered_competencies": [],
+      "warnings": []
+    }
+  },
+  "hybrid_llm_10m": {
+    "metrics": {
+      "engine": "hybrid_llm",
+      "duration_min": 10,
+      "total_est_minutes": 10,
+      "total_section_budget_min": 10,
+      "utilization": 1.0,
+      "question_count": 8,
+      "requested_competencies": 7,
+      "covered_competencies": 7,
+      "uncovered_competencies": 0,
+      "competency_coverage": 1.0,
+      "requested_gaps": 2,
+      "covered_gaps": 2,
+      "gap_coverage": 1.0,
+      "gap_minutes_share": 0.2,
+      "budget_ok": true,
+      "grounding_ok": true,
+      "no_duplicates": true,
+      "partition_ok": true,
+      "engine_valid": true,
+      "contextualized_count": 0,
+      "contextualized_valid_count": 0,
+      "contextualized_jd_aligned_count": 0,
+      "contextualized_base_grounded_count": 0,
+      "latency_ms": 5198.02,
+      "violations": [],
+      "contextualized_samples": []
+    },
+    "plan": {
+      "role": "frontend",
+      "level": "junior",
+      "duration_min": 10,
+      "coding_budget_min": 0,
+      "coding_difficulty": null,
+      "sections": [
+        {
+          "competency_id": "frontend.programming_fundamentals",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 4,
+          "questions": [
+            {
+              "question_id": "FE-PF-INTERN-B03-02-VI",
+              "competency_id": "frontend.programming_fundamentals",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Trong dự án frontend, vai trò của ESLint khác với Prettier ở điểm nào?",
+              "follow_up_hints": [
+                "Khi dùng cả hai công cụ trong cùng dự án, cần lưu ý điều gì trong cấu hình?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PF-INTERN-B03-02-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "FE-PF-INTERN-B03-01-VI",
+              "competency_id": "frontend.programming_fundamentals",
+              "role": "frontend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 3,
+              "text": "PR đầu tiên của bạn bị CI báo lỗi ESLint và Prettier, trong khi tính năng chạy được. Bạn sẽ xử lý thế nào để PR tuân thủ quy ước và cấu trúc dự án?",
+              "follow_up_hints": [
+                "Bạn tìm quy ước của dự án ở đâu?",
+                "Bạn xác nhận PR đã sẵn sàng bằng cách nào?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PF-INTERN-B03-01-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.ui_fundamentals",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-UI-INTERN-B02-03-VI",
+              "competency_id": "frontend.ui_fundamentals",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Trong CSS Box Model, sự khác biệt cơ bản giữa `padding` và `margin` là gì?",
+              "follow_up_hints": [
+                "Màu nền (`background-color`) của phần tử sẽ hiển thị ở vùng `padding` hay vùng `margin`?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-UI-INTERN-B02-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.component_design",
+          "weight": 0.85,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-CD-INTERN-B03-03-VI",
+              "competency_id": "frontend.component_design",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Ngoài trường hợp giao diện bị lặp lại ở nhiều nơi, dấu hiệu nào cho thấy một component đơn lẻ đã đến lúc nên tách nhỏ?",
+              "follow_up_hints": [
+                "Việc một phần giao diện nhỏ bên trong thay đổi state liên tục có gợi ý gì về việc tách component không?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-CD-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.state_management",
+          "weight": 0.85,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-SM-INTERN-B03-04-VI",
+              "competency_id": "frontend.state_management",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Khi gửi dữ liệu JSON lên API bằng `fetch()`, vì sao cần đặt header `Content-Type: application/json`?",
+              "follow_up_hints": [
+                "Ngoài header này, dữ liệu object JavaScript cần xử lý gì trước khi đưa vào `body` của `fetch()`?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-SM-INTERN-B03-04-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.automated_testing",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-AT-INTERN-B02-02-VI",
+              "competency_id": "frontend.automated_testing",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Mục đích chính của việc chạy bộ kiểm thử tự động có sẵn trên máy cục bộ trước khi tạo pull request là gì?",
+              "follow_up_hints": [
+                "Nếu dự án đã có CI tự chạy test khi mở PR, việc chạy trước ở máy cục bộ vẫn mang lại lợi ích gì?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-AT-INTERN-B02-02-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.performance_optimization",
+          "weight": 0.55,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-PO-INTERN-B02-03-VI",
+              "competency_id": "frontend.performance_optimization",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Vì sao tệp CSS thường được coi là tài nguyên chặn hiển thị (render-blocking resource) của trình duyệt?",
+              "follow_up_hints": [
+                "Điều gì xảy ra với thời điểm hiển thị đầu tiên nếu tệp CSS ban đầu quá nặng?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-PO-INTERN-B02-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "frontend.communication_collaboration",
+          "weight": 0.45,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "FE-CC-INTERN-B03-02-VI",
+              "competency_id": "frontend.communication_collaboration",
+              "role": "frontend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Mục đích chính của quy trình Code Review trước khi gộp (merge) pull request là gì?",
+              "follow_up_hints": [
+                "Ngoài việc tìm lỗi, Code Review còn mang lại lợi ích gì cho chính người viết code và cả nhóm?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "FE-CC-INTERN-B03-02-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        }
+      ],
+      "uncovered_competencies": [],
+      "warnings": []
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "jd_id": "JD-04",
+  "mode": "live",
+  "inference": {
+    "role": "backend",
+    "detected_role_label": "Backend Developer",
+    "role_supported": true,
+    "role_reason": "JD tuyển lập trình viên Backend, với công việc phát triển API và truy vấn cơ sở dữ liệu.",
+    "role_quote": "Tham gia phát triển các endpoint API đơn giản theo tài liệu đặc tả có sẵn",
+    "level": "intern",
+    "detected_level_label": "Intern",
+    "level_source": "responsibility",
+    "level_mismatch": false,
+    "level_reason": "Công việc được thực hiện dưới sự hướng dẫn của trưởng nhóm, với phạm vi nhiệm vụ cơ bản.",
+    "level_quote": "theo tài liệu đặc tả có sẵn dưới sự hướng dẫn của trưởng nhóm",
+    "injection_detected": false,
+    "available_roles": [
+      "backend",
+      "frontend"
+    ]
+  },
+  "acceptable_levels": [
+    "intern",
+    "junior",
+    null
+  ],
+  "passed": true
+}

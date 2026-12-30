@@ -30,3 +30,29 @@ Thumbs.db
 *.log
 *.db
 *.sqlite3
+
+# Track only the curated knowledge corpus under data
+/data/*
+!/data/knowledge/
+/data/knowledge/*
+!/data/knowledge/SOURCES.md
+!/data/knowledge/public/
+!/data/knowledge/private/
+/data/knowledge/private/generation_audits/
+/data/knowledge/private/sample_answers/
+
+# Local traces and audit database
+/.runtime/
+
+# Web build, browser tests and TypeScript
+/web/node_modules/
+/web/.next/
+/web/next-env.d.ts
+/web/*.tsbuildinfo
+/web/test-results/
+/web/playwright-report/
+
+# Slidev presentation build artifacts
+/slides/node_modules/
+/slides/dist/
+/slides/public/diagrams/

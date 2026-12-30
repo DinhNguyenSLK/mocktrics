@@ -1,0 +1,53 @@
+{
+  "jd_id": "JD-08",
+  "role": "frontend",
+  "target_level_gold": "junior",
+  "level_explicit": true,
+  "language": "vi",
+  "expected_required_competencies": [
+    {
+      "competency_id": "frontend.programming_fundamentals",
+      "importance": "must_have",
+      "gold_quote_jd": "Phát triển tính năng giao diện bằng TypeScript (strict mode) và React, xử lý bất đồng bộ (async/await) an toàn với đầy đủ kiểm soát lỗi."
+    },
+    {
+      "competency_id": "frontend.ui_fundamentals",
+      "importance": "must_have",
+      "gold_quote_jd": "Dựng giao diện đáp ứng (responsive) chính xác theo Figma bằng Tailwind CSS, bảo đảm khả năng tiếp cận cơ bản (label biểu mẫu, độ tương phản màu, điều hướng bàn phím) và đầy đủ trạng thái loading/empty/error."
+    },
+    {
+      "competency_id": "frontend.component_design",
+      "importance": "must_have",
+      "gold_quote_jd": "Tách component tái sử dụng có giao diện props rõ ràng và tách biệt logic nghiệp vụ sang custom hooks."
+    },
+    {
+      "competency_id": "frontend.state_management",
+      "importance": "must_have",
+      "gold_quote_jd": "Quản lý trạng thái biểu mẫu phức tạp (validation), trạng thái tải API và đồng bộ bộ lọc/phân trang trên URL query params."
+    },
+    {
+      "competency_id": "frontend.automated_testing",
+      "importance": "must_have",
+      "gold_quote_jd": "Viết unit test và component integration test bằng Vitest, Testing Library và giả lập API bằng MSW trên CI."
+    },
+    {
+      "competency_id": "frontend.performance_optimization",
+      "importance": "nice_to_have",
+      "gold_quote_jd": "Ưu tiên ứng viên biết áp dụng code-splitting và tối ưu tránh re-render dư thừa."
+    },
+    {
+      "competency_id": "frontend.communication_collaboration",
+      "importance": "nice_to_have",
+      "gold_quote_jd": "Điểm cộng nếu chủ động trao đổi với UI/UX Designer và Backend để làm rõ trạng thái biên trước khi lập trình."
+    }
+  ],
+  "pii_spans": [
+    {
+      "type": "EMAIL",
+      "text": "frontend-hiring@songhan-software.example.com"
+    }
+  ],
+  "dataset_version": "2.0",
+  "framework_version": "1.3",
+  "synthetic": true
+}

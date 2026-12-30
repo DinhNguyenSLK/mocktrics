@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mocktrics Feature"
+  short_description: "Implement a tested feature in Mocktrics"
+  default_prompt: "Use $mocktrics-feature to implement the requested Mocktrics behavior with focused tests."

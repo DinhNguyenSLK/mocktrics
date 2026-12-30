@@ -1,0 +1,11 @@
+task_id: ct-07
+title: "Vị trí ký tự duy nhất đầu tiên"
+difficulty: easy
+est_minutes: 5
+language: python
+entrypoint: first_unique
+limits: {time_s_per_test: 10, memory_mb: 256, network: false}
+public_tests: public_tests.json
+discussion_prompts:
+  - "Làm sao bạn biết một ký tự không xuất hiện lại ở cuối chuỗi?"
+  - "Bộ nhớ phụ thuộc thế nào vào số ký tự khác nhau?"

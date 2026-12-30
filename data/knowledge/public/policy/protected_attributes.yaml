@@ -1,0 +1,3 @@
+version: '1.0'
+attributes: [full_name, gender, age_or_dob, hometown, ethnicity, religion, marital_status, appearance, phone, address, email, social_url]
+keep_for_analysis: [employment_date_ranges, professional_evidence]

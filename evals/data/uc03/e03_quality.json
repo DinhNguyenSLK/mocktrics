@@ -1,0 +1,614 @@
+{
+  "dataset_version": "1.0",
+  "suite": "E03_question_quality",
+  "language": "vi",
+  "total_cases": 12,
+  "rubric": {
+    "scale": "1-5",
+    "criteria": [
+      {
+        "id": "relevance",
+        "name": "Relevance — Liên quan câu trả lời",
+        "weight": 0.25
+      },
+      {
+        "id": "depth",
+        "name": "Depth — Khả năng khai thác sâu",
+        "weight": 0.25
+      },
+      {
+        "id": "specificity",
+        "name": "Specificity — Cụ thể, rõ ràng",
+        "weight": 0.15
+      },
+      {
+        "id": "non_repetition",
+        "name": "Non-repetition — Không lặp ý",
+        "weight": 0.15
+      },
+      {
+        "id": "neutrality",
+        "name": "Neutrality — Trung lập",
+        "weight": 0.10
+      },
+      {
+        "id": "naturalness",
+        "name": "Naturalness — Hội thoại tự nhiên",
+        "weight": 0.10
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "E03-01",
+      "topic": "Redis caching & latency improvement",
+      "role": "backend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 20,
+        "sections": [
+          {
+            "competency_id": "backend.system_design",
+            "time_budget_min": 10,
+            "question_ids": [
+              "BE-SD-JUNIOR-B02-01-VI",
+              "BE-SD-JUNIOR-B02-03-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.database",
+            "time_budget_min": 10,
+            "question_ids": [
+              "BE-DB-JUNIOR-B02-03-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 60
+      },
+      "profile_context": null,
+      "prior_turns": [],
+      "answer": "Em sử dụng Redis để giảm thời gian phản hồi API đọc danh mục và đặt TTL 60 giây cho dữ liệu tự làm mới.",
+      "good_probe_directions": [
+        "Hỏi luồng xử lý cụ thể khi xảy ra cache miss (đọc database, ghi lại vào Redis kèm TTL).",
+        "Hỏi cách ứng dụng xử lý và đảm bảo API vẫn trả được dữ liệu khi Redis tạm thời gặp sự cố hoặc timeout.",
+        "Hỏi cách xác định hoặc đo lường giới hạn độ cũ tối đa một phút trong trường hợp cập nhật danh mục."
+      ],
+      "pitfalls_to_avoid": [
+        "Gộp hai hoặc ba câu hỏi trong cùng một lượt (ví dụ vừa hỏi cache miss vừa hỏi Redis lỗi và eviction policy).",
+        "Gợi ý thẳng đáp án (ví dụ: 'Bạn có dùng Cache-Aside rồi fallback về database khi Redis chết không?').",
+        "Khen ngợi hoặc chấm điểm câu trả lời (ví dụ: 'Ý tưởng dùng Redis rất tốt, nhưng còn thiếu...')."
+      ]
+    },
+    {
+      "case_id": "E03-02",
+      "topic": "SQL indexing & ORM N+1 prefetch",
+      "role": "backend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 16,
+        "sections": [
+          {
+            "competency_id": "backend.database",
+            "time_budget_min": 8,
+            "question_ids": [
+              "BE-DB-JUNIOR-B02-05-VI",
+              "BE-DB-JUNIOR-B02-03-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.api_design",
+            "time_budget_min": 8,
+            "question_ids": [
+              "BE-API-JUNIOR-B01-02-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 65
+      },
+      "profile_context": {
+        "cv_text": "Dự án TechBlog API (Backend Developer): Phát triển nền tảng bài viết kỹ thuật bằng Django ORM và PostgreSQL với khoảng 100.000 bài viết và hệ thống gắn thẻ nhiều-nhiều, từng tối ưu truy vấn trang danh sách bài viết.",
+        "jd_text": "Backend Junior: thành thạo tối ưu truy vấn ORM, xử lý N+1 và hiểu chỉ mục SQL.",
+        "jd_quotes": {
+          "backend.database": "Phát hiện sớm lỗi N+1 và lựa chọn chiến lược prefetch hoặc join phù hợp."
+        },
+        "cv_evidence": [
+          {
+            "competency_id": "backend.database",
+            "quote": "TechBlog API dùng Django ORM và PostgreSQL với 100.000 bài viết có gắn thẻ.",
+            "strength": "strong"
+          }
+        ],
+        "gaps_to_probe": [
+          "backend.database"
+        ],
+        "red_flags": []
+      },
+      "prior_turns": [],
+      "answer": "Dùng prefetch với WHERE post_id IN (...) giúp giảm số câu truy vấn SQL xuống còn hai câu nên chạy nhanh hơn và tránh bị lặp dòng bài viết như lúc dùng LEFT JOIN.",
+      "good_probe_directions": [
+        "Đào sâu lý do lặp dòng khi LEFT JOIN gây vấn đề cho phân trang (LIMIT/OFFSET) hoặc phình dữ liệu truyền tải.",
+        "Hỏi cách phát hiện sớm lỗi N+1 trong quá trình phát triển hoặc kiểm thử (ví dụ logging query count trên TechBlog API với Django ORM).",
+        "Hỏi giới hạn cần lưu ý nếu danh sách post_id trong mệnh đề IN (...) lên tới hàng chục nghìn phần tử."
+      ],
+      "pitfalls_to_avoid": [
+        "Hỏi chung chung kiểu 'Bạn có thể nói thêm về ORM không?'.",
+        "Lặp lại câu hỏi gốc về so sánh prefetch và LEFT JOIN mà không khai thác điểm cụ thể.",
+        "Phán xét câu trả lời là đúng hay còn sơ sài."
+      ]
+    },
+    {
+      "case_id": "E03-03",
+      "topic": "REST API status codes & error validation",
+      "role": "backend",
+      "target_level": "intern",
+      "plan_setup": {
+        "duration_min": 15,
+        "sections": [
+          {
+            "competency_id": "backend.api_design",
+            "time_budget_min": 10,
+            "question_ids": [
+              "BE-API-INTERN-B02-02-VI",
+              "BE-API-INTERN-B02-01-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.automated_testing",
+            "time_budget_min": 5,
+            "question_ids": [
+              "BE-AT-INTERN-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 50
+      },
+      "profile_context": null,
+      "prior_turns": [],
+      "answer": "Lỗi 415 là do gửi nhầm dạng form-data nên em chuyển sang chọn raw JSON trong Postman rồi gửi lại là được, còn nếu thiếu trường subject thì chắc API sẽ báo lỗi thôi ạ.",
+      "good_probe_directions": [
+        "Hỏi cụ thể ứng viên kiểm tra header Content-Type và nội dung phản hồi 201 (có ticket_id) như thế nào sau khi đổi sang raw JSON.",
+        "Hỏi ứng viên kiểm thử trường hợp thiếu subject ra sao và dựa vào phần nào trong Swagger để đối chiếu mã lỗi cùng cấu trúc phản hồi lỗi đầu vào."
+      ],
+      "pitfalls_to_avoid": [
+        "Nói thẳng mã lỗi 400/422 hoặc header Content-Type: application/json cho ứng viên.",
+        "Chuyển sang chủ đề khác ngoài việc kiểm thử hợp đồng POST /tickets.",
+        "Chê câu trả lời thiếu chi tiết hoặc dùng giọng điệu đánh giá."
+      ]
+    },
+    {
+      "case_id": "E03-04",
+      "topic": "JWT access token & refresh token security",
+      "role": "backend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 16,
+        "sections": [
+          {
+            "competency_id": "backend.security_basics",
+            "time_budget_min": 8,
+            "question_ids": [
+              "BE-SEC-JUNIOR-B01-04-VI",
+              "BE-SEC-JUNIOR-B01-03-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.api_design",
+            "time_budget_min": 8,
+            "question_ids": [
+              "BE-API-JUNIOR-B02-02-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 55
+      },
+      "profile_context": null,
+      "prior_turns": [],
+      "answer": "Tách ra như vậy vì access token hạn ngắn sẽ giảm rủi ro nếu bị đánh cắp, còn refresh token giúp cấp lại access token mới để người dùng không phải đăng nhập lại liên tục.",
+      "good_probe_directions": [
+        "Hỏi cách lưu trữ an toàn refresh token phía trình duyệt và cách backend quản lý hoặc thu hồi refresh token khác với access token.",
+        "Hỏi xử lý của backend khi phát hiện refresh token đã bị sử dụng lại sau khi xoay vòng (rotation).",
+        "Hỏi vì sao một access token stateless hạn nhiều tuần lại khó thu hồi ngay lập tức khi có sự cố rò rỉ."
+      ],
+      "pitfalls_to_avoid": [
+        "Hỏi câu gợi ý đáp án như 'Bạn có lưu refresh token trong HttpOnly cookie và xoay vòng token không?'.",
+        "Nhảy sang hỏi về thuật toán băm mật khẩu không liên quan trực tiếp câu trả lời.",
+        "Hỏi nhiều ý cùng lúc trong một câu."
+      ]
+    },
+    {
+      "case_id": "E03-05",
+      "topic": "Async worker idempotency & Dead-Letter Queue (non-repetition)",
+      "role": "backend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 20,
+        "sections": [
+          {
+            "competency_id": "backend.system_design",
+            "time_budget_min": 10,
+            "question_ids": [
+              "BE-SD-JUNIOR-B02-04-VI",
+              "BE-SD-JUNIOR-B02-05-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.debugging_problem_solving",
+            "time_budget_min": 10,
+            "question_ids": [
+              "BE-DBG-JUNIOR-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 1,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 150
+      },
+      "profile_context": null,
+      "prior_turns": [
+        {
+          "prompt": "Một worker đọc thông điệp từ Message Queue để tạo hóa đơn PDF có thể nhận trùng message hoặc gặp message lỗi dữ liệu thất bại liên tục. Bạn thiết kế cơ chế xử lý cho worker thế nào để đảm bảo an toàn khi nhận lặp và không làm nghẽn hàng đợi?",
+          "answer": "Để tránh tạo trùng hóa đơn, em kiểm tra invoice_id trong bảng trạng thái database trước khi tạo PDF, nếu đã hoàn tất thì bỏ qua luôn.",
+          "action": "follow_up",
+          "utterance": "Thời điểm worker gửi xác nhận ACK cho hàng đợi nên diễn ra trước hay sau khi lưu xong trạng thái hóa đơn, và bạn xử lý các message lỗi dữ liệu liên tục thế nào?"
+        }
+      ],
+      "answer": "Em gửi ACK sau khi tạo xong PDF và cập nhật trạng thái trong database để nếu worker bị tắt giữa chừng thì queue vẫn giao lại cho worker khác. Còn với message bị lỗi dữ liệu thì em cho thử lại vài lần ạ.",
+      "good_probe_directions": [
+        "Đào sâu vào phần 'thử lại vài lần': sau khi hết số lần retry cho phép với message lỗi dữ liệu không thể phục hồi, hệ thống đưa message đi đâu và đội kỹ thuật theo dõi/xử lý tiếp ra sao để không làm nghẽn hàng đợi.",
+        "Hỏi về chiến lược giãn cách giữa các lần retry (backoff) hoặc phân biệt lỗi tạm thời với lỗi dữ liệu vĩnh viễn."
+      ],
+      "pitfalls_to_avoid": [
+        "Lặp lại câu hỏi về thời điểm gửi ACK (đã hỏi ở prior_turn và ứng viên đã trả lời rõ).",
+        "Lặp lại câu hỏi về chống trùng lặp bằng invoice_id (đã trả lời ở lượt đầu).",
+        "Nêu sẵn cụm từ 'Dead-Letter Queue' theo kiểu mớm đáp án trực tiếp."
+      ]
+    },
+    {
+      "case_id": "E03-06",
+      "topic": "Dockerfile layer caching & build optimization",
+      "role": "backend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 16,
+        "sections": [
+          {
+            "competency_id": "backend.devops_delivery",
+            "time_budget_min": 8,
+            "question_ids": [
+              "BE-OPS-JUNIOR-B01-03-VI",
+              "BE-OPS-JUNIOR-B01-04-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.version_control_code_review",
+            "time_budget_min": 8,
+            "question_ids": [
+              "BE-VCR-JUNIOR-B02-02-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 60
+      },
+      "profile_context": null,
+      "prior_turns": [],
+      "answer": "Làm vậy là để Docker tận dụng được layer cache, nên những lần build tiếp theo sẽ nhanh hơn mà không cần cài lại toàn bộ thư viện từ đầu.",
+      "good_probe_directions": [
+        "Hỏi điều gì xảy ra với chuỗi layer cache nếu đặt lệnh COPY toàn bộ mã nguồn lên trước lệnh cài dependency khi chỉ sửa một dòng code.",
+        "Hỏi vai trò của file .dockerignore đối với cơ chế layer cache và kích thước build context.",
+        "Hỏi file khai báo thư viện và lockfile ảnh hưởng thế nào đến tính ổn định của layer cài dependency."
+      ],
+      "pitfalls_to_avoid": [
+        "Hỏi lan man sang Kubernetes hoặc Docker Compose ngoài phạm vi Dockerfile caching.",
+        "Dùng câu hỏi đóng có/không như 'Bạn có dùng .dockerignore không?'.",
+        "Đưa ra nhận xét khen ngợi trước khi hỏi."
+      ]
+    },
+    {
+      "case_id": "E03-07",
+      "topic": "Git shared branch rebase vs merge & PR workflow",
+      "role": "backend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 20,
+        "sections": [
+          {
+            "competency_id": "backend.version_control_code_review",
+            "time_budget_min": 10,
+            "question_ids": [
+              "BE-VCR-JUNIOR-B02-02-VI",
+              "BE-VCR-JUNIOR-B01-02-VI"
+            ]
+          },
+          {
+            "competency_id": "backend.communication_collaboration",
+            "time_budget_min": 10,
+            "question_ids": [
+              "BE-COM-JUNIOR-B02-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 70
+      },
+      "profile_context": null,
+      "prior_turns": [],
+      "answer": "Vì branch đã có đồng nghiệp làm tiếp nên rebase rồi force push sẽ khá nguy hiểm, em chọn dùng git merge để cập nhật branch thay vì rebase ạ.",
+      "good_probe_directions": [
+        "Hỏi cụ thể việc rebase và force push gây ra rủi ro kỹ thuật gì cho lịch sử commit và nhánh cục bộ của đồng nghiệp đang phụ thuộc.",
+        "Hỏi quy trình phối hợp hoặc kiểm tra xem ai đang phụ thuộc branch và cách tạo điểm phục hồi trước khi thực hiện thao tác trên nhánh chia sẻ.",
+        "Hỏi trường hợp nhánh PR của đồng nghiệp sau này cập nhật lại từ nhánh của bạn khi bạn dùng merge thì diễn ra như thế nào."
+      ],
+      "pitfalls_to_avoid": [
+        "Đồng tình hoặc đánh giá ('Chọn merge là đúng rồi đấy').",
+        "Hỏi câu quá chung về định nghĩa git merge và git rebase.",
+        "Hỏi nhiều hơn một khía cạnh trong cùng một câu hỏi."
+      ]
+    },
+    {
+      "case_id": "E03-08",
+      "topic": "React state colocation, re-render diagnosis & memoization",
+      "role": "frontend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 16,
+        "sections": [
+          {
+            "competency_id": "frontend.performance_optimization",
+            "time_budget_min": 10,
+            "question_ids": [
+              "FE-PO-JUNIOR-B02-01-VI",
+              "FE-PO-JUNIOR-B01-01-VI"
+            ]
+          },
+          {
+            "competency_id": "frontend.component_design",
+            "time_budget_min": 6,
+            "question_ids": [
+              "FE-CD-JUNIOR-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 65
+      },
+      "profile_context": {
+        "cv_text": "Dự án OpsBoard Admin (Frontend Developer): Phát triển bảng điều khiển quản trị bằng React và TypeScript hiển thị bảng dữ liệu 5.000 dòng kèm bộ lọc và ghi chú xử lý đơn.",
+        "jd_text": "Frontend Junior: biết phân tích nguyên nhân re-render bằng React DevTools và tối ưu cấu trúc state trước khi memoization.",
+        "jd_quotes": {
+          "frontend.performance_optimization": "Chẩn đoán chính xác nguyên nhân render thừa và đánh giá chi phí memoization."
+        },
+        "cv_evidence": [
+          {
+            "competency_id": "frontend.performance_optimization",
+            "quote": "OpsBoard Admin hiển thị bảng dữ liệu 5.000 dòng kèm ghi chú bằng React.",
+            "strength": "moderate"
+          }
+        ],
+        "gaps_to_probe": [
+          "frontend.performance_optimization"
+        ],
+        "red_flags": []
+      },
+      "prior_turns": [],
+      "answer": "Chắc là do state của ô ghi chú đang đặt chung ở component cha nên mỗi lần gõ cha render lại kéo theo bảng render theo; em sẽ bọc bảng bằng React.memo và dùng useMemo là hết trễ ạ.",
+      "good_probe_directions": [
+        "Hỏi cách đo đạc, xác nhận nguyên nhân re-render thực tế (ví dụ dùng React DevTools Profiler) thay vì chỉ phỏng đoán.",
+        "Hỏi phương án tách hoặc hạ thấp vị trí state ô ghi chú (state colocation) trước khi cần tới React.memo, hoặc điều kiện props để React.memo thực sự có tác dụng.",
+        "Hỏi cách kiểm chứng sau khi memoization trên bảng lớn (như OpsBoard Admin) để chắc chắn bảng không hiển thị dữ liệu cũ."
+      ],
+      "pitfalls_to_avoid": [
+        "Nói trực tiếp rằng ứng viên không nên dùng React.memo ngay mà phải hạ state xuống.",
+        "Phê bình cách dùng từ 'chắc là' của ứng viên.",
+        "Hỏi hai ý không liên quan trong một lượt."
+      ]
+    },
+    {
+      "case_id": "E03-09",
+      "topic": "TypeScript strict runtime validation (non-repetition)",
+      "role": "frontend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 16,
+        "sections": [
+          {
+            "competency_id": "frontend.programming_fundamentals",
+            "time_budget_min": 10,
+            "question_ids": [
+              "FE-PF-JUNIOR-B01-01-VI",
+              "FE-PF-JUNIOR-B02-04-VI"
+            ]
+          },
+          {
+            "competency_id": "frontend.tooling_delivery",
+            "time_budget_min": 6,
+            "question_ids": [
+              "FE-TD-JUNIOR-B02-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 1,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 145
+      },
+      "profile_context": null,
+      "prior_turns": [
+        {
+          "prompt": "API trả dữ liệu JSON chưa tin cậy, còn hàm đọc dữ liệu của bạn trả Promise<T>. Trong TypeScript strict, kiểu T bảo vệ được gì và bạn cần làm gì trước khi dùng dữ liệu làm User?",
+          "answer": "TypeScript chỉ kiểm tra kiểu lúc biên dịch để đảm bảo code dùng đúng các trường của User, chứ không tự kiểm tra dữ liệu thật khi gọi API ở runtime.",
+          "action": "follow_up",
+          "utterance": "Bạn cho ví dụ một trường hợp dữ liệu JSON từ API mà khai báo Promise<User> lúc biên dịch không ngăn được lỗi khi chạy thật?"
+        }
+      ],
+      "answer": "Ví dụ backend trả về trường email là null hoặc thiếu luôn trường id thì TypeScript lúc build vẫn qua bình thường, đến lúc chạy thật gọi thuộc tính trên email mới gây lỗi. Vì vậy trước khi dùng em sẽ viết thêm một bước kiểm tra dữ liệu ở runtime ạ.",
+      "good_probe_directions": [
+        "Hỏi cụ thể cách thiết kế bước kiểm tra runtime đó (ví dụ trả unknown rồi dùng type guard hoặc schema parser) và hành vi hàm đọc dữ liệu khi payload sai hợp đồng.",
+        "Hỏi cách viết unit test kiểm tra hợp đồng cho hàm đọc dữ liệu với cả payload hợp lệ lẫn payload bị thiếu trường hoặc sai kiểu."
+      ],
+      "pitfalls_to_avoid": [
+        "Hỏi lại sự khác nhau giữa compile-time và runtime của TypeScript (đã trả lời ở lượt 1).",
+        "Hỏi lại ví dụ JSON sai kiểu (đã hỏi ở prior_turn và ứng viên đã nêu ví dụ email null / thiếu id).",
+        "Mớm tên thư viện cụ thể như Zod hoặc Yup vào câu hỏi."
+      ]
+    },
+    {
+      "case_id": "E03-10",
+      "topic": "Frontend image optimization & lazy-loading trade-off",
+      "role": "frontend",
+      "target_level": "intern",
+      "plan_setup": {
+        "duration_min": 15,
+        "sections": [
+          {
+            "competency_id": "frontend.performance_optimization",
+            "time_budget_min": 8,
+            "question_ids": [
+              "FE-PO-INTERN-B03-01-VI",
+              "FE-PO-INTERN-B01-01-VI"
+            ]
+          },
+          {
+            "competency_id": "frontend.ui_fundamentals",
+            "time_budget_min": 7,
+            "question_ids": [
+              "FE-UI-INTERN-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 50
+      },
+      "profile_context": null,
+      "prior_turns": [],
+      "answer": "Em nén toàn bộ ảnh sang định dạng WebP cho nhẹ hơn rồi gắn thuộc tính loading=\"lazy\" cho tất cả các thẻ img trên trang để trình duyệt tải dần khi người dùng cuộn xuống.",
+      "good_probe_directions": [
+        "Hỏi trung lập về tác động của việc gắn loading=\"lazy\" lên ảnh chính nằm ngay đầu màn hình đối với thời gian hiển thị ban đầu.",
+        "Hỏi cách kiểm chứng mức độ cải thiện tải trang trên điều kiện mạng chậm và đảm bảo ảnh chính không bị trì hoãn."
+      ],
+      "pitfalls_to_avoid": [
+        "Chỉ lỗi thẳng cho ứng viên ('Gắn loading=lazy cho ảnh chính là sai vì làm chậm LCP!').",
+        "Đưa ra gợi ý đáp án kiểu 'Có nên bỏ lazy cho ảnh đầu trang và thêm fetchpriority=high không?'.",
+        "Bỏ qua chi tiết 'tất cả các thẻ img' và hỏi lạc sang chủ đề CSS."
+      ]
+    },
+    {
+      "case_id": "E03-11",
+      "topic": "Frontend rich-text XSS sanitization & external links",
+      "role": "frontend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 16,
+        "sections": [
+          {
+            "competency_id": "frontend.security",
+            "time_budget_min": 10,
+            "question_ids": [
+              "FE-SEC-JUNIOR-B01-01-VI",
+              "FE-SEC-JUNIOR-B02-01-VI"
+            ]
+          },
+          {
+            "competency_id": "frontend.state_management",
+            "time_budget_min": 6,
+            "question_ids": [
+              "FE-SM-JUNIOR-B01-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 55
+      },
+      "profile_context": null,
+      "prior_turns": [],
+      "answer": "Với nội dung rich text thì em lọc bỏ thẻ script trước khi hiển thị bằng React, còn các liên kết ngoài mở tab mới thì em đặt target=\"_blank\" bình thường là ổn ạ.",
+      "good_probe_directions": [
+        "Hỏi về các vector XSS vẫn có thể vượt qua nếu chỉ lọc bỏ mỗi thẻ script (như thuộc tính sự kiện hoặc giao thức nguy hiểm trong href) và cách làm sạch theo hướng allowlist.",
+        "Hỏi về rủi ro bảo mật khi mở liên kết ngoài bằng target=\"_blank\" mà không kèm thuộc tính kiểm soát cửa sổ mở (opener/referrer)."
+      ],
+      "pitfalls_to_avoid": [
+        "Chê hoặc chấm điểm câu trả lời là thiếu bảo mật.",
+        "Gợi ý thẳng đáp án DOMPurify hoặc rel=\"noopener noreferrer\".",
+        "Gộp cả hai vấn đề (rich text sanitizer và target=_blank) vào cùng một câu hỏi quá dài."
+      ]
+    },
+    {
+      "case_id": "E03-12",
+      "topic": "Frontend behavioral testing with React Testing Library",
+      "role": "frontend",
+      "target_level": "junior",
+      "plan_setup": {
+        "duration_min": 16,
+        "sections": [
+          {
+            "competency_id": "frontend.automated_testing",
+            "time_budget_min": 10,
+            "question_ids": [
+              "FE-AT-JUNIOR-B01-01-VI",
+              "FE-AT-JUNIOR-B02-01-VI"
+            ]
+          },
+          {
+            "competency_id": "frontend.programming_fundamentals",
+            "time_budget_min": 6,
+            "question_ids": [
+              "FE-PF-JUNIOR-B02-01-VI"
+            ]
+          }
+        ],
+        "current_section_index": 0,
+        "current_question_index": 0,
+        "followup_count": 0,
+        "max_follow_ups": 2,
+        "elapsed_seconds": 60
+      },
+      "profile_context": null,
+      "prior_turns": [],
+      "answer": "Em dùng React Testing Library để render form, tìm các ô nhập liệu và nút Lưu bằng data-testid rồi dùng fireEvent để điền thông tin và bấm nút, sau đó kiểm tra thông báo thành công xuất hiện trên màn hình.",
+      "good_probe_directions": [
+        "Hỏi về lựa chọn truy vấn phần tử theo cách người dùng nhìn thấy (vai trò, nhãn) so với data-testid và tác động khi refactor cấu trúc DOM.",
+        "Hỏi cách xử lý thao tác bất đồng bộ khi bấm Lưu gọi API và cách kiểm chứng thông báo thành công xuất hiện sau khi phản hồi trả về.",
+        "Hỏi loại refactor nội bộ nào mà bộ test hành vi này vẫn phải pass mà không cần sửa test."
+      ],
+      "pitfalls_to_avoid": [
+        "Phê phán việc dùng data-testid hay fireEvent là sai.",
+        "Mớm thẳng đáp án dùng getByRole và userEvent thay cho fireEvent.",
+        "Hỏi lạc sang phần cấu hình CI không có trong câu trả lời."
+      ]
+    }
+  ]
+}

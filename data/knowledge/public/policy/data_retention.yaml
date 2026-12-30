@@ -1,0 +1,20 @@
+version: '1.1'
+mode: candidate_library_and_request_scoped
+original_documents: persisted_in_owner_scoped_candidate_library_with_90d_retention
+redacted_documents: persisted_in_owner_scoped_candidate_library_with_90d_retention
+profiles: owner_scoped_candidate_library_and_recruiter
+traces_with_content: disabled
+logs: categories_and_counts_only
+delete: candidate_owner_delete_or_periodic_expiry_job
+browser: synced_with_owner_scoped_library_with_explicit_delete_control
+provider_retention: configure_with_model_provider_before_real_candidate_use
+server_logs_retention: deployment_operator_must_configure
+interviews:
+  data: redacted_answers_state_and_trace
+  consent_required: true
+  retention_days: 90
+  retention_override: INTERVIEW_RETENTION_DAYS
+  storage: INTERVIEW_DATABASE_PATH
+  deletion: internal_owner_cleanup_or_periodic_expiry_job
+  expired_session_access: denied
+  audit: separate_append_only_metadata_without_answer_content

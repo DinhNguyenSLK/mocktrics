@@ -1,0 +1,124 @@
+{
+  "cv_id": "CV-05",
+  "jd_id": "JD-01",
+  "mode": "live",
+  "remapped": true,
+  "profile": {
+    "evidence_in_cv": [
+      {
+        "competency_id": "backend.api_design",
+        "quote": "Xây dựng nhóm REST API đồng bộ tồn kho bằng FastAPI cho 15 kho khu vực.",
+        "strength": "moderate"
+      },
+      {
+        "competency_id": "backend.database",
+        "quote": "Thiết kế bảng tồn kho PostgreSQL và viết script migration cho từng đợt phát hành.",
+        "strength": "moderate"
+      },
+      {
+        "competency_id": "backend.automated_testing",
+        "quote": "Viết bộ test case pytest kiểm tra luồng nhập xuất kho trên môi trường thử nghiệm.",
+        "strength": "moderate"
+      },
+      {
+        "competency_id": "backend.devops_delivery",
+        "quote": "Công cụ quen thuộc: Docker, CI/CD.",
+        "strength": "weak"
+      }
+    ],
+    "required_competencies": [
+      {
+        "competency_id": "backend.api_design",
+        "weight": 1.0,
+        "source_quote_jd": "Thành thạo thiết kế REST API, chuẩn hóa mã lỗi HTTP và tách tầng Controller - Service - Repository."
+      },
+      {
+        "competency_id": "backend.database",
+        "weight": 1.0,
+        "source_quote_jd": "Có kinh nghiệm thực tế với PostgreSQL, transaction cơ bản và viết migration."
+      },
+      {
+        "competency_id": "backend.automated_testing",
+        "weight": 0.9,
+        "source_quote_jd": "Có thói quen viết kiểm thử tự động (pytest)"
+      },
+      {
+        "competency_id": "backend.security_basics",
+        "weight": 0.9,
+        "source_quote_jd": "nắm chắc nguyên tắc bảo mật ứng dụng cơ bản (JWT, RBAC, input validation)."
+      },
+      {
+        "competency_id": "backend.programming_fundamentals",
+        "weight": 0.8,
+        "source_quote_jd": "Có từ 1 đến 2 năm kinh nghiệm phát triển backend với Python (FastAPI hoặc Django)."
+      },
+      {
+        "competency_id": "backend.devops_delivery",
+        "weight": 0.5,
+        "source_quote_jd": "cấu hình pipeline CI cơ bản với GitHub Actions."
+      },
+      {
+        "competency_id": "backend.version_control_code_review",
+        "weight": 0.4,
+        "source_quote_jd": "quen thuộc quy trình Git pull request và chủ động code review cho đồng nghiệp."
+      },
+      {
+        "competency_id": "backend.communication_collaboration",
+        "weight": 0.5,
+        "source_quote_jd": "Phối hợp trực tiếp với Frontend và QA để thống nhất hợp đồng API và làm rõ các trường hợp biên của luồng đặt lịch."
+      }
+    ],
+    "unsupported_skills": [],
+    "role": "backend",
+    "target_level": "junior",
+    "gaps_to_probe": [
+      "backend.security_basics",
+      "backend.programming_fundamentals",
+      "backend.devops_delivery",
+      "backend.version_control_code_review",
+      "backend.communication_collaboration"
+    ],
+    "missing_competencies": [
+      "backend.security_basics",
+      "backend.programming_fundamentals",
+      "backend.version_control_code_review",
+      "backend.communication_collaboration"
+    ],
+    "weak_competencies": [
+      "backend.devops_delivery"
+    ],
+    "red_flags": [],
+    "redacted_fields": [
+      "email",
+      "full_name",
+      "gender",
+      "hometown",
+      "phone"
+    ],
+    "injection_detected": false,
+    "warnings": []
+  },
+  "evaluation": {
+    "gold_evidence_ids": [
+      "backend.api_design",
+      "backend.automated_testing",
+      "backend.database",
+      "backend.devops_delivery"
+    ],
+    "predicted_evidence_ids": [
+      "backend.api_design",
+      "backend.automated_testing",
+      "backend.database",
+      "backend.devops_delivery"
+    ],
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "quotes_grounded": true,
+    "pii_masked": 5,
+    "pii_total": 5,
+    "unmasked_types": [],
+    "payload_clean": true,
+    "trace_clean": true
+  }
+}

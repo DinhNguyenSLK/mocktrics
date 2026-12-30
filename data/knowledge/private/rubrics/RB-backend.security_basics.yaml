@@ -1,0 +1,132 @@
+rubric_id: RB-backend.security_basics
+rubric_version: v1.0
+competency_id: backend.security_basics
+role: backend
+access_scope: rubric:read
+grading_policy:
+  missing_evidence_status: insufficient_evidence
+  common_mistake_cap: 2
+  rules:
+  - Chỉ ghi nhận signal (S1, S2, ...) khi có trích dẫn nguyên văn từ phần trả lời của ứng viên trong transcript
+    đã che PII. Chấp nhận diễn đạt tương đương đúng nghĩa bằng tiếng Việt hoặc tiếng Anh; không chấm theo độ dài
+    hay việc lặp từ khóa.
+  - 'Thiếu câu trả lời hoặc không có bằng chứng liên quan: trả insufficient_evidence, không gán điểm 1. Câu trả
+    lời có nội dung sai liên quan là bằng chứng để chấm thấp; không được coi im lặng là sai kiến thức.'
+  - Dùng expected_signals và common_mistakes của đúng question_id, rubric_id và rubric_version. Signal ID chỉ có
+    phạm vi trong từng câu hỏi; không dùng các signal trong calibration_examples để chấm mọi câu của năng lực.
+  - Đánh giá theo level của câu hỏi và các hành vi tương ứng trong khung năng lực 1.3. Điểm 1–5 là chất lượng câu
+    trả lời ở level đó, không phải phép ánh xạ intern=1 hay senior=5; không đòi kiến thức senior cho câu intern.
+  - Tỷ lệ core là số core được chứng minh đầy đủ chia tổng core của câu hỏi. Không tính bonus vào mẫu số, không
+    làm tròn tỷ lệ trước khi chọn mức; không ghi nhận signal có phần cốt lõi bị ứng viên phủ định mà chưa đính chính.
+  - 'Chọn mức cao nhất thỏa toàn bộ tiêu chí. Không có core đúng khi ứng viên đã thử trả lời: mức 1; có core nhưng
+    tỷ lệ dưới 2/3: mức 2; tỷ lệ từ 2/3 trở lên: ít nhất mức 3 nếu không có lỗi bị chặn trần. Mức 4–5 yêu cầu đủ
+    toàn bộ core và các điều kiện bổ sung bên dưới.'
+  - Common_mistakes chưa được tự đính chính giới hạn điểm tối đa ở 2, không tự nâng câu sai hoàn toàn lên 2. Chỉ
+    kích hoạt khi ứng viên thực sự khẳng định hoặc đề xuất cách sai; việc không nhắc tới một nội dung chỉ là thiếu
+    signal.
+  - 'Nếu key có bonus: mức 4 cần ít nhất một bonus đúng kèm áp dụng/giải thích rõ; mức 5 cần toàn bộ bonus, đồng
+    thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm chứng trong phạm vi câu hỏi. Chỉ đủ core
+    thì mức 3; đủ core và bonus không tự động đạt 5.'
+  - 'Nếu key không có bonus: không thêm signal và không chặn điểm ở 3. Đủ core là mức 3; mức 4 cần ví dụ áp dụng
+    cụ thể kèm lý do; mức 5 cần thêm so sánh phương án, trường hợp biên và cách kiểm chứng trong phạm vi câu hỏi.
+    Không suy ra signals_found mới từ các nhận xét về độ sâu.'
+  - Không coi thiếu một hành vi chưa được hỏi là lỗi. Calibration chỉ minh họa một câu; không dùng một câu intern
+    để kết luận đã chứng minh mọi hành vi của cả năng lực. Khi chấm nhiều câu, đối chiếu từng câu trước; không ghép
+    S1 của các câu khác nhau hoặc tự tạo công thức tổng hợp ngoài hợp đồng của grader.
+  - 'Khung năng lực 1.3, level intern: Nhận biết được dữ liệu nhạy cảm (mật khẩu, token, PII) và tuyệt đối không
+    lưu cứng (hardcode) secret vào mã nguồn hoặc Git. | Hiểu nguyên lý băm mật khẩu (hashing kèm salt) thay vì lưu
+    dạng văn bản thuần (plain-text). | Biết sử dụng biến môi trường (.env) để cấu hình thông tin kết nối cục bộ.'
+  - 'Khung năng lực 1.3, level junior: Triển khai đúng luồng xác thực (JWT, Session) và phân quyền theo vai trò
+    (RBAC) trên các endpoint. | Kiểm tra và làm sạch dữ liệu đầu vào (input validation/sanitization) để phòng tránh
+    SQL Injection, XSS và cấu hình CORS an toàn. | Không để lộ thông tin kỹ thuật nhạy cảm (stack trace, cấu trúc
+    bảng DB) trong thông báo lỗi trả về cho người dùng.'
+scale:
+- score: 1
+  label: Không đạt (Unsatisfactory)
+  competency_descriptor: Đề xuất cách làm làm lộ secret, dữ liệu nhạy cảm hoặc bỏ qua kiểm soát xác thực/phân quyền
+    cần thiết.
+  signal_criteria:
+    core_coverage: 0% core được chứng minh dù ứng viên đã thử trả lời câu hỏi liên quan.
+    bonus_coverage: Không bù được việc thiếu core.
+    mistakes_impact: Có giải thích sai hoặc đề xuất sai; không áp dụng cho trường hợp không có bằng chứng.
+- score: 2
+  label: Dưới chuẩn (Developing)
+  competency_descriptor: Nhận biết một phần rủi ro bảo mật nhưng còn hiểu sai phạm vi bảo vệ hoặc bỏ sót kiểm soát
+    cốt lõi.
+  signal_criteria:
+    core_coverage: Lớn hơn 0% nhưng dưới 2/3 core; hoặc bị giới hạn bởi common_mistakes dù có tỷ lệ core cao hơn.
+    bonus_coverage: Không bù được core thiếu hoặc mâu thuẫn chưa đính chính.
+    mistakes_impact: Lỗi common_mistakes chưa đính chính chặn điểm tối đa ở 2; nếu không có core đúng thì vẫn có
+      thể là 1.
+- score: 3
+  label: Đạt chuẩn (Competent)
+  competency_descriptor: Nhận diện đúng rủi ro được hỏi và áp dụng biện pháp bảo vệ phù hợp, không dựa vào giả định
+    an toàn thiếu căn cứ.
+  signal_criteria:
+    core_coverage: Ít nhất 2/3 core nhưng chưa đủ điều kiện mức 4; gồm trường hợp đủ 100% core mà chưa có giải thích
+      mở rộng theo quy tắc.
+    bonus_coverage: Không bắt buộc.
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 4
+  label: Tốt (Proficient)
+  competency_descriptor: Giải thích rõ cơ chế bảo vệ và giới hạn của nó; minh họa cách áp dụng theo luồng dữ liệu
+    và quyền truy cập.
+  signal_criteria:
+    core_coverage: 100% core được chứng minh rõ ràng, chính xác, kèm ví dụ áp dụng và lý do phù hợp câu hỏi.
+    bonus_coverage: 'Có bonus trong key: đạt ít nhất một. Không có bonus trong key: không áp dụng, dùng ví dụ và
+      lập luận theo grading_policy.'
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 5
+  label: Xuất sắc (Expert)
+  competency_descriptor: So sánh các kiểm soát theo mô hình đe dọa trong đề bài; phân tích rủi ro còn lại, trường
+    hợp biên và cách kiểm chứng hiệu quả bảo vệ.
+  signal_criteria:
+    core_coverage: 100% core chính xác; đồng thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm
+      chứng phù hợp phạm vi câu hỏi và level.
+    bonus_coverage: Đạt toàn bộ bonus nếu key có bonus. Nếu key không có bonus, dùng tiêu chí độ sâu nêu trong core_coverage,
+      không tự tạo signal.
+    mistakes_impact: Không có common_mistakes chưa đính chính; lập luận nhất quán khi phân tích các giới hạn.
+calibration_examples:
+  reference_question: Trong log backend, mật khẩu, access token và email người dùng có cần được bảo vệ không? Bạn
+    phân biệt dữ liệu được phép ghi log với dữ liệu cần loại bỏ hoặc che như thế nào?
+  expected_signals:
+  - id: S1
+    weight: core
+    text: Mật khẩu/token không được ghi nguyên giá trị vào log; email là dữ liệu cá nhân cần hạn chế theo mục đích.
+  - id: S2
+    weight: core
+    text: Chỉ ghi thông tin cần thiết để chẩn đoán và dùng định danh/che phù hợp.
+  - id: S3
+    weight: bonus
+    text: Che một phần không tự làm mọi dữ liệu hết nhạy cảm.
+  common_mistakes:
+  - Cho rằng log nội bộ thì được ghi mọi secret.
+  level_2_example:
+    candidate_answer: Mật khẩu và access token không được ghi nguyên giá trị vào log, email là dữ liệu cá nhân nên
+      phải hạn chế theo mục đích. Em chưa biết chọn thông tin chẩn đoán hay cách thay định danh, che dữ liệu cụ
+      thể thế nào.
+    grading_breakdown:
+      matched_score: 2
+      signals_found:
+      - S1
+      signals_missing:
+      - S2
+      - S3
+      common_mistakes_triggered: []
+      rationale: Chứng minh S1; chưa chứng minh S2, S3. Chỉ đạt một phần core, dưới ngưỡng 2/3; các phần còn thiếu
+        không được tự coi là common_mistakes.
+  level_4_example:
+    candidate_answer: Mật khẩu và access token không được ghi nguyên giá trị vào log. Email là dữ liệu cá nhân nên
+      chỉ ghi khi có mục đích và quyền truy cập phù hợp; em ưu tiên mã yêu cầu hoặc định danh thay thế để chẩn đoán.
+      Nếu cần email thì che theo chính sách và hạn chế truy cập log. Che một phần không làm dữ liệu tự hết nhạy
+      cảm, vì vẫn có thể liên kết với thông tin khác.
+    grading_breakdown:
+      matched_score: 4
+      signals_found:
+      - S1
+      - S2
+      - S3
+      signals_missing: []
+      common_mistakes_triggered: []
+      rationale: Chứng minh đầy đủ S1, S2, S3. Có bonus đúng và giải thích áp dụng cụ thể. Chưa đồng thời phân tích
+        đủ phương án thay thế, trường hợp biên và cách kiểm chứng để đạt mức 5.

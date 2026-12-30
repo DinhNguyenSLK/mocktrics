@@ -1,0 +1,132 @@
+rubric_id: RB-frontend.programming_fundamentals
+rubric_version: v1.0
+competency_id: frontend.programming_fundamentals
+role: frontend
+access_scope: rubric:read
+grading_policy:
+  missing_evidence_status: insufficient_evidence
+  common_mistake_cap: 2
+  rules:
+  - Chỉ ghi nhận signal (S1, S2, ...) khi có trích dẫn nguyên văn từ phần trả lời của ứng viên trong transcript
+    đã che PII. Chấp nhận diễn đạt tương đương đúng nghĩa bằng tiếng Việt hoặc tiếng Anh; không chấm theo độ dài
+    hay việc lặp từ khóa.
+  - 'Thiếu câu trả lời hoặc không có bằng chứng liên quan: trả insufficient_evidence, không gán điểm 1. Câu trả
+    lời có nội dung sai liên quan là bằng chứng để chấm thấp; không được coi im lặng là sai kiến thức.'
+  - Dùng expected_signals và common_mistakes của đúng question_id, rubric_id và rubric_version. Signal ID chỉ có
+    phạm vi trong từng câu hỏi; không dùng các signal trong calibration_examples để chấm mọi câu của năng lực.
+  - Đánh giá theo level của câu hỏi và các hành vi tương ứng trong khung năng lực 1.3. Điểm 1–5 là chất lượng câu
+    trả lời ở level đó, không phải phép ánh xạ intern=1 hay senior=5; không đòi kiến thức senior cho câu intern.
+  - Tỷ lệ core là số core được chứng minh đầy đủ chia tổng core của câu hỏi. Không tính bonus vào mẫu số, không
+    làm tròn tỷ lệ trước khi chọn mức; không ghi nhận signal có phần cốt lõi bị ứng viên phủ định mà chưa đính chính.
+  - 'Chọn mức cao nhất thỏa toàn bộ tiêu chí. Không có core đúng khi ứng viên đã thử trả lời: mức 1; có core nhưng
+    tỷ lệ dưới 2/3: mức 2; tỷ lệ từ 2/3 trở lên: ít nhất mức 3 nếu không có lỗi bị chặn trần. Mức 4–5 yêu cầu đủ
+    toàn bộ core và các điều kiện bổ sung bên dưới.'
+  - Common_mistakes chưa được tự đính chính giới hạn điểm tối đa ở 2, không tự nâng câu sai hoàn toàn lên 2. Chỉ
+    kích hoạt khi ứng viên thực sự khẳng định hoặc đề xuất cách sai; việc không nhắc tới một nội dung chỉ là thiếu
+    signal.
+  - 'Nếu key có bonus: mức 4 cần ít nhất một bonus đúng kèm áp dụng/giải thích rõ; mức 5 cần toàn bộ bonus, đồng
+    thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm chứng trong phạm vi câu hỏi. Chỉ đủ core
+    thì mức 3; đủ core và bonus không tự động đạt 5.'
+  - 'Nếu key không có bonus: không thêm signal và không chặn điểm ở 3. Đủ core là mức 3; mức 4 cần ví dụ áp dụng
+    cụ thể kèm lý do; mức 5 cần thêm so sánh phương án, trường hợp biên và cách kiểm chứng trong phạm vi câu hỏi.
+    Không suy ra signals_found mới từ các nhận xét về độ sâu.'
+  - Không coi thiếu một hành vi chưa được hỏi là lỗi. Calibration chỉ minh họa một câu; không dùng một câu intern
+    để kết luận đã chứng minh mọi hành vi của cả năng lực. Khi chấm nhiều câu, đối chiếu từng câu trước; không ghép
+    S1 của các câu khác nhau hoặc tự tạo công thức tổng hợp ngoài hợp đồng của grader.
+  - 'Khung năng lực 1.3, level intern: Nắm vững cú pháp HTML/CSS, JavaScript hiện đại (ES6+) và viết được các hàm
+    xử lý mảng, đối tượng theo yêu cầu. | Sử dụng đúng các cấu trúc dữ liệu cơ bản (Array, Object, Map, Set) cho
+    các tác vụ biến đổi dữ liệu giao diện đơn giản. | Tuân thủ quy chuẩn định dạng mã nguồn (ESLint, Prettier) và
+    cấu trúc thư mục có sẵn của dự án.'
+  - 'Khung năng lực 1.3, level junior: Sử dụng thành thạo TypeScript (bao gồm strict mode, generics cơ bản) để định
+    nghĩa kiểu dữ liệu rõ ràng, giảm lỗi runtime khi làm việc với API. | Tự triển khai chức năng bất đồng bộ (Promise,
+    async/await) có xử lý ngoại lệ (try/catch) và bao phủ các trường hợp biên. | Đánh giá được độ phức tạp thuật
+    toán cơ bản (Big-O) khi lọc, tìm kiếm hoặc sắp xếp danh sách dữ liệu lớn phía trình duyệt.'
+scale:
+- score: 1
+  label: Không đạt (Unsatisfactory)
+  competency_descriptor: Hiểu sai thao tác JavaScript/TypeScript hoặc cấu trúc dữ liệu, dẫn đến kết quả giao diện
+    sai bản chất.
+  signal_criteria:
+    core_coverage: 0% core được chứng minh dù ứng viên đã thử trả lời câu hỏi liên quan.
+    bonus_coverage: Không bù được việc thiếu core.
+    mistakes_impact: Có giải thích sai hoặc đề xuất sai; không áp dụng cho trường hợp không có bằng chứng.
+- score: 2
+  label: Dưới chuẩn (Developing)
+  competency_descriptor: Nêu được một phần cách xử lý nhưng thiếu bảo toàn dữ liệu, kết quả biên hoặc cơ chế bất
+    đồng bộ/kiểu cần thiết.
+  signal_criteria:
+    core_coverage: Lớn hơn 0% nhưng dưới 2/3 core; hoặc bị giới hạn bởi common_mistakes dù có tỷ lệ core cao hơn.
+    bonus_coverage: Không bù được core thiếu hoặc mâu thuẫn chưa đính chính.
+    mistakes_impact: Lỗi common_mistakes chưa đính chính chặn điểm tối đa ở 2; nếu không có core đúng thì vẫn có
+      thể là 1.
+- score: 3
+  label: Đạt chuẩn (Competent)
+  competency_descriptor: Giải thích và áp dụng đúng thao tác ngôn ngữ, kiểu dữ liệu và kết quả cần có trong tình
+    huống.
+  signal_criteria:
+    core_coverage: Ít nhất 2/3 core nhưng chưa đủ điều kiện mức 4; gồm trường hợp đủ 100% core mà chưa có giải thích
+      mở rộng theo quy tắc.
+    bonus_coverage: Không bắt buộc.
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 4
+  label: Tốt (Proficient)
+  competency_descriptor: Lập luận rõ về cách triển khai, có ví dụ đúng và nhận diện điều kiện áp dụng hoặc đánh
+    đổi về khả năng bảo trì, hiệu năng.
+  signal_criteria:
+    core_coverage: 100% core được chứng minh rõ ràng, chính xác, kèm ví dụ áp dụng và lý do phù hợp câu hỏi.
+    bonus_coverage: 'Có bonus trong key: đạt ít nhất một. Không có bonus trong key: không áp dụng, dùng ví dụ và
+      lập luận theo grading_policy.'
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 5
+  label: Xuất sắc (Expert)
+  competency_descriptor: So sánh lựa chọn triển khai theo cơ chế runtime và quy mô trong đề bài; phân tích trường
+    hợp biên và cách kiểm chứng tính đúng đắn hoặc hiệu năng.
+  signal_criteria:
+    core_coverage: 100% core chính xác; đồng thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm
+      chứng phù hợp phạm vi câu hỏi và level.
+    bonus_coverage: Đạt toàn bộ bonus nếu key có bonus. Nếu key không có bonus, dùng tiêu chí độ sâu nêu trong core_coverage,
+      không tự tạo signal.
+    mistakes_impact: Không có common_mistakes chưa đính chính; lập luận nhất quán khi phân tích các giới hạn.
+calibration_examples:
+  reference_question: Danh sách sản phẩm hợp lệ có name là chuỗi và active là boolean. Bạn lấy tên các sản phẩm
+    có active bằng true bằng những bước JavaScript nào, và kết quả là gì khi danh sách rỗng?
+  expected_signals:
+  - id: S1
+    weight: core
+    text: Lọc sản phẩm có active bằng true rồi lấy name, có thể dùng filter và map.
+  - id: S2
+    weight: core
+    text: Trả mảng rỗng khi đầu vào rỗng, không làm thay đổi các đối tượng gốc.
+  - id: S3
+    weight: bonus
+    text: Phân biệt mảng tên kết quả với mảng đối tượng sau bước lọc.
+  common_mistakes:
+  - Dùng map đơn lẻ rồi để lại các phần tử undefined cho sản phẩm không active.
+  level_2_example:
+    candidate_answer: Nếu đầu vào rỗng thì kết quả là mảng rỗng và em không sửa đối tượng gốc. Em chỉ dùng map,
+      sản phẩm không active thì trả undefined và giữ nó trong kết quả.
+    grading_breakdown:
+      matched_score: 2
+      signals_found:
+      - S2
+      signals_missing:
+      - S1
+      - S3
+      common_mistakes_triggered:
+      - Dùng map đơn lẻ rồi để lại các phần tử undefined cho sản phẩm không active.
+      rationale: Chứng minh S2; chưa chứng minh S1, S3. Mắc lỗi đã liệt kê và chưa đính chính nên điểm tối đa là
+        2.
+  level_4_example:
+    candidate_answer: 'Em dùng filter để giữ các sản phẩm có active === true, rồi map lấy name. Ví dụ [{name: "A",
+      active: true}, {name: "B", active: false}] cho kết quả ["A"]. Danh sách rỗng cho mảng rỗng; các bước này không
+      sửa đối tượng gốc. Sau filter vẫn là mảng đối tượng sản phẩm, còn sau map mới là mảng chuỗi tên.'
+    grading_breakdown:
+      matched_score: 4
+      signals_found:
+      - S1
+      - S2
+      - S3
+      signals_missing: []
+      common_mistakes_triggered: []
+      rationale: Chứng minh đầy đủ S1, S2, S3. Có bonus đúng và giải thích áp dụng cụ thể. Chưa đồng thời phân tích
+        đủ phương án thay thế, trường hợp biên và cách kiểm chứng để đạt mức 5.

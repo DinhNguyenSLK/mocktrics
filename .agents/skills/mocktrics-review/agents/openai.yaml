@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mocktrics Review"
+  short_description: "Review Mocktrics changes for defects and risks"
+  default_prompt: "Use $mocktrics-review for this task. Review Mocktrics changes for defects and risks."

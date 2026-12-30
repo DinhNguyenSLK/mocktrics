@@ -1,0 +1,11 @@
+task_id: ct-02
+title: "Ghép đơn hàng với khách"
+difficulty: easy
+est_minutes: 5
+language: python
+entrypoint: order_customers
+limits: {time_s_per_test: 10, memory_mb: 256, network: false}
+public_tests: public_tests.json
+discussion_prompts:
+  - "Phép nối bạn dùng xử lý đơn không có khách tương ứng thế nào?"
+  - "Phần nào của truy vấn bảo đảm thứ tự kết quả?"

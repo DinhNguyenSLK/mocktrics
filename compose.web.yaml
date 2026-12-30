@@ -1,0 +1,73 @@
+# Use alongside compose.yaml instead of running web and API on the host.
+services:
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      target: setup
+    environment:
+      APP_HOST: accounts
+      APP_PORT: 5432
+      APP_OWNER_PASSWORD: ${APP_OWNER_PASSWORD:?Set APP_OWNER_PASSWORD}
+      APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD}
+    volumes:
+      - ./.runtime:/srv/.runtime
+    depends_on:
+      accounts:
+        condition: service_healthy
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+      target: api
+    environment:
+      APP_HOST: accounts
+      APP_PORT: 5432
+      APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD}
+      APP_WEB_ORIGIN: ${APP_WEB_ORIGIN:-http://localhost:3000}
+      APP_SESSION_HOURS: ${APP_SESSION_HOURS:-8}
+      APP_RECRUITMENT_PAGE_SIZE: ${APP_RECRUITMENT_PAGE_SIZE:-}
+      APP_GRADING_CONCURRENCY: ${APP_GRADING_CONCURRENCY:-}
+      RAG_HOST: rag
+      RAG_PORT: 5432
+      RAG_PUBLIC_PASSWORD: ${RAG_PUBLIC_PASSWORD:?Set RAG_PUBLIC_PASSWORD}
+      # Opt in separately from host development credentials.
+      RAG_GRADING_PASSWORD: ${DOCKER_RAG_GRADING_PASSWORD:-}
+      RAG_EDITOR_PASSWORD: ${DOCKER_RAG_EDITOR_PASSWORD:-}
+      OPENAI_BASE_URL: ${DOCKER_OPENAI_BASE_URL:-}
+      OPENAI_API_KEY: ${DOCKER_OPENAI_API_KEY:-}
+      FLIGHT_MODEL: ${DOCKER_FLIGHT_MODEL:-}
+      MODEL_TIMEOUT_SECONDS: ${MODEL_TIMEOUT_SECONDS:-45}
+      MODEL_INPUT_COST_PER_MILLION_USD: ${MODEL_INPUT_COST_PER_MILLION_USD:-}
+      MODEL_OUTPUT_COST_PER_MILLION_USD: ${MODEL_OUTPUT_COST_PER_MILLION_USD:-}
+    volumes:
+      - api_runtime:/var/lib/mocktrics
+      - type: bind
+        source: ${JINA_CACHE:?Set JINA_CACHE to the cached Jina model directory}
+        target: /home/service/.cache/huggingface/hub/models--jinaai--jina-embeddings-v5-text-nano
+        read_only: true
+        bind:
+          create_host_path: false
+    ports:
+      - "127.0.0.1:8001:8001"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rag:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://localhost:8001/api/ready',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+  web:
+    build: ./web
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  api_runtime:

@@ -1,0 +1,11 @@
+task_id: ct-05
+title: "Nối phần tử mà không sửa mảng gốc"
+difficulty: easy
+est_minutes: 5
+language: javascript
+entrypoint: appendItem
+limits: {time_s_per_test: 10, memory_mb: 256, network: false}
+public_tests: public_tests.json
+discussion_prompts:
+  - "Lời giải tạo mảng mới ở dòng nào?"
+  - "Nếu một phần tử là đối tượng, phép sao chép của bạn có tác động gì lên phần tử đó?"

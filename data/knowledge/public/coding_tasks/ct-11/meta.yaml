@@ -1,0 +1,11 @@
+task_id: ct-11
+title: "Đếm đoạn có tổng cho trước"
+difficulty: medium
+est_minutes: 10
+language: python
+entrypoint: count_segments
+limits: {time_s_per_test: 10, memory_mb: 256, network: false}
+public_tests: public_tests.json
+discussion_prompts:
+  - "Vì sao cần lưu số lần xuất hiện của mỗi tổng tiền tố?"
+  - "Khi target bằng 0, thứ tự đếm và cập nhật ảnh hưởng thế nào?"

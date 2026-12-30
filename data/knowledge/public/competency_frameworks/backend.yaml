@@ -1,0 +1,212 @@
+role: backend
+aliases:
+- Backend Developer
+- Backend Engineer
+- Lập trình viên Backend
+framework_version: '1.3'
+levels:
+- intern
+- junior
+competencies:
+- competency_id: backend.programming_fundamentals
+  name_vi: Lập trình nền tảng và Cấu trúc dữ liệu
+  name_en: Programming Fundamentals & Data Structures
+  sources:
+  - LOCAL-UC01
+  - GDS-DDAT
+  - ONET-15-1252
+  levels:
+    intern:
+      behaviors:
+      - Nắm vững cú pháp và kiểu dữ liệu của ít nhất một ngôn ngữ backend (Python, Java, Node.js, Go...).
+      - Lựa chọn và sử dụng đúng các cấu trúc dữ liệu cơ bản (List/Array, HashMap/Dict, Set, Queue) cho bài toán
+        đơn giản.
+      - Viết mã nguồn sạch, đặt tên biến/hàm rõ nghĩa và tuân thủ quy chuẩn định dạng có sẵn của dự án.
+    junior:
+      behaviors:
+      - Đánh giá được độ phức tạp thời gian và không gian (Big-O) của thuật toán trong các tác vụ xử lý dữ liệu.
+      - Tự triển khai chức năng hoàn chỉnh có xử lý ngoại lệ (exception handling), bao phủ trường hợp biên và dùng
+        công cụ phân tích tĩnh (linter, type checker) để duy trì chất lượng mã.
+      - Áp dụng đúng lập trình hướng đối tượng (OOP) và các nguyên lý SOLID cơ bản để tách module rõ ràng.
+- competency_id: backend.api_design
+  name_vi: Thiết kế và Phát triển API
+  name_en: API Design & Development
+  sources:
+  - LOCAL-UC01
+  - GDS-DDAT
+  levels:
+    intern:
+      behaviors:
+      - Giải thích đúng vòng đời HTTP request/response, các phương thức (GET, POST, PUT, PATCH, DELETE) và mã trạng
+        thái thông dụng.
+      - Đọc hiểu tài liệu đặc tả API (OpenAPI/Swagger) và gọi/kiểm thử endpoint cơ bản bằng công cụ như Postman
+        hoặc cURL.
+      - Phân biệt được cách truyền tham số qua Path, Query String, Header và Request Body.
+    junior:
+      behaviors:
+      - Thiết kế và xây dựng RESTful API nhất quán về đặt tên tài nguyên, kiểm tra dữ liệu đầu vào (validation),
+        phân trang và lọc dữ liệu.
+      - Chuẩn hóa cấu trúc phản hồi lỗi (error codes, error messages) và tổ chức mã nguồn theo mô hình phân tầng
+        (Controller - Service - Repository).
+      - Tích hợp được API của bên thứ ba có xử lý timeout và kiểm tra mã lỗi trả về.
+- competency_id: backend.database
+  name_vi: Thiết kế và Tối ưu Cơ sở dữ liệu
+  name_en: Database Design & Optimization
+  sources:
+  - LOCAL-UC01
+  - GDS-DDAT
+  - ONET-15-1252
+  levels:
+    intern:
+      behaviors:
+      - Viết thành thạo các câu truy vấn cơ bản (SELECT, INSERT, UPDATE, DELETE, JOIN, GROUP BY, HAVING) và thao
+        tác CRUD thông qua ORM hoặc thư viện kết nối.
+      - Giải thích được vai trò của khóa chính (Primary Key), khóa ngoại (Foreign Key), ràng buộc toàn vẹn và chuẩn
+        hóa dữ liệu (1NF-3NF).
+      - Phân biệt được đặc điểm cơ bản giữa cơ sở dữ liệu quan hệ (SQL) và phi quan hệ (NoSQL/Key-Value).
+    junior:
+      behaviors:
+      - Thiết kế lược đồ bảng (schema) quan hệ hoặc cấu trúc document/key-value phù hợp và viết script migration
+        an toàn cho các tính năng quy mô vừa và nhỏ.
+      - Tạo chỉ mục (Index) hợp lý cho các truy vấn tìm kiếm phổ biến và phát hiện, khắc phục lỗi truy vấn N+1 khi
+        dùng ORM.
+      - Sử dụng Transaction cơ bản để đảm bảo tính toàn vẹn dữ liệu khi cập nhật nhiều bảng cùng lúc.
+- competency_id: backend.automated_testing
+  name_vi: Kiểm thử tự động
+  name_en: Automated Testing
+  sources:
+  - LOCAL-UC01
+  - GDS-DDAT
+  - ONET-15-1252
+  levels:
+    intern:
+      behaviors:
+      - Viết được unit test đơn giản cho các hàm thuần túy có đầu vào và đầu ra xác định.
+      - Chạy được bộ kiểm thử tự động có sẵn của dự án trước khi gửi pull request.
+      - Kiểm tra kỹ các luồng chính và trường hợp dữ liệu rỗng/sai định dạng trước khi bàn giao.
+    junior:
+      behaviors:
+      - Viết unit test và integration test có sử dụng Mock/Stub cho các phụ thuộc ngoài và tích hợp chạy tự động
+        vào pipeline CI.
+      - Thiết kế các ca kiểm thử bao phủ tốt điều kiện rẽ nhánh và trường hợp biên của logic nghiệp vụ.
+      - Tự động hóa việc khởi tạo và dọn dẹp dữ liệu mẫu (test fixtures/factories) giúp các bài test chạy độc lập,
+        không phụ thuộc lẫn nhau.
+- competency_id: backend.system_design
+  name_vi: Thiết kế hệ thống và Kiến trúc
+  name_en: System Design & Architecture
+  sources:
+  - LOCAL-UC01
+  - GDS-DDAT
+  - ONET-15-1252
+  levels:
+    intern:
+      behaviors:
+      - Mô tả được luồng tương tác cơ bản giữa Client, Web Server, Application Server và Database.
+      - Hiểu khái niệm cơ bản về xử lý đồng bộ, bất đồng bộ và vai trò của bộ nhớ đệm (Cache).
+      - Đọc hiểu sơ đồ kiến trúc tổng quan của hệ thống đang tham gia phát triển.
+    junior:
+      behaviors:
+      - Thiết kế cấu trúc module rõ ràng cho một tính năng độc lập, tách biệt rạch ròi giữa logic nghiệp vụ và hạ
+        tầng.
+      - Tích hợp được Redis để cache dữ liệu đơn giản (kèm TTL) và sử dụng hàng đợi (Message Queue) cho các tác
+        vụ nền không cần phản hồi ngay.
+      - 'Nhận biết được các điểm nghẽn cơ bản khi lưu lượng truy cập tăng (ví dụ: giới hạn kết nối database).'
+- competency_id: backend.security_basics
+  name_vi: Bảo mật ứng dụng
+  name_en: Application Security
+  sources:
+  - LOCAL-UC01
+  - GDS-DDAT
+  levels:
+    intern:
+      behaviors:
+      - Nhận biết được dữ liệu nhạy cảm (mật khẩu, token, PII) và tuyệt đối không lưu cứng (hardcode) secret vào
+        mã nguồn hoặc Git.
+      - Hiểu nguyên lý băm mật khẩu (hashing kèm salt) thay vì lưu dạng văn bản thuần (plain-text).
+      - Biết sử dụng biến môi trường (.env) để cấu hình thông tin kết nối cục bộ.
+    junior:
+      behaviors:
+      - Triển khai đúng luồng xác thực (JWT, Session) và phân quyền theo vai trò (RBAC) trên các endpoint.
+      - Kiểm tra và làm sạch dữ liệu đầu vào (input validation/sanitization) để phòng tránh SQL Injection, XSS và
+        cấu hình CORS an toàn.
+      - Không để lộ thông tin kỹ thuật nhạy cảm (stack trace, cấu trúc bảng DB) trong thông báo lỗi trả về cho người
+        dùng.
+- competency_id: backend.debugging_problem_solving
+  name_vi: Gỡ lỗi và Giải quyết vấn đề
+  name_en: Debugging & Problem Solving
+  sources:
+  - LOCAL-UC01
+  - GDS-DDAT
+  - ONET-15-1252
+  levels:
+    intern:
+      behaviors:
+      - Đọc hiểu thông báo lỗi, stack trace và log ứng dụng để xác định vị trí dòng code gây lỗi đơn giản.
+      - Tái hiện được lỗi trên môi trường cục bộ theo các bước mô tả và kiểm tra giả thuyết bằng debugger hoặc log.
+      - Biết cách bóc tách vấn đề nhỏ, tìm kiếm tài liệu chính thống và đặt câu hỏi kèm ngữ cảnh rõ ràng khi gặp
+        bế tắc.
+    junior:
+      behaviors:
+      - Cô lập nguyên nhân gốc rễ (root cause) của lỗi logic hoặc lỗi dữ liệu bằng log có cấu trúc và công cụ gỡ
+        lỗi.
+      - Khắc phục lỗi triệt để kèm theo viết bài test hồi quy (regression test) để đảm bảo lỗi không tái phát.
+      - Phân tích được các tình huống ngoại lệ khi dữ liệu đầu vào bất thường hoặc dịch vụ phụ thuộc phản hồi chậm.
+- competency_id: backend.version_control_code_review
+  name_vi: Quản lý mã nguồn và Code Review
+  name_en: Version Control & Code Review
+  sources:
+  - LOCAL-UC01
+  - GDS-DDAT
+  levels:
+    intern:
+      behaviors:
+      - Sử dụng thành thạo các thao tác Git cơ bản (clone, branch, commit, push, pull) và tạo pull request theo
+        mẫu của nhóm.
+      - Viết thông điệp commit rõ ràng và tự kiểm tra lại thay đổi (git diff) trước khi yêu cầu review.
+      - Tiếp thu và chỉnh sửa mã nguồn theo góp ý từ người hướng dẫn.
+    junior:
+      behaviors:
+      - Chia nhỏ thay đổi thành các pull request gọn gàng, tập trung một mục tiêu rõ ràng để dễ kiểm duyệt.
+      - Tự tin xử lý xung đột mã nguồn (merge/rebase conflict) an toàn mà không làm mất code của đồng nghiệp.
+      - Chủ động review mã nguồn của đồng nghiệp ở mức độ logic cơ bản, quy chuẩn đặt tên và các trường hợp biên
+        bị bỏ sót.
+- competency_id: backend.devops_delivery
+  name_vi: CI/CD và Triển khai vận hành
+  name_en: CI/CD & Deployment Operations
+  sources:
+  - LOCAL-UC01
+  - GDS-DDAT
+  levels:
+    intern:
+      behaviors:
+      - Khởi chạy được ứng dụng và các dịch vụ phụ thuộc bằng Docker / Docker Compose và file biến môi trường theo
+        hướng dẫn.
+      - Sử dụng được các lệnh dòng lệnh Linux cơ bản để kiểm tra tiến trình, cổng mạng và đọc file log.
+      - Hiểu khái niệm cơ bản về các môi trường phát triển (Local, Staging, Production).
+    junior:
+      behaviors:
+      - Viết được Dockerfile tối ưu kích thước (multi-stage build) và cấu hình pipeline CI cơ bản (build, lint,
+        chạy test tự động).
+      - Quản lý cấu hình ứng dụng tách biệt theo từng môi trường và triển khai cơ chế kiểm tra sức khỏe dịch vụ
+        (health-check endpoint).
+      - Thiết lập ghi log có cấu trúc (Structured JSON logging) với đầy đủ ngữ cảnh phục vụ theo dõi vận hành.
+- competency_id: backend.communication_collaboration
+  name_vi: Giao tiếp kỹ thuật và Cộng tác
+  name_en: Technical Communication & Collaboration
+  sources:
+  - LOCAL-UC01
+  - GDS-DDAT
+  levels:
+    intern:
+      behaviors:
+      - Đặt câu hỏi rõ ràng, có bối cảnh cụ thể và báo cáo kịp thời tiến độ cũng như khó khăn trong công việc được
+        giao.
+      - Lắng nghe, ghi chép đầy đủ yêu cầu và xác nhận lại cách hiểu trước khi bắt tay vào thực hiện.
+      - Viết tài liệu hướng dẫn cài đặt hoặc ghi chú công việc mạch lạc cho phần mình phụ trách.
+    junior:
+      behaviors:
+      - Trình bày rõ ràng giải pháp kỹ thuật cho tính năng phụ trách và ước lượng khối lượng công việc tương đối
+        chính xác trong sprint.
+      - Phối hợp chủ động với Frontend, QA và Product để làm rõ các điểm mơ hồ của đặc tả API hoặc luồng nghiệp
+        vụ.
+      - Phản hồi cởi mở, cầu thị trước các góp ý kỹ thuật và chủ động cập nhật trạng thái công việc cho nhóm.

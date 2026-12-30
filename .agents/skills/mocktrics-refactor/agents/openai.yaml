@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mocktrics Refactor"
+  short_description: "Simplify Mocktrics and preserve behavior"
+  default_prompt: "Use $mocktrics-refactor for this task. Simplify Mocktrics and preserve behavior."

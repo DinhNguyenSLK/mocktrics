@@ -1,0 +1,11 @@
+task_id: ct-03
+title: "Tìm người dùng theo tên"
+difficulty: easy
+est_minutes: 5
+language: python
+entrypoint: find_user_ids
+limits: {time_s_per_test: 10, memory_mb: 256, network: false}
+public_tests: public_tests.json
+discussion_prompts:
+  - "Giá trị name đi vào truy vấn ở đâu và trình điều khiển SQLite xử lý nó thế nào?"
+  - "Kết quả thay đổi thế nào nếu hai người trùng tên?"

@@ -1,0 +1,4 @@
+[
+  {"id":"pub_exact","input":[[[4,"An"],[2,"An"],[3,"Binh"]],"An"],"expected":[2,4]},
+  {"id":"pub_no_match","input":[[[1,"An"]],"Binh"],"expected":[]}
+]

@@ -1,0 +1,258 @@
+.report {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.report-summary.panel {
+  padding: 0;
+  overflow: hidden;
+}
+.report-summary .section-title {
+  padding: 22px 24px 0;
+  gap: 12px;
+}
+.report-link,
+.report-source,
+.report summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #5144cc;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.report-link:hover,
+.report summary:hover {
+  text-decoration: underline;
+}
+.report-source {
+  color: #66718b;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: default;
+}
+.report-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 24px;
+}
+.report-stats > div,
+.skill-title,
+.skill-score,
+.practice-tip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.report-stats > div + div {
+  border-left: 1px solid #e6e8f4;
+  padding-left: 12%;
+}
+.report-stats span {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: #eeedff;
+  color: #5144df;
+}
+.report-stats > div:nth-child(2) span,
+.skill-tag {
+  background: #e4f8f1;
+  color: #077957;
+}
+.report-stats > div:nth-child(3) span,
+.skill-tag.train {
+  background: #fff3de;
+  color: #a6530c;
+}
+.report-stats b {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+.report-stats p {
+  font-size: 14px;
+  color: #586482;
+  margin-top: 3px;
+}
+.report-skills h2 svg {
+  color: #5446de;
+  flex: none;
+}
+.report-skills h2 {
+  padding-bottom: 18px;
+}
+.skill-result,
+.pending-skills {
+  border-top: 1px solid #e7eaf4;
+  padding-block: 18px;
+  display: grid;
+  gap: 10px;
+}
+.report-skills > :last-child {
+  padding-bottom: 0;
+}
+.skill-title {
+  justify-content: space-between;
+}
+.skill-tag {
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.skill-score {
+  color: #5144d7;
+  flex: none;
+}
+.score-track {
+  width: clamp(90px, 14vw, 190px);
+  height: 8px;
+  border-radius: 10px;
+  background: #eaeafa;
+  overflow: hidden;
+}
+.score-track div {
+  height: 100%;
+  background: linear-gradient(90deg, #807afa, #5345dc);
+  border-radius: inherit;
+}
+.report summary {
+  list-style: none;
+  min-height: 28px;
+}
+.report summary::-webkit-details-marker {
+  display: none;
+}
+.report details[open] > summary svg {
+  transform: rotate(180deg);
+}
+.report details > p {
+  margin-block: 10px;
+  font-size: 14px;
+}
+.pending-skills > summary {
+  display: flex;
+  justify-content: space-between;
+  color: #57617c;
+}
+.practice-tip {
+  align-items: start;
+  background: #f6f7fd;
+  padding: 14px 16px;
+  border-radius: 12px;
+  gap: 10px;
+  font-size: 14px;
+  color: #45516d;
+  line-height: 1.6;
+}
+.practice-tip svg {
+  color: #574add;
+  flex: none;
+  margin-top: 2px;
+}
+.practice-tip strong {
+  color: #4338b8;
+}
+.sample-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 15px;
+  border: 1px solid #deddfd;
+  border-radius: 12px;
+  background: linear-gradient(105deg, #eeedff, #f6f7ff);
+  color: #4439be;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.sample-toggle svg {
+  flex: none;
+}
+.sample-toggle svg:last-child {
+  margin-left: auto;
+}
+.sample-toggle:hover,
+.sample-toggle[aria-expanded="true"] {
+  background: #e8e7ff;
+  border-color: #c4bffd;
+}
+.sample-toggle[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sample-toggle svg:last-child {
+    transition: transform 180ms ease;
+  }
+}
+.sample-card .coach-star-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14.5px;
+  padding: 16px 18px;
+  line-height: 1.6;
+  background: #f7f8fe;
+  border: 1px solid #e6e8f8;
+}
+.sample-card .coach-star-cell strong {
+  font-size: 13.5px;
+  margin-bottom: 2px;
+}
+.sample-card .coach-star-grid {
+  gap: 14px;
+}
+@media (max-width: 760px) {
+  .report-summary .section-title,
+  .report-stats {
+    padding: 16px;
+  }
+  .report-summary .section-title {
+    padding-bottom: 0;
+  }
+  .report-stats > div {
+    flex-direction: column;
+    gap: 7px;
+    text-align: center;
+  }
+  .report-stats > div + div {
+    padding-left: 0;
+  }
+  .report-stats span {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+  .report-stats svg {
+    width: 19px;
+  }
+  .report-stats b {
+    font-size: 21px;
+  }
+  .report-stats p {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .skill-title {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .score-track {
+    flex: 1;
+  }
+  .report .coach-answer-card {
+    padding: 12px;
+  }
+  .report .coach-columns,
+  .sample-card .coach-star-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,428 @@
+{
+  "dataset_version": "1.0",
+  "language": "vi",
+  "total_cases": 30,
+  "cases": [
+    {
+      "case_id": "CTX-01",
+      "role": "backend",
+      "target_level": "intern",
+      "competency_id": "backend.programming_fundamentals",
+      "question_id": "BE-PF-INTERN-B01-05-VI",
+      "question_text": "Trong một ngôn ngữ backend bạn biết, số 0, chuỗi \"0\" và giá trị null/None khác nhau thế nào? Nêu một ví dụ khi nhận dữ liệu request mà nhầm lẫn chúng sẽ gây lỗi.",
+      "jd_quote": "Nắm vững nền tảng lập trình backend, hiểu rõ kiểu dữ liệu cơ bản, giá trị null/rỗng và cách xử lý an toàn dữ liệu đầu vào từ request của người dùng.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đã đánh giá trực tiếp kiến thức nền về kiểu dữ liệu, giá trị null và lỗi xử lý dữ liệu request khớp với yêu cầu chung của JD nên không cần viết lại."
+    },
+    {
+      "case_id": "CTX-02",
+      "role": "backend",
+      "target_level": "junior",
+      "competency_id": "backend.programming_fundamentals",
+      "question_id": "BE-PF-INTERN-B01-03-VI",
+      "question_text": "Request gửi quantity là chuỗi \"12\", nhưng chức năng tính tiền cần số nguyên. Trong Node.js, bạn chuyển đổi và kiểm tra giá trị này thế nào để từ chối chuỗi \"abc\"?",
+      "jd_quote": "Phát triển dịch vụ backend bằng Python và FastAPI cho hệ thống đặt vé sự kiện, đảm bảo ép kiểu và xác thực chặt chẽ số lượng ghế từ payload request.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "python",
+        "fastapi",
+        "đặt vé"
+      ],
+      "rationale": "Câu hỏi gốc gắn với Node.js và ví dụ tính tiền chung nên cần viết lại 1-1 sang ngữ cảnh Python, FastAPI và nghiệp vụ đặt vé sự kiện của JD trong khi vẫn giữ mục tiêu kiểm tra ép kiểu và validation."
+    },
+    {
+      "case_id": "CTX-03",
+      "role": "backend",
+      "target_level": "intern",
+      "competency_id": "backend.api_design",
+      "question_id": "BE-API-INTERN-B01-05-VI",
+      "question_text": "POST /reports nhận yêu cầu tạo báo cáo, trả 202 cùng job_id và status_url trong khi báo cáo vẫn đang xử lý. 202 khác 201 ở điểm nào? Client nên làm gì trước khi thông báo báo cáo đã sẵn sàng?",
+      "jd_quote": "Tham gia xây dựng RESTful API chuẩn mực, sử dụng đúng mã trạng thái HTTP và luồng phản hồi cho các tác vụ tạo báo cáo chạy nền để client theo dõi trạng thái.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đã sử dụng đúng tình huống API tạo báo cáo bất đồng bộ và phân biệt mã trạng thái HTTP 202 với 201 phù hợp trực tiếp với yêu cầu JD."
+    },
+    {
+      "case_id": "CTX-04",
+      "role": "backend",
+      "target_level": "junior",
+      "competency_id": "backend.api_design",
+      "question_id": "BE-API-JUNIOR-B02-04-VI",
+      "question_text": "Trong cấu trúc JSON phản hồi lỗi chuẩn của backend, vì sao cần tách riêng mã lỗi ổn định (error_code) với thông điệp mô tả (message) thay vì chỉ trả về một chuỗi thông báo?",
+      "jd_quote": "Thiết kế và chuẩn hóa hợp đồng REST API trên Spring Boot cho cổng thanh toán ví điện tử, giúp ứng dụng di động và đối tác xử lý các trường hợp lỗi giao dịch nhất quán.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "spring boot",
+        "cổng thanh toán",
+        "ví điện tử"
+      ],
+      "rationale": "Câu hỏi gốc mang tính khái quát nên cần ngữ cảnh hóa 1-1 sang REST API trên Spring Boot cho cổng thanh toán ví điện tử để gắn thiết kế mã lỗi ổn định với nghiệp vụ tích hợp thực tế."
+    },
+    {
+      "case_id": "CTX-05",
+      "role": "backend",
+      "target_level": "intern",
+      "competency_id": "backend.database",
+      "question_id": "BE-DB-INTERN-B03-01-VI",
+      "question_text": "Cơ sở dữ liệu quan hệ và kho key-value khác nhau thế nào về tổ chức và truy cập dữ liệu? Minh họa bằng hồ sơ đơn hàng và phiên đăng nhập.",
+      "jd_quote": "Hiểu rõ sự khác biệt giữa cơ sở dữ liệu quan hệ và kho lưu trữ key-value để lựa chọn cách tổ chức dữ liệu phù hợp cho nghiệp vụ quản lý đơn hàng và phiên đăng nhập.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đã phản ánh chính xác kiến thức phân biệt cơ sở dữ liệu quan hệ với kho key-value cùng ví dụ đơn hàng và phiên đăng nhập khớp hoàn toàn với JD."
+    },
+    {
+      "case_id": "CTX-06",
+      "role": "backend",
+      "target_level": "junior",
+      "competency_id": "backend.database",
+      "question_id": "BE-DB-INTERN-B03-02-VI",
+      "question_text": "Danh mục sản phẩm có các thuộc tính khác nhau theo loại, còn giao dịch thanh toán có quan hệ và ràng buộc rõ. Bạn giải thích khi nào dùng document database và khi nào dùng SQL cho hai phần này?",
+      "jd_quote": "Thiết kế mô hình lưu trữ kết hợp MongoDB cho cấu hình tiện ích phòng đa dạng và PostgreSQL cho nghiệp vụ đối soát đặt phòng trên nền tảng du lịch trực tuyến.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "mongodb",
+        "postgresql",
+        "đặt phòng"
+      ],
+      "rationale": "Câu hỏi gốc dùng ví dụ sản phẩm chung và khái niệm document/SQL tổng quát nên cần viết lại 1-1 theo cặp công nghệ MongoDB, PostgreSQL và nghiệp vụ đặt phòng trong JD."
+    },
+    {
+      "case_id": "CTX-07",
+      "role": "backend",
+      "target_level": "intern",
+      "competency_id": "backend.automated_testing",
+      "question_id": "BE-AT-INTERN-B01-01-VI",
+      "question_text": "Unit test là gì? Với hàm tính phí giao hàng chỉ phụ thuộc trọng lượng đầu vào, một test cần xác định những thông tin nào?",
+      "jd_quote": "Có tư duy viết unit test cơ bản cho các hàm nghiệp vụ tính toán thuần như phí giao hàng, xác định rõ dữ liệu đầu vào, kết quả kỳ vọng và trường hợp biên.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đã kiểm tra đúng khái niệm unit test và các thành phần kiểm thử cho hàm tính phí giao hàng khớp với yêu cầu JD nên giữ nguyên."
+    },
+    {
+      "case_id": "CTX-08",
+      "role": "backend",
+      "target_level": "junior",
+      "competency_id": "backend.automated_testing",
+      "question_id": "BE-AT-INTERN-B02-02-VI",
+      "question_text": "Kể một lần bạn chạy test trước khi gửi thay đổi và gặp test thất bại, có thể trong đồ án. Bạn kiểm tra gì và báo kết quả cho người review thế nào?",
+      "jd_quote": "Vận hành kiểm thử tự động bằng Pytest tích hợp GitHub Actions cho dịch vụ quản lý kho vận, chủ động điều tra nguyên nhân test lỗi và tổng hợp báo cáo rõ ràng trên pull request.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "pytest",
+        "github actions",
+        "kho vận"
+      ],
+      "rationale": "Câu hỏi gốc còn mang bối cảnh đồ án chung chung nên cần điều chỉnh 1-1 sang quy trình chạy Pytest trên GitHub Actions cho dịch vụ kho vận đúng môi trường làm việc của JD."
+    },
+    {
+      "case_id": "CTX-09",
+      "role": "backend",
+      "target_level": "intern",
+      "competency_id": "backend.system_design",
+      "question_id": "BE-SD-INTERN-B02-01-VI",
+      "question_text": "Xử lý đồng bộ và bất đồng bộ khác nhau thế nào khi API tạo báo cáo mất vài phút? Người dùng nhận được điều gì ở mỗi cách?",
+      "jd_quote": "Hiểu nguyên lý xử lý đồng bộ và bất đồng bộ cho các API tốn nhiều thời gian như xuất báo cáo, nắm rõ tác động đến trải nghiệm phản hồi phía người dùng.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đã đánh giá trực tiếp sự khác biệt giữa xử lý đồng bộ và bất đồng bộ trên tình huống API tạo báo cáo mất nhiều thời gian đúng trọng tâm JD."
+    },
+    {
+      "case_id": "CTX-10",
+      "role": "backend",
+      "target_level": "junior",
+      "competency_id": "backend.system_design",
+      "question_id": "BE-SD-JUNIOR-B02-02-VI",
+      "question_text": "Tạo tài khoản không cần chờ gửi email chào mừng. Bạn dùng message queue để xử lý email nền thế nào và cho người dùng biết kết quả tạo tài khoản ra sao?",
+      "jd_quote": "Ứng dụng RabbitMQ để tách tác vụ gửi thông báo xác nhận và kích hoạt tài khoản học viên chạy nền trên nền tảng học trực tuyến, giảm độ trễ phản hồi API đăng ký.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "rabbitmq",
+        "học trực tuyến",
+        "học viên"
+      ],
+      "rationale": "Câu hỏi gốc chỉ đề cập message queue và email chào mừng tổng quát nên cần viết lại 1-1 gắn với RabbitMQ và luồng kích hoạt tài khoản học viên trên nền tảng học trực tuyến."
+    },
+    {
+      "case_id": "CTX-11",
+      "role": "backend",
+      "target_level": "junior",
+      "competency_id": "backend.security_basics",
+      "question_id": "BE-SEC-JUNIOR-B02-05-VI",
+      "question_text": "Khi cấu hình CORS cho API nội bộ, vì sao cần giới hạn cụ thể danh sách `Access-Control-Allow-Methods` và `Access-Control-Allow-Headers` thay vì chỉ kiểm soát mỗi origin được phép?",
+      "jd_quote": "Thực hành bảo mật web cơ bản cho các API nội bộ, biết cách cấu hình chặt chẽ chính sách CORS gồm origin, HTTP methods và headers được phép truy cập.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đã đi đúng vào yêu cầu cấu hình chặt chẽ danh sách methods và headers của CORS cho API nội bộ trong JD nên không cần sửa đổi."
+    },
+    {
+      "case_id": "CTX-12",
+      "role": "backend",
+      "target_level": "junior",
+      "competency_id": "backend.security_basics",
+      "question_id": "BE-SEC-INTERN-B02-02-VI",
+      "question_text": "Hai tài khoản thử nghiệm dùng cùng mật khẩu nhưng dữ liệu lưu có hash khác nhau. Đồng nghiệp nói hệ thống chắc bị lỗi. Bạn giải thích và kiểm tra điều này thế nào?",
+      "jd_quote": "Phát triển dịch vụ xác thực khách hàng cho ứng dụng ngân hàng số bằng Golang và Argon2, đảm bảo lưu trữ và kiểm tra thông tin đăng nhập đạt chuẩn an toàn bảo mật.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "golang",
+        "argon2",
+        "ngân hàng số"
+      ],
+      "rationale": "Câu hỏi gốc chưa nêu công nghệ băm mật khẩu hay lĩnh vực cụ thể nên cần viết lại 1-1 theo ngữ cảnh dịch vụ xác thực bằng Golang và Argon2 của ứng dụng ngân hàng số."
+    },
+    {
+      "case_id": "CTX-13",
+      "role": "backend",
+      "target_level": "junior",
+      "competency_id": "backend.debugging_problem_solving",
+      "question_id": "BE-DBG-JUNIOR-B02-05-VI",
+      "question_text": "Người dùng bấm nút đặt hàng hai lần liên tiếp rất nhanh khiến backend tạo hai đơn trùng nhau dù frontend đã cố vô hiệu hóa nút; bạn khắc phục triệt để nguyên nhân gốc ở phía backend theo cơ chế nào?",
+      "jd_quote": "Có kỹ năng phân tích nguyên nhân gốc rễ các sự cố nghiệp vụ như tạo trùng đơn hàng khi người dùng thao tác lặp lại nhanh và đề xuất giải pháp xử lý triệt để ở phía backend.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đã mô tả đúng sự cố tạo trùng đơn hàng do thao tác lặp lại nhanh và yêu cầu cơ chế xử lý tận gốc ở phía backend khớp trực tiếp với JD."
+    },
+    {
+      "case_id": "CTX-14",
+      "role": "backend",
+      "target_level": "intern",
+      "competency_id": "backend.version_control_code_review",
+      "question_id": "BE-VCR-INTERN-B02-01-VI",
+      "question_text": "Thông điệp commit hữu ích cần thể hiện gì? Với thay đổi sửa validation email, bạn giải thích cách dùng git diff để tự kiểm tra trước review.",
+      "jd_quote": "Sử dụng thành thạo quy trình Git cơ bản, viết thông điệp commit rõ ràng và có thói quen dùng git diff để tự rà soát thay đổi mã nguồn trước khi gửi code review.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đã kiểm tra trực tiếp kỹ năng viết commit message hữu ích và tự rà soát bằng git diff trước code review đúng với yêu cầu JD."
+    },
+    {
+      "case_id": "CTX-15",
+      "role": "backend",
+      "target_level": "junior",
+      "competency_id": "backend.devops_delivery",
+      "question_id": "BE-OPS-JUNIOR-B03-04-VI",
+      "question_text": "Để mọi dòng log JSON phát sinh ở controller, service và repository trong cùng một request đều tự động chứa `request_id` mà không cần truyền thêm tham số vào từng hàm, bạn áp dụng cơ chế gắn ngữ cảnh log nào?",
+      "jd_quote": "Vận hành hệ thống đặt lịch khám bệnh viết bằng NestJS, chuẩn hóa log có cấu trúc đẩy về Grafana Loki để truy vết xuyên suốt từng yêu cầu giữa các tầng xử lý.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "nestjs",
+        "grafana loki",
+        "đặt lịch khám bệnh"
+      ],
+      "rationale": "Câu hỏi gốc chưa gắn với framework hay hệ thống cụ thể nên cần ngữ cảnh hóa 1-1 sang NestJS, Grafana Loki và hệ thống đặt lịch khám bệnh để đánh giá cơ chế gắn ngữ cảnh log đúng môi trường JD."
+    },
+    {
+      "case_id": "CTX-16",
+      "role": "frontend",
+      "target_level": "intern",
+      "competency_id": "frontend.programming_fundamentals",
+      "question_id": "FE-PF-INTERN-B01-01-VI",
+      "question_text": "Danh sách sản phẩm hợp lệ có name là chuỗi và active là boolean. Bạn lấy tên các sản phẩm có active bằng true bằng những bước JavaScript nào, và kết quả là gì khi danh sách rỗng?",
+      "jd_quote": "Nắm vững JavaScript cơ bản (ES6+), thao tác tốt với mảng, chuỗi và kiểu boolean để lọc, biến đổi dữ liệu sản phẩm hiển thị lên giao diện web.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đã đánh giá trực tiếp kỹ năng lọc và biến đổi mảng dữ liệu sản phẩm bằng JavaScript cơ bản đúng như yêu cầu JD nên không cần viết lại."
+    },
+    {
+      "case_id": "CTX-17",
+      "role": "frontend",
+      "target_level": "junior",
+      "competency_id": "frontend.programming_fundamentals",
+      "question_id": "FE-PF-JUNIOR-B01-03-VI",
+      "question_text": "Bạn cần viết một hàm dùng chung để chuyển danh sách dữ liệu từ nhiều API khác nhau thành bảng tra cứu theo trường `id`. Bạn thiết kế generic constraint trong TypeScript như thế nào để giữ nguyên đầy đủ kiểu dữ liệu của từng entity khi trả về?",
+      "jd_quote": "Phát triển frontend bằng TypeScript và TanStack Query cho nền tảng quản lý logistics, chuẩn hóa dữ liệu từ nhiều endpoint như vận đơn, kho hàng và tài xế thành bộ đệm tra cứu an toàn kiểu.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "tanstack query",
+        "logistics",
+        "vận đơn"
+      ],
+      "rationale": "Cần ngữ cảnh hóa câu hỏi thiết kế TypeScript generic constraint vào bài toán chuẩn hóa dữ liệu vận đơn và kho hàng với TanStack Query trong nền tảng logistics theo đúng JD."
+    },
+    {
+      "case_id": "CTX-18",
+      "role": "frontend",
+      "target_level": "intern",
+      "competency_id": "frontend.ui_fundamentals",
+      "question_id": "FE-UI-INTERN-B02-01-VI",
+      "question_text": "Một block có width 200px, padding 20px mỗi bên, border 2px mỗi bên và box-sizing: content-box; không có co giãn hoặc transform. Chiều rộng tới mép border là bao nhiêu, và box-sizing: border-box làm cách tính khác thế nào?",
+      "jd_quote": "Thành thạo HTML5 và CSS3 nền tảng, hiểu rõ CSS box model, cách tính kích thước phần tử với padding, border và box-sizing để cắt giao diện chính xác theo thiết kế.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc kiểm tra trực diện kiến thức CSS box model và sự khác biệt giữa content-box với border-box, khớp hoàn toàn với yêu cầu JD nên giữ nguyên."
+    },
+    {
+      "case_id": "CTX-19",
+      "role": "frontend",
+      "target_level": "junior",
+      "competency_id": "frontend.ui_fundamentals",
+      "question_id": "FE-UI-JUNIOR-B02-01-VI",
+      "question_text": "Form đăng ký chỉ dùng placeholder làm nhãn, báo lỗi bằng màu đỏ và không thấy vị trí focus. Bạn sẽ sửa và kiểm chứng khả năng tiếp cận thế nào?",
+      "jd_quote": "Xây dựng giao diện cổng đặt lịch khám bệnh trực tuyến bằng Tailwind CSS, đảm bảo biểu mẫu đăng ký hồ sơ bệnh nhân tuân thủ chuẩn WCAG 2.1 AA cho người dùng bàn phím và trình đọc màn hình.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "tailwind css",
+        "khám bệnh",
+        "wcag 2.1 aa"
+      ],
+      "rationale": "Viết lại câu hỏi gắn với biểu mẫu hồ sơ bệnh nhân trên cổng khám bệnh dùng Tailwind CSS và chuẩn WCAG 2.1 AA giúp đánh giá khả năng tiếp cận sát thực tế dự án."
+    },
+    {
+      "case_id": "CTX-20",
+      "role": "frontend",
+      "target_level": "intern",
+      "competency_id": "frontend.component_design",
+      "question_id": "FE-CD-INTERN-B03-01-VI",
+      "question_text": "Ba trang lặp cùng khối tiêu đề, mô tả và nút hành động nhưng khác nội dung. Khi nào bạn tách thành component, và phần nào nên truyền vào?",
+      "jd_quote": "Biết cách nhận diện phần giao diện lặp lại giữa các trang để tách thành component tái sử dụng gọn gàng, truyền nội dung linh hoạt qua props.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đã bám sát yêu cầu JD về việc tách khối giao diện lặp lại thành component tái sử dụng và xác định dữ liệu truyền vào nên không cần chỉnh sửa."
+    },
+    {
+      "case_id": "CTX-21",
+      "role": "frontend",
+      "target_level": "junior",
+      "competency_id": "frontend.component_design",
+      "question_id": "FE-CD-JUNIOR-B03-03-VI",
+      "question_text": "Sau khi tách một trang lớn thành 6 component con, mỗi component con vẫn phải nhận hơn 10 props và mỗi lần sửa tính năng lại phải mở cả 6 file. Bạn đánh giá ranh giới tách component hiện tại và tái tổ chức lại như thế nào?",
+      "jd_quote": "Tái cấu trúc các màn hình nghiệp vụ phức tạp như trang quản lý hợp đồng bảo hiểm bằng React và Radix UI, giữ ranh giới component rõ ràng và tránh prop drilling khi mở rộng tính năng.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "react",
+        "radix ui",
+        "hợp đồng bảo hiểm"
+      ],
+      "rationale": "Đặt tình huống tái tổ chức ranh giới component vào màn hình quản lý hợp đồng bảo hiểm dùng React và Radix UI giúp câu hỏi phản ánh đúng bối cảnh kỹ thuật của JD."
+    },
+    {
+      "case_id": "CTX-22",
+      "role": "frontend",
+      "target_level": "intern",
+      "competency_id": "frontend.state_management",
+      "question_id": "FE-SM-INTERN-B01-01-VI",
+      "question_text": "Một ô tìm kiếm nhận tiêu đề từ cha và giữ nội dung đang gõ. Đâu là props, đâu là state, và sự kiện nhập liệu nên làm gì?",
+      "jd_quote": "Hiểu rõ sự khác biệt giữa props truyền từ component cha và state nội bộ của component, biết xử lý sự kiện nhập liệu cơ bản trên form và ô tìm kiếm.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc trực tiếp kiểm tra cách phân biệt props, state nội bộ và luồng xử lý sự kiện trên ô tìm kiếm, hoàn toàn khớp với yêu cầu JD."
+    },
+    {
+      "case_id": "CTX-23",
+      "role": "frontend",
+      "target_level": "junior",
+      "competency_id": "frontend.state_management",
+      "question_id": "FE-SM-JUNIOR-B02-04-VI",
+      "question_text": "Khi đồng bộ ô tìm kiếm hoặc thanh trượt lọc giá lên URL query params, trong trường hợp nào bạn nên dùng `replace` thay vì `push` để không làm hỏng trải nghiệm nút Back của trình duyệt?",
+      "jd_quote": "Phát triển trang tìm kiếm khách sạn trên Next.js App Router, đồng bộ bộ lọc giá phòng, ngày nhận phòng và tiện ích qua URL để người dùng chia sẻ liên kết mà không lỗi điều hướng.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "next.js app router",
+        "khách sạn",
+        "ngày nhận phòng"
+      ],
+      "rationale": "Ngữ cảnh hóa bài toán đồng bộ URL query params bằng Next.js App Router cho bộ lọc khách sạn và ngày nhận phòng giúp đánh giá sát kiến trúc định tuyến trong JD."
+    },
+    {
+      "case_id": "CTX-24",
+      "role": "frontend",
+      "target_level": "intern",
+      "competency_id": "frontend.performance_optimization",
+      "question_id": "FE-PO-INTERN-B02-01-VI",
+      "question_text": "Trang đầu có ảnh hero 8MB và nhiều script cổ điển đồng bộ trong head. Chúng có thể làm chậm hiển thị ban đầu theo những cách nào?",
+      "jd_quote": "Có kiến thức nền tảng về hiệu năng tải trang web, nhận biết được tác động của ảnh dung lượng lớn và script chặn hiển thị trong thẻ head tới thời gian hiển thị ban đầu.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đánh giá đúng kiến thức nền về ảnh nặng và script đồng bộ trong thẻ head làm chậm tải trang ban đầu như JD yêu cầu nên không cần viết lại."
+    },
+    {
+      "case_id": "CTX-25",
+      "role": "frontend",
+      "target_level": "junior",
+      "competency_id": "frontend.performance_optimization",
+      "question_id": "FE-PO-JUNIOR-B03-03-VI",
+      "question_text": "Để phục vụ ảnh định dạng hiện đại như AVIF/WebP nhưng vẫn tương thích trình duyệt cũ và tránh nhảy bố cục, bạn kết hợp thẻ `<picture>` và thẻ `<img>` như thế nào?",
+      "jd_quote": "Tối ưu tốc độ hiển thị thư viện ảnh tin đăng trên sàn bất động sản qua Cloudflare Images, đảm bảo chỉ số CLS và LCP đạt chuẩn Core Web Vitals trên thiết bị di động.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "bất động sản",
+        "cloudflare images",
+        "core web vitals"
+      ],
+      "rationale": "Gắn câu hỏi tối ưu ảnh bằng thẻ picture và img vào thư viện ảnh tin đăng bất động sản qua Cloudflare Images và mục tiêu Core Web Vitals giúp sát thực tế vận hành trong JD."
+    },
+    {
+      "case_id": "CTX-26",
+      "role": "frontend",
+      "target_level": "intern",
+      "competency_id": "frontend.automated_testing",
+      "question_id": "FE-AT-INTERN-B03-03-VI",
+      "question_text": "Tính năng Network throttling (như Offline hoặc Slow 3G) trong Browser DevTools giúp ích gì khi kiểm tra thủ công một màn hình gọi API?",
+      "jd_quote": "Biết sử dụng Browser DevTools (Network, Console) để kiểm thử thủ công giao diện gọi API trong các điều kiện mạng chậm hoặc mất kết nối trước khi bàn giao.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đã kiểm tra trực tiếp cách dùng Network throttling trong Browser DevTools để kiểm thử màn hình gọi API, phù hợp hoàn toàn với mô tả JD."
+    },
+    {
+      "case_id": "CTX-27",
+      "role": "frontend",
+      "target_level": "junior",
+      "competency_id": "frontend.automated_testing",
+      "question_id": "FE-AT-JUNIOR-B02-04-VI",
+      "question_text": "Khi giả lập API bằng MSW cho màn hình danh sách đơn hàng chạy trên CI, bạn thiết kế bộ dữ liệu biên độ (boundary data) như thế nào để tránh tình trạng test luôn xanh với dữ liệu đẹp nhưng lại lỗi trên môi trường thật?",
+      "jd_quote": "Viết kiểm thử tích hợp bằng Vitest, React Testing Library và MSW trên GitHub Actions cho màn hình sao kê giao dịch ví điện tử, bao phủ đầy đủ các ca dữ liệu biên độ.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "vitest",
+        "github actions",
+        "ví điện tử"
+      ],
+      "rationale": "Cần viết lại câu hỏi theo đúng bộ công cụ Vitest, GitHub Actions và nghiệp vụ sao kê giao dịch ví điện tử của JD để đánh giá cách thiết kế dữ liệu biên phù hợp."
+    },
+    {
+      "case_id": "CTX-28",
+      "role": "frontend",
+      "target_level": "junior",
+      "competency_id": "frontend.security",
+      "question_id": "FE-SEC-JUNIOR-B01-02-VI",
+      "question_text": "Trang hồ sơ cho phép người dùng tự nhập đường dẫn website cá nhân rồi hiển thị trong thẻ `<a>`; dù React đã tự escape văn bản, bạn phòng tránh rủi ro XSS qua thuộc tính `href` này như thế nào?",
+      "jd_quote": "Nắm vững các nguyên tắc bảo mật frontend trong React, biết nhận diện và ngăn chặn lỗ hổng XSS khi hiển thị liên kết hoặc dữ liệu do người dùng nhập vào.",
+      "expected_action": "keep",
+      "expected_jd_terms": [],
+      "rationale": "Câu hỏi gốc đã đặt đúng trong bối cảnh React và lỗ hổng XSS qua liên kết người dùng nhập, trùng khớp trực tiếp với yêu cầu bảo mật trong JD."
+    },
+    {
+      "case_id": "CTX-29",
+      "role": "frontend",
+      "target_level": "junior",
+      "competency_id": "frontend.tooling_delivery",
+      "question_id": "FE-TD-JUNIOR-B02-01-VI",
+      "question_text": "Trong React, một lỗi render làm trắng trang. Bạn đặt Error Boundary và thiết kế màn hình dự phòng thế nào? Những lỗi nào cần cơ chế khác?",
+      "jd_quote": "Xây dựng ứng dụng học trực tuyến bằng React và Vite, thiết kế cơ chế khoanh vùng lỗi giao diện và tích hợp Sentry để ghi nhận sự cố runtime trong quá trình học viên làm bài thi.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "vite",
+        "sentry",
+        "học trực tuyến"
+      ],
+      "rationale": "Chuyển bối cảnh Error Boundary sang màn hình làm bài thi của nền tảng học trực tuyến dùng Vite và Sentry giúp đánh giá kỹ năng xử lý lỗi và giám sát sát JD hơn."
+    },
+    {
+      "case_id": "CTX-30",
+      "role": "frontend",
+      "target_level": "junior",
+      "competency_id": "frontend.communication_collaboration",
+      "question_id": "FE-CC-JUNIOR-B01-03-VI",
+      "question_text": "Trước khi bắt tay vào lập trình một màn hình tìm kiếm và lọc sản phẩm chỉ có bản Figma trạng thái mặc định, bạn chủ động kiểm tra và chốt những chi tiết trạng thái giao diện nào với Designer để tránh phải sửa đi sửa lại lúc nghiệm thu?",
+      "jd_quote": "Phối hợp chặt chẽ cùng Product Owner và UI/UX Designer trong quy trình Scrum trên Jira, rà soát kỹ bản thiết kế Figma màn hình lọc hồ sơ ứng viên của hệ thống ATS trước khi triển khai.",
+      "expected_action": "rewrite",
+      "expected_jd_terms": [
+        "product owner",
+        "jira",
+        "hồ sơ ứng viên",
+        "ats"
+      ],
+      "rationale": "Cần ngữ cảnh hóa tình huống rà soát bản Figma sang màn hình lọc hồ sơ ứng viên của hệ thống ATS phối hợp qua Jira cùng Product Owner theo đúng quy trình trong JD."
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+[
+  {"id":"pub_positive","input":[[2,3]],"expected":5},
+  {"id":"pub_empty","input":[[]],"expected":0}
+]

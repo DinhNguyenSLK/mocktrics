@@ -1,0 +1,11 @@
+task_id: ct-09
+title: "Gộp các khoảng giao nhau"
+difficulty: medium
+est_minutes: 10
+language: python
+entrypoint: merge_intervals
+limits: {time_s_per_test: 10, memory_mb: 256, network: false}
+public_tests: public_tests.json
+discussion_prompts:
+  - "Vì sao phải xét cả trường hợp hai đầu mút bằng nhau?"
+  - "Khi một khoảng nằm trọn trong khoảng khác, bạn giữ đầu phải nào?"

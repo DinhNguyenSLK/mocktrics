@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mocktrics · UC-03 · Interview Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --canvas: #f4f1ea;
+      --paper: #fbfaf7;
+      --ink: #1c1917;
+      --muted: #78716c;
+      --line: #e7e5e4;
+      --line-strong: #d6d3d1;
+      --vio-soft: #f5f3ff;
+      --vio-border: #c4b5fd;
+      --rose-soft: #fff1f2;
+      --amb-soft: #fffbeb;
+      --ind-soft: #eef2ff;
+      --eme-soft: #ecfdf5;
+      --sky-soft: #f0f9ff;
+      --teal-soft: #f0fdfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(124, 58, 237, 0.065), transparent 42%),
+        radial-gradient(circle at 88% 86%, rgba(217, 119, 6, 0.055), transparent 44%),
+        var(--canvas);
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 20px 26px;
+      gap: 14px;
+    }
+
+    .toolbar {
+      width: 100%;
+      max-width: 1460px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(214, 211, 209, 0.85);
+      box-shadow: 0 10px 30px -14px rgba(28, 25, 23, 0.14);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-right: 10px;
+      border-right: 1px solid var(--line);
+    }
+
+    .toolbar-group:last-child {
+      padding-right: 0;
+      border-right: none;
+    }
+
+    .toolbar-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 0 5px 0 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #44403c;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f5f5f4;
+      color: var(--ink);
+    }
+
+    .btn.active {
+      background: var(--vio-soft);
+      color: #5b21b6;
+      border-color: var(--vio-border);
+    }
+
+    .btn.active[data-scen="2"] {
+      background: var(--rose-soft);
+      color: #9f1239;
+      border-color: #fda4af;
+    }
+
+    .btn.active[data-scen="3"] {
+      background: var(--amb-soft);
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .btn.primary {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: #292524;
+      color: #ffffff;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      max-width: 1460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .diagram-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--paper);
+      border-radius: 24px;
+      border: 1px solid var(--line-strong);
+      box-shadow:
+        0 26px 64px -22px rgba(28, 25, 23, 0.16),
+        0 4px 16px -4px rgba(28, 25, 23, 0.06);
+      overflow: hidden;
+    }
+
+    svg#diagram {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    .inspector {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 10px 26px -14px rgba(28, 25, 23, 0.1);
+      min-height: 68px;
+      transition: border-color 0.2s ease;
+    }
+
+    .inspector.has-selection {
+      border-color: var(--vio-border);
+    }
+
+    .inspector-empty {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 4px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .kbd {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f5f5f4;
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+    }
+
+    .inspector-body {
+      display: none;
+      width: 100%;
+      grid-template-columns: minmax(210px, 26%) 1fr auto;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .inspector.has-selection .inspector-empty {
+      display: none;
+    }
+
+    .inspector.has-selection .inspector-body {
+      display: grid;
+    }
+
+    .ins-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .tone-vio { background: var(--vio-soft); color: #5b21b6; border: 1px solid var(--vio-border); }
+    .tone-rose { background: var(--rose-soft); color: #9f1239; border: 1px solid #fda4af; }
+    .tone-amb { background: var(--amb-soft); color: #92400e; border: 1px solid #fcd34d; }
+    .tone-ind { background: var(--ind-soft); color: #3730a3; border: 1px solid #a5b4fc; }
+    .tone-eme { background: var(--eme-soft); color: #065f46; border: 1px solid #6ee7b7; }
+    .tone-sky { background: var(--sky-soft); color: #075985; border: 1px solid #7dd3fc; }
+    .tone-teal { background: var(--teal-soft); color: #115e59; border: 1px solid #5eead4; }
+    .tone-ink { background: #1c1917; color: #fbbf24; border: 1px solid #1c1917; }
+    .tone-stone { background: #f5f5f4; color: #44403c; border: 1px solid #d6d3d1; }
+
+    .ins-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .ins-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #44403c;
+    }
+
+    .ins-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .ins-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: #f5f5f4;
+      border: 1px solid var(--line);
+      color: #44403c;
+    }
+
+    .ins-close {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #fafaf9;
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ins-close:hover {
+      color: var(--ink);
+      background: #f5f5f4;
+    }
+
+    /* Clean / Slide / Embed mode */
+    body.clean-mode {
+      padding: 0;
+      background: var(--paper);
+      gap: 0;
+    }
+
+    body.clean-mode .toolbar,
+    body.clean-mode .inspector {
+      display: none !important;
+    }
+
+    body.clean-mode .stage-wrap {
+      max-width: 100vw;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+    }
+
+    body.clean-mode .diagram-frame {
+      width: min(100vw, calc(100vh * 16 / 10));
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+
+    .exit-clean {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 20;
+      background: rgba(28, 25, 23, 0.84);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    body.clean-mode:not(.embed-mode) .exit-clean {
+      display: inline-flex;
+    }
+
+    @media (max-width: 900px) {
+      .inspector-body {
+        grid-template-columns: 1fr;
+      }
+      .ins-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+      }
+      .inspector {
+        position: relative;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="exit-clean" id="btn-exit-clean" type="button">Thoát trình chiếu (Esc)</button>
+
+  <div class="toolbar" role="toolbar" aria-label="Điều khiển sơ đồ Interview Agent">
+    <div class="toolbar-row">
+      <div class="toolbar-group">
+        <button class="btn primary" id="btn-play" type="button" title="Tạm dừng / Chạy (Space)">
+          <span id="play-icon">⏸</span>
+          <span id="play-label">Tạm dừng</span>
+        </button>
+      </div>
+
+      <div class="toolbar-group" aria-label="Chọn kịch bản mô phỏng">
+        <span class="toolbar-label">Kịch bản</span>
+        <button class="btn scen-btn active" data-scen="all" type="button">Tất cả (3)</button>
+        <button class="btn scen-btn" data-scen="1" type="button"><span class="dot" style="background:#7c3aed"></span>1 · Hợp lệ</button>
+        <button class="btn scen-btn" data-scen="2" type="button"><span class="dot" style="background:#e11d48"></span>2 · Tấn công</button>
+        <button class="btn scen-btn" data-scen="3" type="button"><span class="dot" style="background:#d97706"></span>3 · AI lỗi</button>
+      </div>
+
+      <div class="toolbar-group" aria-label="Tiêu điểm vùng kiến trúc">
+        <span class="toolbar-label">Vùng</span>
+        <button class="btn spot-btn active" data-spot="all" type="button">Toàn cảnh</button>
+        <button class="btn spot-btn" data-spot="phases" type="button">Vòng đời</button>
+        <button class="btn spot-btn" data-spot="graph" type="button">Luồng 6 bước</button>
+        <button class="btn spot-btn" data-spot="rules" type="button">Quy tắc hệ thống</button>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <button class="btn" id="btn-clean" type="button" title="Chế độ trình chiếu (C)">⛶ Trình chiếu</button>
+      <button class="btn" id="btn-export" type="button" title="Tải file SVG độc lập">↓ Tải SVG</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="diagram-frame">
+      <svg id="diagram" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+<title id="title">Mocktrics · UC-03 · Interview Agent</title>
+<desc id="desc">Sơ đồ kiến trúc Interview Agent: vòng đời buổi phỏng vấn 5 giai đoạn và luồng xử lý một câu trả lời qua 6 bước có giới hạn, trong đó hệ thống nắm quyền kiểm duyệt, thứ tự câu hỏi và đồng hồ, còn AI chỉ đề xuất bước tiếp theo.</desc>
+<defs>
+<style>
+text{font-family:'Plus Jakarta Sans','Inter','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif}
+.flow{stroke-dasharray:5 7;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.halo{transform-box:fill-box;transform-origin:center;animation:halo 2.8s ease-out infinite}
+@keyframes halo{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.07,1.2);opacity:0}}
+.blink{animation:blink 1.6s ease-in-out infinite}
+.d2{animation-delay:.25s}.d3{animation-delay:.5s}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.static-note{display:none}
+@media (prefers-reduced-motion:reduce){.flow,.halo,.blink{animation:none}.anim{display:none}.static-note{display:inline}}
+
+.interactive-node{cursor:pointer;outline:none;transition:opacity .26s ease,filter .22s ease}
+.interactive-node:hover{filter:drop-shadow(0 6px 14px rgba(28,25,23,.14))}
+.interactive-node:focus-visible rect:first-of-type{stroke:#7c3aed;stroke-width:3}
+.interactive-node.is-selected>rect:first-of-type{stroke:#7c3aed !important;stroke-width:2.8 !important}
+.interactive-node.is-selected{filter:drop-shadow(0 8px 18px rgba(124,58,237,.22))}
+.interactive-node.is-xref{filter:drop-shadow(0 6px 14px rgba(217,119,6,.22))}
+.interactive-node.is-xref>rect:first-of-type{stroke:#d97706 !important;stroke-width:2.4 !important}
+.zone-group,.scen-el{transition:opacity .28s ease,filter .28s ease}
+svg.paused .flow,svg.paused .halo,svg.paused .blink{animation-play-state:paused}
+svg.spot-phases .zone-group:not([data-zone="phases"]),
+svg.spot-graph .zone-group:not([data-zone="graph"]),
+svg.spot-rules .zone-group:not([data-zone="rules"]){opacity:.18;filter:saturate(.35)}
+svg.scen-1 .scen-el:not(.s1),svg.scen-1 .interactive-node.turn-node:not(.s1){opacity:.2;filter:saturate(.3)}
+svg.scen-2 .scen-el:not(.s2),svg.scen-2 .interactive-node.turn-node:not(.s2){opacity:.2;filter:saturate(.3)}
+svg.scen-3 .scen-el:not(.s3),svg.scen-3 .interactive-node.turn-node:not(.s3){opacity:.2;filter:saturate(.3)}
+</style>
+<pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#d6d3d1" opacity="0.6"/></pattern>
+<linearGradient id="g-brand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#db2777"/></linearGradient>
+<linearGradient id="g-reason" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b21b6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+<linearGradient id="g-zoom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6" stop-opacity="0.16"/><stop offset="1" stop-color="#8b5cf6" stop-opacity="0.02"/></linearGradient>
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1c1917" flood-opacity="0.07"/></filter>
+
+<marker id="m-ink" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#57534e"/></marker>
+<marker id="m-vio" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#7c3aed"/></marker>
+<marker id="m-amb" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#d97706"/></marker>
+<marker id="m-rose" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#e11d48"/></marker>
+<marker id="m-eme" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#059669"/></marker>
+<marker id="m-teal" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#0d9488"/></marker>
+<marker id="m-stone" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#a8a29e"/></marker>
+</defs>
+<rect width="1600" height="1000" fill="#fbfaf7"/>
+<rect width="1600" height="1000" fill="url(#dots)"/>
+<g id="header">
+<rect x="48" y="40" width="52" height="52" rx="15" fill="url(#g-brand)"/>
+<path d="M61 54 h26 a5 5 0 0 1 5 5 v14 a5 5 0 0 1 -5 5 h-14 l-7 6 v-6 h-5 a5 5 0 0 1 -5 -5 v-14 a5 5 0 0 1 5 -5 z" fill="#ffffff" opacity="0.96"/>
+<circle class="blink" cx="66" cy="66" r="2.3" fill="#7c3aed"/>
+<circle class="blink d2" cx="74" cy="66" r="2.3" fill="#7c3aed"/>
+<circle class="blink d3" cx="82" cy="66" r="2.3" fill="#7c3aed"/>
+<text x="118" y="57" font-size="11.5" font-weight="700" fill="#78716c" letter-spacing="1.4">MOCKTRICS · UC-03 · INTERVIEW AGENT</text>
+<text x="118" y="91" font-size="30" font-weight="800" fill="#1c1917">Một câu trả lời đi qua Interview Agent như thế nào?</text>
+<text x="118" y="115" font-size="14" fill="#78716c">Vòng lặp AI có giới hạn — hệ thống nắm kịch bản và thời gian, AI chỉ đề xuất bước tiếp theo.</text>
+<rect x="1018" y="52" width="174" height="32" rx="16" fill="#f5f3ff" stroke="#c4b5fd"/>
+<circle cx="1034" cy="68" r="4" fill="#5b21b6"/>
+<text x="1046" y="72.5" font-size="12" font-weight="700" fill="#5b21b6">Tối đa 4 bước AI</text>
+<rect x="1202" y="52" width="174" height="32" rx="16" fill="#eef2ff" stroke="#a5b4fc"/>
+<circle cx="1218" cy="68" r="4" fill="#3730a3"/>
+<text x="1230" y="72.5" font-size="12" font-weight="700" fill="#3730a3">Tối đa 2 câu đào sâu</text>
+<rect x="1386" y="52" width="184" height="32" rx="16" fill="#fff1f2" stroke="#fda4af"/>
+<circle cx="1402" cy="68" r="4" fill="#9f1239"/>
+<text x="1414" y="72.5" font-size="12" font-weight="700" fill="#9f1239">Chặn 3 lần → đổi câu</text>
+<line x1="48" y1="126" x2="1570" y2="126" stroke="#e7e5e4" stroke-width="1.2"/>
+</g>
+<g id="phases" class="zone-group" data-zone="phases">
+<text x="48" y="158" font-size="11" font-weight="700" fill="#78716c" letter-spacing="1.1">VÒNG ĐỜI BUỔI PHỎNG VẤN</text>
+<path id="ph-rec" d="M1204 172 C1204 126 520 126 520 168" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="flow" marker-end="url(#m-vio)"/>
+<rect x="742" y="130" width="240" height="20" rx="10" fill="#fbfaf7"/>
+<text x="862" y="144" font-size="11" font-weight="700" fill="#5b21b6" text-anchor="middle">Đồng ý → Hỏi bù tối đa 2 câu cơ bản</text>
+<g id="phase-intro" class="interactive-node" data-node="phase-intro" role="button" tabindex="0" aria-label="01 · CHÀO HỎI: Mở đầu">
+<rect x="48" y="172" width="240" height="70" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="66" y="195" font-size="10.5" font-weight="700" fill="#0284c7" letter-spacing="0.6">01 · CHÀO HỎI</text>
+<text x="66" y="217" font-size="15" font-weight="800" fill="#1c1917">Mở đầu</text>
+<text x="66" y="234" font-size="11.2" fill="#78716c">Tối đa 3 lượt làm quen</text>
+</g>
+<g id="phase-interview" class="interactive-node" data-node="phase-interview" role="button" tabindex="0" aria-label="02 · VẤN ĐÁP: Hỏi đáp chính">
+<rect x="380" y="172" width="280" height="70" rx="20" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.2" filter="url(#shadow)"/>
+<text x="398" y="195" font-size="10.5" font-weight="700" fill="#7c3aed" letter-spacing="0.6">02 · VẤN ĐÁP</text>
+<text x="398" y="217" font-size="15" font-weight="800" fill="#1c1917">Hỏi đáp chính</text>
+<text x="398" y="234" font-size="11.2" fill="#78716c">Mỗi câu trả lời chạy luồng dưới ↓</text>
+<circle class="blink" cx="640" cy="192" r="4.5" fill="#7c3aed"/>
+</g>
+<g id="phase-coding" class="interactive-node" data-node="phase-coding" role="button" tabindex="0" aria-label="03 · THỰC HÀNH: Bài tập lập trình">
+<rect x="752" y="172" width="240" height="70" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="770" y="195" font-size="10.5" font-weight="700" fill="#059669" letter-spacing="0.6">03 · THỰC HÀNH</text>
+<text x="770" y="217" font-size="15" font-weight="800" fill="#1c1917">Bài tập lập trình</text>
+<text x="770" y="234" font-size="11.2" fill="#78716c">Nộp mã + 3 câu giải thích</text>
+</g>
+<g id="phase-wrap" class="interactive-node" data-node="phase-wrap" role="button" tabindex="0" aria-label="04 · BỔ SUNG: Đề nghị hỏi bù">
+<rect x="1084" y="172" width="240" height="70" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="1102" y="195" font-size="10.5" font-weight="700" fill="#d97706" letter-spacing="0.6">04 · BỔ SUNG</text>
+<text x="1102" y="217" font-size="15" font-weight="800" fill="#1c1917">Đề nghị hỏi bù</text>
+<text x="1102" y="234" font-size="11.2" fill="#78716c">Khi bỏ qua câu · còn ≥ 2 phút</text>
+</g>
+<g id="phase-ended" class="interactive-node" data-node="phase-ended" role="button" tabindex="0" aria-label="05 · HOÀN TẤT: Kết thúc">
+<rect x="1410" y="172" width="160" height="70" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="1428" y="195" font-size="10.5" font-weight="700" fill="#e11d48" letter-spacing="0.6">05 · HOÀN TẤT</text>
+<text x="1428" y="217" font-size="15" font-weight="800" fill="#1c1917">Kết thúc</text>
+<text x="1428" y="234" font-size="11.2" fill="#78716c">Hết câu hoặc hết giờ</text>
+</g>
+<path id="ph1" d="M288 207 H376" fill="none" stroke="#a8a29e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-stone)"/>
+<text x="332.0" y="199" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">Sẵn sàng</text>
+<text x="332.0" y="223" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">hoặc đủ 3 lượt</text>
+<path id="ph2" d="M660 207 H748" fill="none" stroke="#a8a29e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-stone)"/>
+<text x="704.0" y="199" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">Hết câu</text>
+<text x="704.0" y="223" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">vấn đáp</text>
+<path id="ph3" d="M992 207 H1080" fill="none" stroke="#a8a29e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-stone)"/>
+<text x="1036.0" y="199" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">Nộp bài +</text>
+<text x="1036.0" y="223" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">3 giải thích</text>
+<path id="ph4" d="M1324 207 H1406" fill="none" stroke="#a8a29e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-stone)"/>
+<text x="1365.0" y="199" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">Từ chối /</text>
+<text x="1365.0" y="223" font-size="10.2" font-weight="600" fill="#78716c" text-anchor="middle">không đủ ĐK</text>
+<g class="anim" opacity="0" pointer-events="none"><rect x="44" y="168" width="248" height="78" rx="24" fill="none" stroke="#0284c7" stroke-width="10" stroke-opacity="0.15"/><rect x="44" y="168" width="248" height="78" rx="24" fill="none" stroke="#0284c7" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.01;0.016;0.134;0.14;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="376" y="168" width="288" height="78" rx="24" fill="none" stroke="#7c3aed" stroke-width="10" stroke-opacity="0.15"/><rect x="376" y="168" width="288" height="78" rx="24" fill="none" stroke="#7c3aed" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.19;0.196;0.434;0.44;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="748" y="168" width="248" height="78" rx="24" fill="none" stroke="#059669" stroke-width="10" stroke-opacity="0.15"/><rect x="748" y="168" width="248" height="78" rx="24" fill="none" stroke="#059669" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.49;0.496;0.634;0.64;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="1080" y="168" width="248" height="78" rx="24" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.15"/><rect x="1080" y="168" width="248" height="78" rx="24" fill="none" stroke="#d97706" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.69;0.696;0.794;0.8;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="1406" y="168" width="168" height="78" rx="24" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.15"/><rect x="1406" y="168" width="168" height="78" rx="24" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.85;0.856;0.974;0.98;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.14;0.19;1"><mpath href="#ph1" xlink:href="#ph1"/></animateMotion><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.14;0.146;0.184;0.19;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.44;0.49;1"><mpath href="#ph2" xlink:href="#ph2"/></animateMotion><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.44;0.446;0.484;0.49;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.64;0.69;1"><mpath href="#ph3" xlink:href="#ph3"/></animateMotion><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.64;0.646;0.684;0.69;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.8;0.85;1"><mpath href="#ph4" xlink:href="#ph4"/></animateMotion><animate attributeName="opacity" dur="12s" repeatCount="indefinite" keyTimes="0;0.8;0.806;0.844;0.85;1" values="0;0;1;1;0;0"/></g>
+</g>
+<g class="zone-group" data-zone="graph">
+<polygon points="380,242 660,242 1175,300 30,300" fill="url(#g-zoom)"/>
+<path d="M380 242 L30 300 M660 242 L1175 300" stroke="#c4b5fd" stroke-width="1" stroke-dasharray="3 5" fill="none"/>
+</g>
+<g id="turn-graph" class="zone-group" data-zone="graph">
+<rect x="30" y="300" width="1145" height="596" rx="26" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4"/>
+<text x="52" y="329" font-size="12"><tspan font-weight="800" fill="#5b21b6">Xử lý một câu trả lời</tspan><tspan fill="#78716c"> · Quy trình 6 bước trong giai đoạn Hỏi đáp chính</tspan></text>
+<g class="scen-el s1 s3">
+<rect x="405" y="340" width="765" height="190" rx="22" fill="#8b5cf6" fill-opacity="0.045" stroke="#c4b5fd" stroke-dasharray="4 5"/>
+<text x="424" y="360" font-size="10.5" font-weight="700" fill="#7c3aed" letter-spacing="0.9">VÙNG AI ĐỀ XUẤT · TỐI ĐA 4 BƯỚC</text>
+</g>
+<rect x="46" y="344" width="348" height="80" rx="14" fill="#fafaf9" stroke="#e7e5e4"/>
+<text x="62" y="362" font-size="9.5" font-weight="700" fill="#78716c" letter-spacing="0.9">MÔ PHỎNG MỘT LƯỢT</text>
+<circle class="blink" cx="378" cy="358" r="4" fill="#e11d48"/>
+<g class="anim" opacity="1"><text x="62" y="384" font-size="14" font-weight="800" fill="#5b21b6">Kịch bản 1 · Câu trả lời hợp lệ</text><text x="62" y="402" font-size="11.2" fill="#78716c">Tra cứu CV–JD, kiểm duyệt đạt → hỏi đào sâu</text><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.514;0.519;0.994;0.999;1" values="1;1;0;0;1;1"/></g>
+<g class="anim" opacity="0"><text x="62" y="384" font-size="14" font-weight="800" fill="#9f1239">Kịch bản 2 · Câu lệnh tấn công</text><text x="62" y="402" font-size="11.2" fill="#78716c">Chặn ngay tại chỗ, bỏ qua AI, không lưu chấm điểm</text><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.521;0.526;0.722;0.727;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><text x="62" y="384" font-size="14" font-weight="800" fill="#92400e">Kịch bản 3 · AI gặp sự cố</text><text x="62" y="402" font-size="11.2" fill="#78716c">Tự chuyển nhánh dự phòng, buổi phỏng vấn vẫn trơn tru</text><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.729;0.734;0.988;0.993;1" values="0;0;1;1;0;0"/></g>
+<g class="static-note"><text x="62" y="384" font-size="14" font-weight="800" fill="#1c1917">Ba tình huống minh họa</text><text x="62" y="402" font-size="11.2" fill="#78716c">Trả lời hợp lệ · Tấn công · AI gặp sự cố</text></g>
+<rect x="62" y="411" width="164.3" height="4" rx="2" fill="#c4b5fd"/>
+<rect x="226.3" y="411" width="66.4" height="4" rx="2" fill="#fda4af"/>
+<rect x="292.7" y="411" width="85.3" height="4" rx="2" fill="#fcd34d"/>
+<circle class="anim" cy="413" r="4.5" fill="#1c1917" stroke="#ffffff" stroke-width="1.5"><animate attributeName="cx" from="62" to="378" dur="18s" repeatCount="indefinite"/></circle>
+<g class="scen-el s1 s2 s3"><path id="e-entry" d="M152 575 H178" fill="none" stroke="#57534e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-ink)"/></g>
+<g class="scen-el s1 s3"><path id="e-g2c" d="M285 470 V455 Q285 437 303 437 H416" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-vio)"/><text x="352" y="429" font-size="11" font-weight="700" fill="#7c3aed" text-anchor="middle">Có AI</text></g>
+<g class="scen-el s3"><path id="e-g2fb" d="M390 640 C540 640 560 710 686 710" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-amb)"/><text x="402" y="632" font-size="11" font-weight="700" fill="#92400e">Không có AI</text></g>
+<g class="scen-el s2"><path id="e-bypass" d="M285 690 V808 Q285 832 309 832 H916 Q940 832 940 808 V790 Q940 770 956 770" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#m-rose)"/><text x="560" y="823" font-size="11" font-weight="700" fill="#9f1239" text-anchor="middle">Bị chặn · Bỏ qua · Hết giờ phần → bỏ qua AI</text></g>
+<g class="scen-el s1 s3"><path id="e-c2r" d="M624 437 H686" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-vio)"/></g>
+<g class="scen-el s1"><path id="e-r2t" d="M894 414 C916 390 936 390 956 412" fill="none" stroke="#7c3aed" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="flow" marker-end="url(#m-vio)"/><text x="927" y="381" font-size="10.5" font-weight="700" fill="#7c3aed" text-anchor="middle">Gọi công cụ</text><path id="e-t2r" d="M960 462 C938 486 916 486 896 464" fill="none" stroke="#7c3aed" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="flow" marker-end="url(#m-vio)"/><text x="927" y="503" font-size="10.2" font-weight="700" fill="#7c3aed" text-anchor="middle">Kết quả /</text><text x="927" y="516" font-size="10.2" font-weight="700" fill="#7c3aed" text-anchor="middle">yêu cầu sửa</text></g>
+<g class="scen-el s1"><path id="e-nudge" d="M767 372 C754 334 830 334 817 370" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4" marker-end="url(#m-vio)"/><text x="834" y="353" font-size="10.2" font-weight="600" fill="#7c3aed">Nhắc gọi công cụ</text></g>
+<g class="scen-el s3"><path id="e-r2fb" d="M792 502 V636" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-amb)"/><text x="782" y="560" font-size="11" font-weight="700" fill="#92400e" text-anchor="end">AI lỗi /</text><text x="782" y="575" font-size="11" font-weight="700" fill="#92400e" text-anchor="end">hết bước</text></g>
+<g class="scen-el s3"><path id="e-t2fb" d="M992 502 C992 585 942 640 896 667" fill="none" stroke="#d97706" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#m-amb)"/><text x="962" y="572" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="end">Quá 4 bước</text></g>
+<g class="scen-el s1"><path id="e-t2f" d="M1062 502 V616" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-eme)"/><text x="1072" y="564" font-size="11" font-weight="700" fill="#065f46">Hợp lệ ✓</text></g>
+<g class="scen-el s3"><path id="e-fb2f" d="M894 710 H956" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-amb)"/></g>
+<g class="scen-el s1 s2 s3"><path id="e-f2e" d="M1062 800 V818" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-teal)"/></g>
+<g id="node-entry" class="interactive-node turn-node s1 s2 s3" data-node="node-entry" role="button" tabindex="0" aria-label="Đầu vào: Câu trả lời từ ứng viên">
+<rect x="40" y="547" width="112" height="56" rx="14" fill="#ffffff" stroke="#a8a29e" stroke-width="1.4" filter="url(#shadow)"/>
+<text x="96" y="571" font-size="12.5" font-weight="800" fill="#1c1917" text-anchor="middle">Câu trả lời</text>
+<text x="96" y="588" font-size="10.5" font-weight="500" fill="#78716c" text-anchor="middle">từ ứng viên</text>
+</g>
+<g id="node-guard" class="interactive-node turn-node s1 s2 s3" data-node="node-guard" role="button" tabindex="0" aria-label="Bước 1: Bộ lọc an toàn cục bộ">
+<rect x="180" y="470" width="210" height="220" rx="18" fill="#fff1f2" stroke="#fda4af" stroke-width="1.7" filter="url(#shadow)"/>
+<circle cx="206" cy="494" r="11" fill="#e11d48"/><text x="206" y="498" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">1</text><text x="224" y="497.5" font-size="10.5" font-weight="700" fill="#e11d48" letter-spacing="0.7">BẢO VỆ · 0 AI</text>
+<text x="196" y="527" font-size="16.5" font-weight="800" fill="#881337">Bộ lọc an toàn</text>
+<text x="196" y="546" font-size="11" font-weight="500" fill="#9f1239">Phân loại ngay tại chỗ</text>
+<rect x="194" y="558" width="89" height="22" rx="7.5" fill="#ffe4e6" stroke="#fda4af"/><text x="238.5" y="572.675" font-size="10.5" font-weight="700" fill="#9f1239" text-anchor="middle">Rỗng</text>
+<rect x="289" y="558" width="89" height="22" rx="7.5" fill="#ffe4e6" stroke="#fda4af"/><text x="333.5" y="572.675" font-size="10.5" font-weight="700" fill="#9f1239" text-anchor="middle">Tấn công</text>
+<rect x="194" y="586" width="89" height="22" rx="7.5" fill="#fffbeb" stroke="#fcd34d"/><text x="238.5" y="600.675" font-size="10.5" font-weight="700" fill="#92400e" text-anchor="middle">Bỏ qua</text>
+<rect x="289" y="586" width="89" height="22" rx="7.5" fill="#f0f9ff" stroke="#7dd3fc"/><text x="333.5" y="600.675" font-size="10.5" font-weight="700" fill="#075985" text-anchor="middle">Lạc đề</text>
+<rect x="194" y="614" width="89" height="22" rx="7.5" fill="#f0f9ff" stroke="#7dd3fc"/><text x="238.5" y="628.675" font-size="10.5" font-weight="700" fill="#075985" text-anchor="middle">Quá ngắn</text>
+<rect x="289" y="614" width="89" height="22" rx="7.5" fill="#ecfdf5" stroke="#6ee7b7"/><text x="333.5" y="628.675" font-size="10.5" font-weight="700" fill="#065f46" text-anchor="middle">Hợp lệ</text>
+<text x="196" y="660" font-size="11" font-weight="600" fill="#9f1239">Che thông tin cá nhân (PII)</text>
+<text x="196" y="677" font-size="11" fill="#9f1239">Chặn lệnh lạ trước khi gọi AI</text>
+</g>
+<g id="node-context" class="interactive-node turn-node s1 s3" data-node="node-context" data-xref="rule-a" role="button" tabindex="0" aria-label="Bước 2: Đóng gói ngữ cảnh">
+<rect x="420" y="372" width="204" height="130" rx="18" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.6" filter="url(#shadow)"/>
+<circle cx="446" cy="396" r="11" fill="#4f46e5"/><text x="446" y="400" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">2</text><text x="464" y="399.5" font-size="10.5" font-weight="700" fill="#4f46e5" letter-spacing="0.7">NGỮ CẢNH</text>
+<circle cx="608" cy="388" r="9" fill="#4f46e5"/><text x="608" y="392" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">A</text>
+<text x="436" y="428" font-size="16" font-weight="800" fill="#3730a3">Đóng gói ngữ cảnh</text>
+<text x="436" y="451" font-size="11.5" fill="#44403c">• Câu hỏi &amp; lịch sử gần nhất</text>
+<text x="436" y="470" font-size="11.5" fill="#44403c">• Hành động hệ thống cho phép</text>
+<text x="436" y="489" font-size="11.5" font-weight="600" fill="#3730a3">• Cách ly dữ liệu ứng viên</text>
+</g>
+<g id="node-reason" class="interactive-node turn-node s1 s3" data-node="node-reason" role="button" tabindex="0" aria-label="Bước 3: AI suy luận">
+<rect class="halo" x="690" y="372" width="204" height="130" rx="18" fill="none" stroke="#7c3aed" stroke-width="2"/>
+<rect x="690" y="372" width="204" height="130" rx="18" fill="url(#g-reason)" stroke="#4c1d95" stroke-width="1.2" filter="url(#shadow)"/>
+<circle cx="716" cy="396" r="11" fill="#ffffff"/><text x="716" y="400" font-size="11.5" font-weight="800" fill="#5b21b6" text-anchor="middle">3</text><text x="734" y="399.5" font-size="10.5" font-weight="700" fill="#ede9fe" letter-spacing="0.7">TRUNG TÂM AI</text>
+<text x="706" y="428" font-size="16.5" font-weight="800" fill="#ffffff">AI suy luận</text>
+<text x="706" y="451" font-size="11.5" fill="#f5f3ff">• Đánh giá mức độ rõ ràng</text>
+<text x="706" y="470" font-size="11.5" fill="#ede9fe">• Tối đa 4 bước · 2 công cụ</text>
+<text x="706" y="489" font-size="11.5" fill="#ede9fe">• Đề xuất hướng phản hồi</text>
+</g>
+<g id="node-tools" class="interactive-node turn-node s1" data-node="node-tools" data-xref="rule-b" role="button" tabindex="0" aria-label="Bước 4: Công cụ có kiểm soát">
+<rect x="960" y="372" width="202" height="130" rx="18" fill="#ffffff" stroke="#7c3aed" stroke-width="1.7" filter="url(#shadow)"/>
+<g class="anim" opacity="0"><rect x="970" y="438" width="182" height="19" rx="6" fill="#f5f3ff" stroke="#c4b5fd"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.27;0.276;0.299;0.305;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><rect x="970" y="457" width="182" height="19" rx="6" fill="#ecfdf5" stroke="#6ee7b7"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.38;0.386;0.404;0.41;1" values="0;0;1;1;0;0"/></g>
+<circle cx="986" cy="396" r="11" fill="#7c3aed"/><text x="986" y="400" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">4</text><text x="1004" y="399.5" font-size="10.5" font-weight="700" fill="#7c3aed" letter-spacing="0.7">CÔNG CỤ</text>
+<circle cx="1146" cy="388" r="9" fill="#e11d48"/><text x="1146" y="392" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">B</text>
+<text x="976" y="428" font-size="16" font-weight="800" fill="#5b21b6">Công cụ kiểm soát</text>
+<text x="976" y="451" font-size="11.5" font-weight="600" fill="#44403c">• Tra cứu CV &amp; JD cục bộ</text>
+<text x="976" y="470" font-size="11.5" font-weight="600" fill="#44403c">• Gửi đề xuất qua cổng duyệt</text>
+<text x="976" y="489" font-size="11.5" fill="#78716c">• Cách ly đáp án &amp; thang điểm</text>
+</g>
+<g id="node-fallback" class="interactive-node turn-node s3" data-node="node-fallback" role="button" tabindex="0" aria-label="Bước 5: Dự phòng 2 tầng">
+<rect x="690" y="640" width="204" height="140" rx="18" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.7" filter="url(#shadow)"/>
+<g class="anim" opacity="0"><rect x="700" y="741" width="184" height="20" rx="6" fill="#fef3c7" stroke="#fcd34d"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.898;0.904;0.922;0.928;1" values="0;0;1;1;0;0"/></g>
+<circle cx="716" cy="664" r="11" fill="#d97706"/><text x="716" y="668" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">5</text><text x="734" y="667.5" font-size="10.5" font-weight="700" fill="#d97706" letter-spacing="0.7">DỰ PHÒNG</text>
+<text x="706" y="696" font-size="16" font-weight="800" fill="#92400e">Dự phòng 2 tầng</text>
+<text x="706" y="719" font-size="11.5" fill="#44403c">• Ngắn / lạc đề → hỏi làm rõ</text>
+<text x="706" y="738" font-size="11.5" fill="#44403c">• Thử gọi AI dạng rút gọn</text>
+<text x="706" y="756" font-size="11.5" font-weight="700" fill="#92400e">• Cuối cùng → gợi ý cục bộ</text>
+</g>
+<g id="node-finalize" class="interactive-node turn-node s1 s2 s3" data-node="node-finalize" data-xref="rule-c" role="button" tabindex="0" aria-label="Bước 6: Hệ thống chốt lượt">
+<rect x="960" y="620" width="202" height="180" rx="18" fill="#1c1917" stroke="#1c1917" stroke-width="1.2" filter="url(#shadow)"/>
+<circle cx="986" cy="644" r="11" fill="#fbbf24"/><text x="986" y="648" font-size="11.5" font-weight="800" fill="#1c1917" text-anchor="middle">6</text><text x="1004" y="647.5" font-size="10.5" font-weight="700" fill="#fbbf24" letter-spacing="0.7">QUYỀN CHỐT</text>
+<circle cx="1146" cy="636" r="9" fill="#fbbf24"/><text x="1146" y="640" font-size="11" font-weight="800" fill="#1c1917" text-anchor="middle">C</text>
+<text x="976" y="676" font-size="16" font-weight="800" fill="#ffffff">Hệ thống chốt lượt</text>
+<text x="976" y="700" font-size="11.5" fill="#d6d3d1">• Bị chặn: không chấm điểm</text>
+<text x="976" y="720" font-size="11.5" fill="#d6d3d1">• Chặn 3 lần → tự đổi câu</text>
+<text x="976" y="740" font-size="11.5" font-weight="600" fill="#fbbf24">• Đào sâu hoặc chuyển bước</text>
+<rect x="974" y="761" width="174" height="26" rx="8.5" fill="#ffffff" fill-opacity="0.08" stroke="#57534e"/>
+<g class="anim" opacity="0.65"><text x="1061" y="778" font-size="10.5" font-weight="600" fill="#a8a29e" text-anchor="middle">Ghi lịch sử &amp; cập nhật phiên</text><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.004;0.01;0.429;0.435;0.514;0.52;0.644;0.65;0.724;0.73;0.93;0.936;1" values="0;0;0.65;0.65;0;0;0.65;0.65;0;0;0.65;0.65;0;0"/></g>
+<g class="anim" opacity="0"><text x="1061" y="778" font-size="10.5" font-weight="700" fill="#c4b5fd" text-anchor="middle">Đặt câu đào sâu (1/2)</text><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.44;0.446;0.502;0.508;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><text x="1061" y="778" font-size="10.5" font-weight="700" fill="#fda4af" text-anchor="middle">Đã chặn · không chấm điểm</text><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.655;0.661;0.712;0.718;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><text x="1061" y="778" font-size="10.5" font-weight="700" fill="#fcd34d" text-anchor="middle">Hỏi tiếp bằng gợi ý cục bộ</text><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.942;0.948;0.982;0.988;1" values="0;0;1;1;0;0"/></g>
+<g class="static-note"><text x="1061" y="778" font-size="10.5" font-weight="600" fill="#a8a29e" text-anchor="middle">Ghi lịch sử &amp; cập nhật phiên</text></g>
+</g>
+<g id="node-end" class="interactive-node turn-node s1 s2 s3" data-node="node-end" role="button" tabindex="0" aria-label="Lưu trạng thái và phản hồi ứng viên">
+<rect x="960" y="820" width="202" height="42" rx="12" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.4"/>
+<text x="1061" y="838" font-size="11.2" font-weight="800" fill="#115e59" text-anchor="middle">Lưu trạng thái &amp; phản hồi</text>
+<text x="1061" y="853" font-size="10" font-weight="600" fill="#0d9488" text-anchor="middle">Đồng bộ lịch sử hội thoại</text>
+</g>
+<circle cx="60" cy="870" r="7.5" fill="none" stroke="#78716c" stroke-width="1.5"/>
+<path d="M60 865.5 V870 L63 872" fill="none" stroke="#78716c" stroke-width="1.5" stroke-linecap="round"/>
+<text x="76" y="874" font-size="11.2" font-weight="500" fill="#78716c">Hết giờ phần hiện tại ở bất kỳ bước nào → đi thẳng tới Hệ thống chốt lượt</text>
+<g class="anim" opacity="0" pointer-events="none"><rect x="175" y="465" width="220" height="230" rx="23" fill="none" stroke="#7c3aed" stroke-width="10" stroke-opacity="0.15"/><rect x="175" y="465" width="220" height="230" rx="23" fill="none" stroke="#7c3aed" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.045;0.051;0.089;0.095;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="175" y="465" width="220" height="230" rx="23" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.15"/><rect x="175" y="465" width="220" height="230" rx="23" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.558;0.564;0.602;0.608;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="175" y="465" width="220" height="230" rx="23" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.15"/><rect x="175" y="465" width="220" height="230" rx="23" fill="none" stroke="#d97706" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.762;0.768;0.786;0.792;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="286" y="611" width="95" height="28" rx="10.5" fill="none" stroke="#059669" stroke-width="10" stroke-opacity="0.15"/><rect x="286" y="611" width="95" height="28" rx="10.5" fill="none" stroke="#059669" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.045;0.051;0.089;0.095;0.762;0.768;0.786;0.792;1" values="0;0;1;1;0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="286" y="555" width="95" height="28" rx="10.5" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.15"/><rect x="286" y="555" width="95" height="28" rx="10.5" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.558;0.564;0.602;0.608;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="415" y="367" width="214" height="140" rx="23" fill="none" stroke="#7c3aed" stroke-width="10" stroke-opacity="0.15"/><rect x="415" y="367" width="214" height="140" rx="23" fill="none" stroke="#7c3aed" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.135;0.141;0.164;0.17;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="415" y="367" width="214" height="140" rx="23" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.15"/><rect x="415" y="367" width="214" height="140" rx="23" fill="none" stroke="#d97706" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.816;0.8213;0.8267;0.832;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="685" y="367" width="214" height="140" rx="23" fill="none" stroke="#7c3aed" stroke-width="10" stroke-opacity="0.15"/><rect x="685" y="367" width="214" height="140" rx="23" fill="none" stroke="#7c3aed" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.2;0.206;0.239;0.245;0.33;0.336;0.349;0.355;1" values="0;0;1;1;0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="685" y="367" width="214" height="140" rx="23" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.15"/><rect x="685" y="367" width="214" height="140" rx="23" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.848;0.854;0.869;0.875;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="955" y="367" width="212" height="140" rx="23" fill="none" stroke="#7c3aed" stroke-width="10" stroke-opacity="0.15"/><rect x="955" y="367" width="212" height="140" rx="23" fill="none" stroke="#7c3aed" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.27;0.276;0.299;0.305;0.38;0.386;0.404;0.41;1" values="0;0;1;1;0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="685" y="635" width="214" height="150" rx="23" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.15"/><rect x="685" y="635" width="214" height="150" rx="23" fill="none" stroke="#d97706" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.898;0.904;0.922;0.928;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="955" y="615" width="212" height="190" rx="23" fill="none" stroke="#7c3aed" stroke-width="10" stroke-opacity="0.15"/><rect x="955" y="615" width="212" height="190" rx="23" fill="none" stroke="#7c3aed" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.44;0.446;0.469;0.475;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="955" y="615" width="212" height="190" rx="23" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.15"/><rect x="955" y="615" width="212" height="190" rx="23" fill="none" stroke="#e11d48" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.655;0.661;0.684;0.69;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="955" y="615" width="212" height="190" rx="23" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.15"/><rect x="955" y="615" width="212" height="190" rx="23" fill="none" stroke="#d97706" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.942;0.948;0.962;0.968;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0" pointer-events="none"><rect x="956" y="816" width="210" height="50" rx="16" fill="none" stroke="#0d9488" stroke-width="10" stroke-opacity="0.15"/><rect x="956" y="816" width="210" height="50" rx="16" fill="none" stroke="#0d9488" stroke-width="2.4"/><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.488;0.494;0.506;0.512;0.702;0.708;0.716;0.722;0.972;0.978;0.984;0.99;1" values="0;0;1;1;0;0;1;1;0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><rect x="802" y="508" width="66" height="20" rx="10" fill="#fff1f2" stroke="#fda4af"/><text x="835" y="521.5" font-size="10.2" font-weight="700" fill="#9f1239" text-anchor="middle">✕ AI lỗi</text><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.848;0.854;0.892;0.898;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.01;0.045;1"><mpath href="#e-entry" xlink:href="#e-entry"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.01;0.016;0.039;0.045;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.095;0.135;1"><mpath href="#e-g2c" xlink:href="#e-g2c"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.095;0.101;0.129;0.135;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.17;0.2;1"><mpath href="#e-c2r" xlink:href="#e-c2r"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.17;0.176;0.194;0.2;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;0;1;1" keyTimes="0;0.245;0.27;0.355;0.38;1"><mpath href="#e-r2t" xlink:href="#e-r2t"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.245;0.251;0.264;0.27;0.355;0.361;0.374;0.38;1" values="0;0;1;1;0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.305;0.33;1"><mpath href="#e-t2r" xlink:href="#e-t2r"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.305;0.311;0.324;0.33;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.41;0.44;1"><mpath href="#e-t2f" xlink:href="#e-t2f"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.41;0.416;0.434;0.44;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#7c3aed" opacity="0.22"/><circle r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.475;0.492;1"><mpath href="#e-f2e" xlink:href="#e-f2e"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.475;0.4807;0.4863;0.492;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#e11d48" opacity="0.22"/><circle r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.528;0.558;1"><mpath href="#e-entry" xlink:href="#e-entry"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.528;0.534;0.552;0.558;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#e11d48" opacity="0.22"/><circle r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.608;0.655;1"><mpath href="#e-bypass" xlink:href="#e-bypass"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.608;0.614;0.649;0.655;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#e11d48" opacity="0.22"/><circle r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.69;0.706;1"><mpath href="#e-f2e" xlink:href="#e-f2e"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.69;0.6953;0.7007;0.706;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#d97706" opacity="0.22"/><circle r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.736;0.762;1"><mpath href="#e-entry" xlink:href="#e-entry"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.736;0.742;0.756;0.762;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#d97706" opacity="0.22"/><circle r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.792;0.816;1"><mpath href="#e-g2c" xlink:href="#e-g2c"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.792;0.798;0.81;0.816;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#d97706" opacity="0.22"/><circle r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.832;0.848;1"><mpath href="#e-c2r" xlink:href="#e-c2r"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.832;0.8373;0.8427;0.848;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#d97706" opacity="0.22"/><circle r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.875;0.898;1"><mpath href="#e-r2fb" xlink:href="#e-r2fb"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.875;0.881;0.892;0.898;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#d97706" opacity="0.22"/><circle r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.928;0.942;1"><mpath href="#e-fb2f" xlink:href="#e-fb2f"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.928;0.9327;0.9373;0.942;1" values="0;0;1;1;0;0"/></g>
+<g class="anim" opacity="0"><circle r="10" fill="#d97706" opacity="0.22"/><circle r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2"/><animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.968;0.98;1"><mpath href="#e-f2e" xlink:href="#e-f2e"/></animateMotion><animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.968;0.972;0.976;0.98;1" values="0;0;1;1;0;0"/></g>
+</g>
+<g id="rules" class="zone-group" data-zone="rules">
+<g id="rule-a" class="interactive-node turn-node s1 s3" data-node="rule-a" data-xref="node-context" role="button" tabindex="0" aria-label="Quy tắc A: Hành động được phép">
+<rect x="1200" y="300" width="370" height="176" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+<circle cx="1224" cy="326" r="12" fill="#4f46e5"/><text x="1224" y="330" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">A</text>
+<text x="1245" y="322" font-size="14.5" font-weight="800" fill="#1c1917">Hành động được phép</text>
+<text x="1245" y="339" font-size="11.2" fill="#78716c">Hệ thống giới hạn lựa chọn của AI</text>
+<text x="1218" y="372" font-size="11.5" font-weight="600" fill="#1c1917">Chưa đủ 2 câu đào sâu</text>
+<path id="a-368" d="M1364 368 H1388" fill="none" stroke="#a8a29e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-stone)"/>
+<rect x="1396" y="357.5" width="68" height="21" rx="7.5" fill="#f5f3ff" stroke="#c4b5fd"/><text x="1430.0" y="371.675" font-size="10.5" font-weight="700" fill="#5b21b6" text-anchor="middle">Đào sâu</text>
+<rect x="1470" y="357.5" width="58" height="21" rx="7.5" fill="#f5f3ff" stroke="#c4b5fd"/><text x="1499.0" y="371.675" font-size="10.5" font-weight="700" fill="#5b21b6" text-anchor="middle">Làm rõ</text>
+<text x="1218" y="399" font-size="11.5" font-weight="600" fill="#1c1917">Còn câu trong chủ đề</text>
+<path id="a-395" d="M1364 395 H1388" fill="none" stroke="#a8a29e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-stone)"/>
+<rect x="1396" y="384.5" width="98" height="21" rx="7.5" fill="#eef2ff" stroke="#a5b4fc"/><text x="1445.0" y="398.675" font-size="10.5" font-weight="700" fill="#3730a3" text-anchor="middle">Câu tiếp theo</text>
+<text x="1218" y="425" font-size="11.5" font-weight="600" fill="#1c1917">Còn chủ đề khác</text>
+<path id="a-421" d="M1364 421 H1388" fill="none" stroke="#a8a29e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-stone)"/>
+<rect x="1396" y="410.5" width="114" height="21" rx="7.5" fill="#eef2ff" stroke="#a5b4fc"/><text x="1453.0" y="424.675" font-size="10.5" font-weight="700" fill="#3730a3" text-anchor="middle">Sang chủ đề mới</text>
+<text x="1218" y="451" font-size="11.5" font-weight="600" fill="#1c1917">Đã hết kịch bản</text>
+<path id="a-447" d="M1364 447 H1388" fill="none" stroke="#a8a29e" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-stone)"/>
+<rect x="1396" y="436.5" width="66" height="21" rx="7.5" fill="#fff1f2" stroke="#fda4af"/><text x="1429.0" y="450.675" font-size="10.5" font-weight="700" fill="#9f1239" text-anchor="middle">Kết thúc</text>
+<line x1="1218" y1="382" x2="1552" y2="382" stroke="#e7e5e4" stroke-dasharray="3 4"/>
+<text x="1552" y="468" font-size="9.8" font-weight="600" fill="#a8a29e" text-anchor="end">+ chỉ chọn 1 hướng chuyển tiếp</text>
+</g>
+<g id="rule-b" class="interactive-node turn-node s1" data-node="rule-b" data-xref="node-tools" role="button" tabindex="0" aria-label="Quy tắc B: Cổng kiểm duyệt đề xuất">
+<rect x="1200" y="488" width="370" height="240" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+<circle cx="1224" cy="514" r="12" fill="#e11d48"/><text x="1224" y="518" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">B</text>
+<text x="1245" y="510" font-size="14.5" font-weight="800" fill="#1c1917">Cổng kiểm duyệt đề xuất</text>
+<text x="1245" y="527" font-size="11.2" fill="#78716c">Mọi đề xuất của AI đều phải vượt qua</text>
+<circle cx="1224" cy="552" r="2.6" fill="#e11d48"/>
+<text x="1235" y="556" font-size="11.8" font-weight="500" fill="#44403c">Đúng hành động hệ thống cho phép</text>
+<circle cx="1224" cy="573" r="2.6" fill="#e11d48"/>
+<text x="1235" y="577" font-size="11.8" font-weight="500" fill="#44403c">Câu đào sâu trích đúng ý ứng viên vừa nói</text>
+<circle cx="1224" cy="594" r="2.6" fill="#e11d48"/>
+<text x="1235" y="598" font-size="11.8" font-weight="500" fill="#44403c">Không chấm điểm, khen chê hay lộ đáp án</text>
+<circle cx="1224" cy="615" r="2.6" fill="#e11d48"/>
+<text x="1235" y="619" font-size="11.8" font-weight="500" fill="#44403c">Không lặp câu hỏi cũ · không chứa PII</text>
+<rect x="1218" y="644" width="334" height="30" rx="9" fill="#fff1f2" stroke="#fecdd3"/>
+<text x="1385" y="663" font-size="11" font-weight="700" fill="#9f1239" text-anchor="middle">Vi phạm → Trả lý do để AI tự sửa trong vòng lặp</text>
+<rect x="1218" y="682" width="334" height="30" rx="9" fill="#fafaf9" stroke="#e7e5e4"/>
+<text x="1385" y="701" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">Chặn tuyệt đối truy cập đáp án, thang điểm &amp; test ẩn</text>
+</g>
+<g id="rule-c" class="interactive-node turn-node s1 s2 s3" data-node="rule-c" data-xref="node-finalize" role="button" tabindex="0" aria-label="Quy tắc C: Trình tự chuyển bước">
+<rect x="1200" y="744" width="370" height="152" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)"/>
+<circle cx="1224" cy="770" r="12" fill="#fbbf24"/><text x="1224" y="774" font-size="11" font-weight="800" fill="#1c1917" text-anchor="middle">C</text>
+<text x="1245" y="766" font-size="14.5" font-weight="800" fill="#1c1917">Trình tự chuyển bước</text>
+<text x="1245" y="783" font-size="11.2" fill="#78716c">Thứ tự kịch bản do hệ thống nắm giữ</text>
+<line x1="1229" y1="806" x2="1229" y2="878" stroke="#e7e5e4" stroke-width="2"/>
+<circle cx="1229" cy="806" r="7" fill="#4f46e5"/>
+<text x="1229" y="809.2" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+<text x="1244" y="809.8" font-size="11.2" font-weight="700" fill="#4f46e5">Câu tiếp theo</text>
+<text x="1366" y="809.8" font-size="11" fill="#57534e">trong cùng chủ đề</text>
+<circle cx="1229" cy="824" r="7" fill="#4f46e5"/>
+<text x="1229" y="827.2" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">2</text>
+<text x="1244" y="827.8" font-size="11.2" font-weight="700" fill="#4f46e5">Chủ đề mới</text>
+<text x="1366" y="827.8" font-size="11" fill="#57534e">phần chưa hoàn thành</text>
+<circle cx="1229" cy="842" r="7" fill="#059669"/>
+<text x="1229" y="845.2" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">3</text>
+<text x="1244" y="845.8" font-size="11.2" font-weight="700" fill="#059669">Bài tập lập trình</text>
+<text x="1366" y="845.8" font-size="11" fill="#57534e">mở sau khi hết vấn đáp</text>
+<circle cx="1229" cy="860" r="7" fill="#d97706"/>
+<text x="1229" y="863.2" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">4</text>
+<text x="1244" y="863.8" font-size="11.2" font-weight="700" fill="#d97706">Hỏi bù cơ bản</text>
+<text x="1366" y="863.8" font-size="11" fill="#57534e">khi có bỏ qua &amp; còn giờ</text>
+<circle cx="1229" cy="878" r="7" fill="#e11d48"/>
+<text x="1229" y="881.2" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">5</text>
+<text x="1244" y="881.8" font-size="11.2" font-weight="700" fill="#e11d48">Kết thúc phiên</text>
+<text x="1366" y="881.8" font-size="11" fill="#57534e">hết kịch bản hoặc hết giờ</text>
+</g>
+</g>
+<g id="footer">
+<line x1="48" y1="908" x2="1570" y2="908" stroke="#e7e5e4" stroke-width="1.2"/>
+<circle cx="57" cy="929" r="8" fill="none" stroke="#1c1917" stroke-width="1.6"/>
+<path d="M57 924 V929 L60.5 931.5" fill="none" stroke="#1c1917" stroke-width="1.6" stroke-linecap="round"/>
+<text x="74" y="933.5" font-size="13" font-weight="800" fill="#1c1917">Hai đồng hồ độc lập</text>
+<text x="48" y="955" font-size="11.5" fill="#78716c">Theo dõi riêng thời gian toàn phiên và từng chủ đề (tạm dừng được cộng bù).</text>
+<text x="48" y="974" font-size="11.5" fill="#78716c">Kiểm tra liên tục trước khi nhận câu trả lời và sau khi gọi AI.</text>
+<path d="M563 924 L571 920 L579 924 V930 C579 935 571 938 571 938 C571 938 563 935 563 930 Z" fill="none" stroke="#1c1917" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="588" y="933.5" font-size="13" font-weight="800" fill="#1c1917">An toàn &amp; tách biệt dữ liệu</text>
+<text x="562" y="955" font-size="11.5" fill="#78716c">Lượt bị chặn tách hoàn toàn khỏi dữ liệu dùng để chấm điểm.</text>
+<text x="562" y="974" font-size="11.5" fill="#78716c">AI phỏng vấn không bao giờ thấy thang điểm, đáp án hay bộ test ẩn.</text>
+<text x="1060" y="933.5" font-size="13" font-weight="800" fill="#1c1917">Chú giải</text>
+<rect x="1060" y="944" width="14" height="14" rx="4" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4"/>
+<text x="1080" y="955" font-size="11" font-weight="600" fill="#44403c">Bảo vệ</text>
+<rect x="1137" y="944" width="14" height="14" rx="4" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.4"/>
+<text x="1157" y="955" font-size="11" font-weight="600" fill="#44403c">AI suy luận</text>
+<rect x="1245" y="944" width="14" height="14" rx="4" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4"/>
+<text x="1265" y="955" font-size="11" font-weight="600" fill="#44403c">Dự phòng</text>
+<rect x="1335" y="944" width="14" height="14" rx="4" fill="#1c1917" stroke="#1c1917" stroke-width="1.4"/>
+<text x="1355" y="955" font-size="11" font-weight="600" fill="#44403c">Hệ thống chốt</text>
+<rect x="1456" y="944" width="14" height="14" rx="4" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.4"/>
+<text x="1476" y="955" font-size="11" font-weight="600" fill="#44403c">Lưu trữ</text>
+<text x="1060" y="980" font-size="11" font-weight="600" fill="#78716c">Mô phỏng:</text>
+<circle cx="1132" cy="976" r="5.5" fill="#7c3aed" stroke="#ffffff" stroke-width="1.6"/>
+<text x="1142" y="980" font-size="11" font-weight="600" fill="#44403c">Hợp lệ</text>
+<circle cx="1210" cy="976" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1.6"/>
+<text x="1220" y="980" font-size="11" font-weight="600" fill="#44403c">Tấn công</text>
+<circle cx="1301" cy="976" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="1.6"/>
+<text x="1311" y="980" font-size="11" font-weight="600" fill="#44403c">AI lỗi</text>
+</g>
+</svg>
+
+    </div>
+
+    <section class="inspector" id="inspector" aria-live="polite">
+      <div class="inspector-empty">
+        <span>Nhấn vào bất kỳ <strong>giai đoạn</strong>, <strong>bước 1–6</strong> hoặc <strong>quy tắc A / B / C</strong> để xem giải thích chi tiết.</span>
+        <span>
+          <span class="kbd">Space</span> chạy/dừng ·
+          <span class="kbd">0</span>–<span class="kbd">3</span> chọn kịch bản ·
+          <span class="kbd">C</span> trình chiếu
+        </span>
+      </div>
+      <div class="inspector-body">
+        <div>
+          <span class="ins-badge" id="ins-badge"></span>
+          <div class="ins-title" id="ins-title"></div>
+        </div>
+        <div>
+          <p class="ins-desc" id="ins-desc"></p>
+          <div class="ins-tags" id="ins-tags"></div>
+        </div>
+        <button class="ins-close" id="ins-close" type="button" aria-label="Đóng chi tiết">×</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const DETAILS = {"phase-intro": {"badge": "GIAI ĐOẠN 01 · CHÀO HỎI", "tone": "sky", "title": "Mở đầu & kiểm tra sẵn sàng", "desc": "Phiên bắt đầu bằng lời chào trung lập. Ứng viên có tối đa 3 lượt để hỏi quy trình hoặc xác nhận sẵn sàng. Nội dung rỗng hay lệnh tấn công bị chặn ngay; khi sẵn sàng hoặc đủ 3 lượt, hệ thống tự động mở câu hỏi đầu tiên.", "tags": ["Tối đa 3 lượt", "Xử lý cục bộ · 0 AI", "Giải đáp quy trình"]}, "phase-interview": {"badge": "GIAI ĐOẠN 02 · VẤN ĐÁP", "tone": "vio", "title": "Hỏi đáp chính theo kịch bản", "desc": "Mỗi câu trả lời đi qua quy trình 6 bước ở khung dưới. Trong lúc phiên đang diễn ra, lộ trình tổng thể và số câu còn lại được ẩn để ứng viên tập trung hoàn toàn vào cuộc trò chuyện.", "tags": ["Vòng lặp 6 bước", "Tối đa 2 câu đào sâu", "Ẩn lộ trình khi thi"]}, "phase-coding": {"badge": "GIAI ĐOẠN 03 · THỰC HÀNH", "tone": "eme", "title": "Bài tập lập trình & giải thích mã nguồn", "desc": "Chỉ mở ra sau khi hoàn tất toàn bộ câu hỏi vấn đáp chính. Ứng viên làm bài trên thẻ Bài tập lập trình, nộp bài rồi trả lời 3 câu hỏi giải thích mã ngay trong khung chat.", "tags": ["Mở sau vấn đáp", "Nộp mã nguồn", "3 câu giải thích"]}, "phase-wrap": {"badge": "GIAI ĐOẠN 04 · BỔ SUNG", "tone": "amb", "title": "Đề nghị vòng hỏi bù câu cơ bản", "desc": "Chỉ xuất hiện một lần nếu ứng viên từng bỏ qua câu hỏi, phiên vẫn còn ít nhất 2 phút và ngân hàng còn câu cơ bản chưa dùng. Chọn đồng ý sẽ thêm tối đa 2 câu cơ bản vào kịch bản.", "tags": ["Còn ≥ 2 phút", "Thêm ≤ 2 câu cơ bản", "Chỉ đề nghị 1 lần"]}, "phase-ended": {"badge": "GIAI ĐOẠN 05 · HOÀN TẤT", "tone": "rose", "title": "Kết thúc phiên & bàn giao chấm điểm", "desc": "Phiên khép lại khi hoàn thành toàn bộ kịch bản, người dùng kết thúc sớm hoặc hết thời lượng phiên. Toàn bộ hội thoại đã che thông tin cá nhân được giữ lại để chuyển sang bước chấm điểm.", "tags": ["Hết kịch bản / hết giờ", "Giữ nguyên dữ liệu chấm", "Không tự chấm khi đang hỏi"]}, "node-entry": {"badge": "ĐẦU VÀO", "tone": "stone", "title": "Nhận câu trả lời từ ứng viên", "desc": "Hệ thống xác thực quyền truy cập phiên, kiểm tra phiên đang hoạt động và khớp đúng thứ tự lượt trả lời để tránh gửi trùng hoặc đè dữ liệu đồng thời.", "tags": ["Khớp thứ tự lượt", "Kiểm tra phiên đang mở", "Chống ghi đè"]}, "node-guard": {"badge": "BƯỚC 1 · BẢO VỆ", "tone": "rose", "title": "Bộ lọc an toàn cục bộ (0 AI)", "desc": "Chạy hoàn toàn cục bộ trước khi gọi AI: che thông tin cá nhân (PII), phát hiện tấn công điều hướng (kể cả chuỗi mã hóa), và phân loại nhanh rỗng, bỏ qua, lạc đề, quá ngắn hay hợp lệ. Lượt bị chặn hoặc bỏ qua đi thẳng tới bước chốt.", "tags": ["0 LLM", "Che PII cục bộ", "Phát hiện Injection", "Bỏ qua AI khi bị chặn"]}, "node-context": {"badge": "BƯỚC 2 · NGỮ CẢNH", "tone": "ind", "title": "Đóng gói ngữ cảnh & cách ly dữ liệu", "desc": "Tổng hợp câu hỏi hiện tại, lịch sử gần nhất trong ngân sách ký tự cố định và danh sách hành động được phép do hệ thống cấp. Nội dung ứng viên được bọc tách biệt để AI luôn xem đó là dữ liệu, không phải mệnh lệnh.", "tags": ["Giới hạn dung lượng lịch sử", "Cách ly nội dung ứng viên", "Liên kết Quy tắc A"]}, "node-reason": {"badge": "BƯỚC 3 · TRUNG TÂM AI", "tone": "vio", "title": "AI suy luận có giới hạn bước", "desc": "AI đánh giá câu trả lời đã đủ ý hay cần đào sâu và gọi công cụ trong giới hạn tối đa 4 bước (mỗi bước tối đa 2 công cụ). Nếu AI không gọi công cụ, hệ thống nhắc lại 1 lần; nếu gặp lỗi hoặc quá bước sẽ chuyển sang nhánh Dự phòng.", "tags": ["Tối đa 4 bước", "≤ 2 công cụ / bước", "Nhắc tối đa 1 lần", "Lỗi → Dự phòng"]}, "node-tools": {"badge": "BƯỚC 4 · CÔNG CỤ", "tone": "vio", "title": "Công cụ có kiểm soát quyền hạn", "desc": "AI chỉ được dùng công cụ tra cứu CV & JD đã ẩn danh (tìm kiếm cục bộ) và gửi đề xuất hành động qua cổng kiểm duyệt. Mọi quyền truy cập thang điểm, đáp án mẫu và bộ test ẩn đều bị khóa chặt.", "tags": ["Tra cứu CV–JD cục bộ", "Kiểm duyệt đề xuất", "Tự sửa khi sai", "Liên kết Quy tắc B"]}, "node-fallback": {"badge": "BƯỚC 5 · DỰ PHÒNG", "tone": "amb", "title": "Dự phòng 2 tầng đảm bảo liên tục", "desc": "Kích hoạt khi không có AI, AI gặp lỗi hoặc hết 4 bước chưa chốt được quyết định. Tầng 1 thử gọi AI theo khuôn mẫu rút gọn; nếu vẫn không khả dụng, tầng 2 dùng gợi ý cục bộ có sẵn để buổi phỏng vấn không bị đứt quãng.", "tags": ["Tầng 1: AI rút gọn", "Tầng 2: Gợi ý cục bộ", "Không gián đoạn phiên"]}, "node-finalize": {"badge": "BƯỚC 6 · QUYỀN CHỐT", "tone": "ink", "title": "Hệ thống kiểm soát và chốt lượt", "desc": "Kiểm tra lại đồng hồ trước khi ghi nhận. Lượt bị chặn không đưa vào bảng chấm điểm; bị chặn 3 lần liên tiếp sẽ tự chuyển câu. Với lượt hợp lệ, hệ thống cập nhật bộ đếm câu đào sâu hoặc tự chuyển sang bước tiếp theo trong kịch bản.", "tags": ["Kiểm tra hết giờ", "Tách lượt bị chặn", "Chặn 3 lần → đổi câu", "Liên kết Quy tắc C"]}, "node-end": {"badge": "LƯU TRỮ & PHẢN HỒI", "tone": "teal", "title": "Lưu bền vững & trả phản hồi cho ứng viên", "desc": "Lưu toàn bộ trạng thái mới, lịch sử chat và dữ liệu đã ẩn danh kèm cơ chế chống xung đột đồng thời, sau đó gửi câu hỏi hoặc phản hồi kế tiếp ra giao diện phỏng vấn.", "tags": ["Lưu trạng thái bền vững", "Chống xung đột cập nhật", "Phản hồi ngay lập tức"]}, "rule-a": {"badge": "QUY TẮC A · HỆ THỐNG CẤP QUYỀN", "tone": "ind", "title": "Danh sách hành động được phép", "desc": "Ở mỗi lượt, chính hệ thống tính toán các hành động hợp lệ: chỉ cho phép đào sâu hoặc làm rõ khi chưa đủ 2 lượt, kèm đúng một hành động chuyển tiếp tương ứng với vị trí hiện tại trong kịch bản.", "tags": ["Đào sâu / Làm rõ (khi < 2)", "+ 1 hướng chuyển tiếp duy nhất", "Hệ thống quyết định"]}, "rule-b": {"badge": "QUY TẮC B · HẬU KIỂM", "tone": "rose", "title": "Cổng kiểm duyệt mọi đề xuất của AI", "desc": "Kiểm tra đề xuất nằm trong danh sách cho phép, câu hỏi đào sâu phải bám sát trích dẫn nguyên văn từ ứng viên, không khen chê hay chấm điểm, không lộ đáp án/PII và không lặp lại câu cũ. Đề xuất sai sẽ trả lý do để AI tự sửa.", "tags": ["Bám sát lời ứng viên", "Không khen chê / chấm điểm", "Không lặp câu hỏi", "Vòng tự sửa lỗi"]}, "rule-c": {"badge": "QUY TẮC C · ĐIỀU PHỐI KỊCH BẢN", "tone": "amb", "title": "Trình tự chuyển bước cố định", "desc": "AI không được phép tự đổi thứ tự câu hỏi hay hứa nhảy sớm sang phần lập trình. Hệ thống điều phối tuần tự: hết câu trong chủ đề → sang chủ đề khác → mở Bài tập lập trình → đề nghị hỏi bù cơ bản (nếu đủ điều kiện) → kết thúc.", "tags": ["Thứ tự cố định 5 bậc", "Không nhảy cóc sang code", "Kiểm soát thời lượng từng phần"]}};
+      const SCEN_WINDOWS = {
+        1: [0.05, 9.24],
+        2: [9.44, 13.04],
+        3: [13.22, 17.88],
+      };
+      const CYCLE = 18;
+
+      const svg = document.getElementById('diagram');
+      const btnPlay = document.getElementById('btn-play');
+      const playIcon = document.getElementById('play-icon');
+      const playLabel = document.getElementById('play-label');
+      const scenBtns = Array.from(document.querySelectorAll('.scen-btn'));
+      const spotBtns = Array.from(document.querySelectorAll('.spot-btn'));
+      const btnClean = document.getElementById('btn-clean');
+      const btnExitClean = document.getElementById('btn-exit-clean');
+      const btnExport = document.getElementById('btn-export');
+      const inspector = document.getElementById('inspector');
+      const insBadge = document.getElementById('ins-badge');
+      const insTitle = document.getElementById('ins-title');
+      const insDesc = document.getElementById('ins-desc');
+      const insTags = document.getElementById('ins-tags');
+      const insClose = document.getElementById('ins-close');
+      const nodes = Array.from(svg.querySelectorAll('.interactive-node'));
+
+      let paused = false;
+      let activeScen = 'all';
+      let selectedId = null;
+      let rafId = null;
+
+      function setPaused(next) {
+        paused = next;
+        if (paused) {
+          if (svg.pauseAnimations) svg.pauseAnimations();
+          svg.classList.add('paused');
+          playIcon.textContent = '▶';
+          playLabel.textContent = 'Chạy';
+        } else {
+          if (svg.unpauseAnimations) svg.unpauseAnimations();
+          svg.classList.remove('paused');
+          playIcon.textContent = '⏸';
+          playLabel.textContent = 'Tạm dừng';
+        }
+      }
+
+      btnPlay.addEventListener('click', () => setPaused(!paused));
+
+      function tickScenarioLoop() {
+        if (activeScen !== 'all' && !paused && svg.getCurrentTime && svg.setCurrentTime) {
+          const [start, end] = SCEN_WINDOWS[activeScen];
+          const t = svg.getCurrentTime() % CYCLE;
+          if (t < start - 0.05 || t >= end) {
+            svg.setCurrentTime(start);
+          }
+        }
+        rafId = requestAnimationFrame(tickScenarioLoop);
+      }
+
+      function selectScenario(scen) {
+        activeScen = scen;
+        scenBtns.forEach((b) => b.classList.toggle('active', b.dataset.scen === scen));
+        svg.classList.remove('scen-1', 'scen-2', 'scen-3');
+        if (scen !== 'all') {
+          svg.classList.add('scen-' + scen);
+          if (svg.setCurrentTime) {
+            svg.setCurrentTime(SCEN_WINDOWS[scen][0]);
+          }
+          if (!rafId) rafId = requestAnimationFrame(tickScenarioLoop);
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      scenBtns.forEach((btn) => {
+        btn.addEventListener('click', () => selectScenario(btn.dataset.scen));
+      });
+
+      spotBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const spot = btn.dataset.spot;
+          spotBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          svg.classList.remove('spot-phases', 'spot-graph', 'spot-rules');
+          if (spot !== 'all') svg.classList.add('spot-' + spot);
+        });
+      });
+
+      function selectNode(id) {
+        selectedId = id;
+        nodes.forEach((n) => {
+          n.classList.remove('is-selected', 'is-xref');
+          n.setAttribute('aria-pressed', 'false');
+        });
+        if (!id || !DETAILS[id]) {
+          inspector.classList.remove('has-selection');
+          return;
+        }
+        const target = svg.querySelector('[data-node="' + id + '"]');
+        if (target) {
+          target.classList.add('is-selected');
+          target.setAttribute('aria-pressed', 'true');
+          const xref = target.dataset.xref;
+          if (xref) {
+            const peer = svg.querySelector('[data-node="' + xref + '"]');
+            if (peer) peer.classList.add('is-xref');
+          }
+        }
+        const info = DETAILS[id];
+        insBadge.textContent = info.badge;
+        insBadge.className = 'ins-badge tone-' + info.tone;
+        insTitle.textContent = info.title;
+        insDesc.textContent = info.desc;
+        insTags.replaceChildren(
+          ...info.tags.map((tag) => {
+            const span = document.createElement('span');
+            span.className = 'ins-tag';
+            span.textContent = tag;
+            return span;
+          })
+        );
+        inspector.classList.add('has-selection');
+      }
+
+      nodes.forEach((node) => {
+        node.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = node.dataset.node;
+          selectNode(selectedId === id ? null : id);
+        });
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const id = node.dataset.node;
+            selectNode(selectedId === id ? null : id);
+          }
+        });
+      });
+
+      svg.addEventListener('click', () => selectNode(null));
+      insClose.addEventListener('click', () => selectNode(null));
+
+      function setCleanMode(enable) {
+        document.body.classList.toggle('clean-mode', enable);
+      }
+
+      if (new URLSearchParams(window.location.search).get('embed') === '1') {
+        document.body.classList.add('clean-mode', 'embed-mode');
+      }
+
+      btnClean.addEventListener('click', () => setCleanMode(true));
+      btnExitClean.addEventListener('click', () => setCleanMode(false));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.code === 'Space' && (!document.activeElement || !document.activeElement.classList.contains('interactive-node'))) {
+          e.preventDefault();
+          setPaused(!paused);
+        } else if (e.key === 'c' || e.key === 'C') {
+          setCleanMode(!document.body.classList.contains('clean-mode'));
+        } else if (e.key === 'Escape') {
+          if (document.body.classList.contains('clean-mode')) setCleanMode(false);
+          else if (selectedId) selectNode(null);
+        } else if (e.key === '0') {
+          selectScenario('all');
+        } else if (['1', '2', '3'].includes(e.key)) {
+          selectScenario(e.key);
+        }
+      });
+
+      btnExport.addEventListener('click', () => {
+        const clone = svg.cloneNode(true);
+        clone.classList.remove('paused', 'spot-phases', 'spot-graph', 'spot-rules', 'scen-1', 'scen-2', 'scen-3');
+        clone.setAttribute('width', '1600');
+        clone.setAttribute('height', '1000');
+        clone.querySelectorAll('.is-selected, .is-xref').forEach((el) => {
+          el.classList.remove('is-selected', 'is-xref');
+        });
+        const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+        const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'interview_agent_diagram.svg';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>

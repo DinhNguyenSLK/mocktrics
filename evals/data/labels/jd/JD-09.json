@@ -1,0 +1,53 @@
+{
+  "jd_id": "JD-09",
+  "role": "backend",
+  "target_level_gold": "intern",
+  "level_explicit": true,
+  "language": "vi",
+  "expected_required_competencies": [
+    {
+      "competency_id": "backend.programming_fundamentals",
+      "importance": "must_have",
+      "gold_quote_jd": "Nắm vững kiến thức lập trình Python cơ bản, lập trình hướng đối tượng (OOP) và cấu trúc dữ liệu, giải thuật nền tảng."
+    },
+    {
+      "competency_id": "backend.api_design",
+      "importance": "must_have",
+      "gold_quote_jd": "Hỗ trợ thiết kế, xây dựng và bảo trì các RESTful API cơ bản bằng Python (FastAPI) theo quy chuẩn của đội ngũ."
+    },
+    {
+      "competency_id": "backend.database",
+      "importance": "must_have",
+      "gold_quote_jd": "Làm việc với cơ sở dữ liệu PostgreSQL: viết các câu truy vấn SQL/ORM gọn gàng, hỗ trợ cập nhật cấu trúc bảng và tạo script migration đơn giản dưới sự hướng dẫn và review của mentor."
+    },
+    {
+      "competency_id": "backend.automated_testing",
+      "importance": "must_have",
+      "gold_quote_jd": "Viết unit test cơ bản bằng pytest cho các tính năng hoặc endpoint được giao, đảm bảo code đạt tiêu chuẩn trước khi merge."
+    },
+    {
+      "competency_id": "backend.version_control_code_review",
+      "importance": "must_have",
+      "gold_quote_jd": "Biết sử dụng Git cơ bản trong làm việc nhóm (branch, commit, push, tạo Pull Request và xử lý conflict đơn giản)."
+    },
+    {
+      "competency_id": "backend.debugging_problem_solving",
+      "importance": "must_have",
+      "gold_quote_jd": "Tham gia sửa lỗi (bug fixing), xử lý các tác vụ cải thiện hiệu năng nhỏ và từng bước làm quen với luồng xác thực (JWT), phân quyền (RBAC) cũng như các nguyên tắc bảo mật ứng dụng web."
+    },
+    {
+      "competency_id": "backend.security_basics",
+      "importance": "nice_to_have",
+      "gold_quote_jd": "Đã từng tìm hiểu hoặc sử dụng pytest, JWT, Redis."
+    },
+    {
+      "competency_id": "backend.devops_delivery",
+      "importance": "nice_to_have",
+      "gold_quote_jd": "Có kinh nghiệm cơ bản với Docker (chạy container, viết Dockerfile đơn giản) hoặc từng làm quen với CI/CD qua GitHub Actions."
+    }
+  ],
+  "pii_spans": [],
+  "dataset_version": "2.0",
+  "framework_version": "1.3",
+  "synthetic": true
+}

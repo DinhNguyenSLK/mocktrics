@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mocktrics · UC-06 · Hội đồng Chấm điểm (Grading Council)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --canvas: #f4f1ea;
+      --paper: #fbfaf7;
+      --ink: #1c1917;
+      --muted: #78716c;
+      --line: #e7e5e4;
+      --line-strong: #d6d3d1;
+      --vio-soft: #f5f3ff;
+      --vio-border: #c4b5fd;
+      --rose-soft: #fff1f2;
+      --amb-soft: #fffbeb;
+      --ind-soft: #eef2ff;
+      --eme-soft: #ecfdf5;
+      --sky-soft: #f0f9ff;
+      --teal-soft: #f0fdfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(124, 58, 237, 0.065), transparent 42%),
+        radial-gradient(circle at 88% 86%, rgba(217, 119, 6, 0.055), transparent 44%),
+        var(--canvas);
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 20px 26px;
+      gap: 14px;
+    }
+
+    .toolbar {
+      width: 100%;
+      max-width: 1460px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(214, 211, 209, 0.85);
+      box-shadow: 0 10px 30px -14px rgba(28, 25, 23, 0.14);
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-right: 10px;
+      border-right: 1px solid var(--line);
+    }
+
+    .toolbar-group:last-child {
+      padding-right: 0;
+      border-right: none;
+    }
+
+    .toolbar-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 0 5px 0 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #44403c;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #f5f5f4;
+      color: var(--ink);
+    }
+
+    .btn.active {
+      background: var(--vio-soft);
+      color: #5b21b6;
+      border-color: var(--vio-border);
+    }
+
+    .btn.active[data-scen="1"] {
+      background: var(--eme-soft);
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    .btn.active[data-scen="2"] {
+      background: var(--amb-soft);
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .btn.active[data-scen="3"] {
+      background: var(--rose-soft);
+      color: #9f1239;
+      border-color: #fda4af;
+    }
+
+    .btn.primary {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .btn.primary:hover {
+      background: #292524;
+      color: #ffffff;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .stage-wrap {
+      width: 100%;
+      max-width: 1460px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .diagram-frame {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: var(--paper);
+      border-radius: 24px;
+      border: 1px solid var(--line-strong);
+      box-shadow:
+        0 26px 64px -22px rgba(28, 25, 23, 0.16),
+        0 4px 16px -4px rgba(28, 25, 23, 0.06);
+      overflow: hidden;
+    }
+
+    svg#diagram {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    .inspector {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line-strong);
+      border-radius: 18px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 10px 26px -14px rgba(28, 25, 23, 0.1);
+      min-height: 68px;
+      transition: border-color 0.2s ease;
+    }
+
+    .inspector.has-selection {
+      border-color: var(--vio-border);
+    }
+
+    .inspector-empty {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 4px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .kbd {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f5f5f4;
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+    }
+
+    .inspector-body {
+      display: none;
+      width: 100%;
+      grid-template-columns: minmax(210px, 26%) 1fr auto;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .inspector.has-selection .inspector-empty {
+      display: none;
+    }
+
+    .inspector.has-selection .inspector-body {
+      display: grid;
+    }
+
+    .ins-badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .tone-vio { background: var(--vio-soft); color: #5b21b6; border: 1px solid var(--vio-border); }
+    .tone-rose { background: var(--rose-soft); color: #9f1239; border: 1px solid #fda4af; }
+    .tone-amb { background: var(--amb-soft); color: #92400e; border: 1px solid #fcd34d; }
+    .tone-ind { background: var(--ind-soft); color: #3730a3; border: 1px solid #a5b4fc; }
+    .tone-eme { background: var(--eme-soft); color: #065f46; border: 1px solid #6ee7b7; }
+    .tone-sky { background: var(--sky-soft); color: #075985; border: 1px solid #7dd3fc; }
+    .tone-teal { background: var(--teal-soft); color: #115e59; border: 1px solid #5eead4; }
+    .tone-ink { background: #1c1917; color: #fbbf24; border: 1px solid #1c1917; }
+    .tone-stone { background: #f5f5f4; color: #44403c; border: 1px solid #d6d3d1; }
+
+    .ins-title {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .ins-desc {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #44403c;
+    }
+
+    .ins-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .ins-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: #f5f5f4;
+      border: 1px solid var(--line);
+      color: #44403c;
+    }
+
+    .ins-close {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #fafaf9;
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ins-close:hover {
+      color: var(--ink);
+      background: #f5f5f4;
+    }
+
+    /* Clean / Slide / Embed mode */
+    body.clean-mode {
+      padding: 0;
+      background: var(--paper);
+      gap: 0;
+    }
+
+    body.clean-mode .toolbar,
+    body.clean-mode .inspector {
+      display: none !important;
+    }
+
+    body.clean-mode .stage-wrap {
+      max-width: 100vw;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+    }
+
+    body.clean-mode .diagram-frame {
+      width: min(100vw, calc(100vh * 16 / 10));
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+
+    .exit-clean {
+      display: none;
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 20;
+      background: rgba(28, 25, 23, 0.84);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    body.clean-mode:not(.embed-mode) .exit-clean {
+      display: inline-flex;
+    }
+
+    @media (max-width: 900px) {
+      .inspector-body {
+        grid-template-columns: 1fr;
+      }
+      .ins-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+      }
+      .inspector {
+        position: relative;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="exit-clean" id="btn-exit-clean" type="button">Thoát trình chiếu (Esc)</button>
+
+  <div class="toolbar" role="toolbar" aria-label="Điều khiển sơ đồ Hội đồng Chấm điểm UC-06">
+    <div class="toolbar-row">
+      <div class="toolbar-group">
+        <button class="btn primary" id="btn-play" type="button" title="Tạm dừng / Chạy (Space)">
+          <span id="play-icon">⏸</span>
+          <span id="play-label">Tạm dừng</span>
+        </button>
+      </div>
+
+      <div class="toolbar-group" aria-label="Chọn kịch bản mô phỏng">
+        <span class="toolbar-label">Kịch bản</span>
+        <button class="btn scen-btn active" data-scen="all" type="button">Tất cả (3)</button>
+        <button class="btn scen-btn" data-scen="1" type="button"><span class="dot" style="background:#059669"></span>1 · Đồng thuận Δ &lt; 2</button>
+        <button class="btn scen-btn" data-scen="2" type="button"><span class="dot" style="background:#d97706"></span>2 · Bất đồng Δ ≥ 2</button>
+        <button class="btn scen-btn" data-scen="3" type="button"><span class="dot" style="background:#e11d48"></span>3 · Lỗi 1 phiếu</button>
+      </div>
+
+      <div class="toolbar-group" aria-label="Tiêu điểm vùng kiến trúc">
+        <span class="toolbar-label">Vùng</span>
+        <button class="btn spot-btn active" data-spot="all" type="button">Toàn cảnh</button>
+        <button class="btn spot-btn" data-spot="flow" type="button">Luồng Hội đồng</button>
+        <button class="btn spot-btn" data-spot="rules" type="button">Luật Tổng hợp A / B / C</button>
+      </div>
+    </div>
+
+    <div class="toolbar-row">
+      <button class="btn" id="btn-clean" type="button" title="Chế độ trình chiếu (C)">⛶ Trình chiếu</button>
+      <button class="btn" id="btn-export" type="button" title="Tải file SVG độc lập">↓ Tải SVG</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="diagram-frame">
+      <svg id="diagram" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+        <title id="title">Mocktrics · UC-06 · Hội đồng Chấm điểm (Grading Council)</title>
+        <desc id="desc">Sơ đồ kiến trúc Hội đồng Chấm điểm UC-06: 3 giám khảo kỹ thuật, hành vi và phản biện chấm song song cách ly ngữ cảnh; hội tụ vòng 1 và tính độ chênh Δ; khi Δ ≥ 2 mở tối đa 1 vòng giải trình rồi điều phối cục bộ không dùng AI theo quy tắc 3/2/&lt;2 phiếu và lưu dấu vết previous_run_id.</desc>
+        <defs>
+          <style>
+            text { font-family: 'Plus Jakarta Sans', 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif; }
+            .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+            .flow { stroke-dasharray: 5 7; animation: flow 1.2s linear infinite; }
+            @keyframes flow { to { stroke-dashoffset: -24; } }
+            .halo { transform-box: fill-box; transform-origin: center; animation: halo 2.8s ease-out infinite; }
+            @keyframes halo { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.06, 1.12); opacity: 0; } }
+            .blink { animation: blink 1.6s ease-in-out infinite; }
+            .d2 { animation-delay: 0.25s; }
+            .d3 { animation-delay: 0.5s; }
+            @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+            .static-note { display: none; }
+            @media (prefers-reduced-motion: reduce) {
+              .flow, .halo, .blink { animation: none; }
+              .anim { display: none; }
+              .static-note { display: inline; }
+            }
+            .interactive-node { cursor: pointer; outline: none; transition: opacity 0.26s ease, filter 0.22s ease; }
+            .interactive-node:hover { filter: drop-shadow(0 6px 14px rgba(28, 25, 23, 0.14)); }
+            .interactive-node:focus-visible > rect:first-of-type { stroke: #7c3aed; stroke-width: 3; }
+            .interactive-node.is-selected > rect:first-of-type { stroke: #7c3aed !important; stroke-width: 2.8 !important; }
+            .interactive-node.is-selected { filter: drop-shadow(0 8px 18px rgba(124, 58, 237, 0.22)); }
+            .interactive-node.is-xref { filter: drop-shadow(0 6px 14px rgba(217, 119, 6, 0.22)); }
+            .interactive-node.is-xref > rect:first-of-type { stroke: #d97706 !important; stroke-width: 2.4 !important; }
+            .zone-group, .scen-el { transition: opacity 0.28s ease, filter 0.28s ease; }
+            svg.paused .flow, svg.paused .halo, svg.paused .blink { animation-play-state: paused; }
+            svg.spot-flow .zone-group:not([data-zone="flow"]),
+            svg.spot-rules .zone-group:not([data-zone="rules"]) { opacity: 0.18; filter: saturate(0.35); }
+            svg.scen-1 .scen-el:not(.s1), svg.scen-1 .interactive-node.step-node:not(.s1) { opacity: 0.2; filter: saturate(0.3); }
+            svg.scen-2 .scen-el:not(.s2), svg.scen-2 .interactive-node.step-node:not(.s2) { opacity: 0.2; filter: saturate(0.3); }
+            svg.scen-3 .scen-el:not(.s3), svg.scen-3 .interactive-node.step-node:not(.s3) { opacity: 0.2; filter: saturate(0.3); }
+          </style>
+          <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r="1" fill="#d6d3d1" opacity="0.6" />
+          </pattern>
+          <linearGradient id="g-brand" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#7c3aed" />
+            <stop offset="1" stop-color="#db2777" />
+          </linearGradient>
+          <linearGradient id="g-hero" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5b21b6" />
+            <stop offset="1" stop-color="#8b5cf6" />
+          </linearGradient>
+          <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1c1917" flood-opacity="0.07" />
+          </filter>
+          <marker id="m-vio" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#7c3aed" />
+          </marker>
+          <marker id="m-ind" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#4f46e5" />
+          </marker>
+          <marker id="m-amb" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#d97706" />
+          </marker>
+          <marker id="m-rose" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#e11d48" />
+          </marker>
+          <marker id="m-eme" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#059669" />
+          </marker>
+          <marker id="m-teal" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#0d9488" />
+          </marker>
+          <marker id="m-stone" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M0.6,0.8 L9.2,5 L0.6,9.2 Z" fill="#78716c" />
+          </marker>
+        </defs>
+
+        <!-- Paper Canvas -->
+        <rect width="1600" height="1000" fill="#fbfaf7" />
+        <rect width="1600" height="1000" fill="url(#dots)" />
+
+        <!-- HEADER (y=40..126) -->
+        <g id="header">
+          <rect x="48" y="40" width="52" height="52" rx="15" fill="url(#g-brand)" />
+          <!-- 3-node council / scales vector icon -->
+          <line x1="74" y1="54" x2="62" y2="74" stroke="#ffffff" stroke-width="2" opacity="0.85" />
+          <line x1="74" y1="54" x2="86" y2="74" stroke="#ffffff" stroke-width="2" opacity="0.85" />
+          <line x1="62" y1="74" x2="86" y2="74" stroke="#ffffff" stroke-width="2" opacity="0.85" />
+          <circle cx="74" cy="54" r="4.5" fill="#ffffff" />
+          <circle cx="62" cy="74" r="4.5" fill="#ffffff" />
+          <circle cx="86" cy="74" r="4.5" fill="#ffffff" />
+          <circle class="blink" cx="74" cy="67.5" r="3" fill="#fbbf24" />
+
+          <text x="118" y="57" font-size="11.5" font-weight="700" fill="#78716c" letter-spacing="1.4">MOCKTRICS · UC-06 · HỘI ĐỒNG CHẤM ĐIỂM (GRADING COUNCIL)</text>
+          <text x="118" y="90" font-size="27.5" font-weight="800" fill="#1c1917">Chấm Đa Góc nhìn Độc lập, Giải trình &amp; Điều phối Cục bộ</text>
+          <text x="118" y="114" font-size="13.8" fill="#78716c">3 giám khảo chấm song song cách ly ngữ cảnh; khi lệch ≥ 2 điểm mở 1 vòng giải trình rồi điều phối cục bộ không dùng AI.</text>
+
+          <!-- 3 Right Header Pills -->
+          <rect x="994" y="52" width="160" height="32" rx="16" fill="#f5f3ff" stroke="#c4b5fd" />
+          <circle cx="1010" cy="68" r="4" fill="#7c3aed" />
+          <text x="1022" y="72.5" font-size="12" font-weight="700" fill="#5b21b6">3 góc nhìn độc lập</text>
+
+          <rect x="1164" y="52" width="210" height="32" rx="16" fill="#fffbeb" stroke="#fcd34d" />
+          <circle cx="1180" cy="68" r="4" fill="#d97706" />
+          <text x="1192" y="72.5" font-size="12" font-weight="700" fill="#92400e">Giải trình 1 vòng khi Δ ≥ 2</text>
+
+          <rect x="1384" y="52" width="180" height="32" rx="16" fill="#ecfdf5" stroke="#6ee7b7" />
+          <circle cx="1400" cy="68" r="4" fill="#059669" />
+          <text x="1412" y="72.5" font-size="12" font-weight="700" fill="#065f46">Trung vị &amp; Cờ rà soát</text>
+
+          <line x1="48" y1="126" x2="1564" y2="126" stroke="#e7e5e4" stroke-width="1.2" />
+        </g>
+
+        <!-- MAIN COUNCIL FLOW PANEL (x=36..1178, y=148..892) -->
+        <g id="council-flow" class="zone-group" data-zone="flow">
+          <rect x="36" y="148" width="1142" height="744" rx="26" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" />
+          <text x="60" y="177" font-size="12.5">
+            <tspan font-weight="800" fill="#5b21b6">Luồng điều phối Hội đồng 5 chặng</tspan>
+            <tspan fill="#78716c"> · POST /api/interviews/{session_id}/council · 3 worker song song + điều phối cục bộ 0 AI</tspan>
+          </text>
+
+          <!-- Top-Left Simulation Banner -->
+          <rect x="60" y="194" width="490" height="76" rx="14" fill="#fafaf9" stroke="#e7e5e4" />
+          <text x="76" y="212" font-size="9.5" font-weight="700" fill="#78716c" letter-spacing="0.9">MÔ PHỎNG HỘI ĐỒNG (18 GIÂY)</text>
+          <circle class="blink" cx="534" cy="208" r="4" fill="#e11d48" />
+
+          <g class="anim" opacity="1">
+            <text x="76" y="233" font-size="13.4" font-weight="800" fill="#065f46">Kịch bản 1 · Đồng thuận (4, 4, 3 → Δ = 1 &lt; 2)</text>
+            <text x="76" y="249" font-size="11" fill="#78716c">Bỏ qua giải trình → Trung vị 4,0 · Không cần người rà soát</text>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.342;0.347;0.992;0.997;1" values="1;1;0;0;1;1" />
+          </g>
+          <g class="anim" opacity="0">
+            <text x="76" y="233" font-size="13.4" font-weight="800" fill="#92400e">Kịch bản 2 · Bất đồng (5, 4, 3 → Δ = 2) → Giải trình</text>
+            <text x="76" y="249" font-size="11" fill="#78716c">Mở 1 vòng giải trình cách ly → Hội tụ → Trung vị &amp; xét cờ rà soát</text>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.348;0.353;0.722;0.727;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <text x="76" y="233" font-size="13.4" font-weight="800" fill="#9f1239">Kịch bản 3 · Lỗi 1 phiếu (invalid_output) → Còn 2 phiếu</text>
+            <text x="76" y="249" font-size="11" fill="#78716c">2 phiếu số (4 &amp; 3) → Trung bình 3,5 + Bắt buộc gắn cờ rà soát</text>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.728;0.733;0.988;0.993;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="static-note">
+            <text x="76" y="233" font-size="13.4" font-weight="800" fill="#1c1917">Ba kịch bản điều phối hội đồng</text>
+            <text x="76" y="249" font-size="11" fill="#78716c">Đồng thuận Δ &lt; 2 · Bất đồng Δ ≥ 2 giải trình · Lỗi 1 phiếu còn 2</text>
+          </g>
+
+          <!-- Timeline Progress Bar -->
+          <rect x="76" y="258" width="159" height="4" rx="2" fill="#6ee7b7" />
+          <rect x="235" y="258" width="174" height="4" rx="2" fill="#fcd34d" />
+          <rect x="409" y="258" width="125" height="4" rx="2" fill="#fda4af" />
+          <circle class="anim" cy="260" r="4.5" fill="#1c1917" stroke="#ffffff" stroke-width="1.5">
+            <animate attributeName="cx" from="76" to="534" dur="18s" repeatCount="indefinite" />
+          </circle>
+
+          <!-- Top-Right Worker Isolation & Resilience Bar -->
+          <rect x="564" y="194" width="590" height="76" rx="14" fill="#fafaf9" stroke="#e7e5e4" />
+          <text x="580" y="212" font-size="9.5" font-weight="700" fill="#78716c" letter-spacing="0.9">CÁCH LY WORKER &amp; CHỊU LỖI TỪNG PHIẾU</text>
+
+          <rect x="580" y="223" width="198" height="34" rx="9" fill="#f5f3ff" stroke="#c4b5fd" />
+          <text x="679" y="244" font-size="11" font-weight="700" fill="#5b21b6" text-anchor="middle">HTTP client &amp; audit tách riêng</text>
+
+          <rect x="788" y="223" width="184" height="34" rx="9" fill="#fffbeb" stroke="#fcd34d" />
+          <text x="880" y="244" font-size="11" font-weight="700" fill="#92400e" text-anchor="middle">1–2 phiếu lỗi → vẫn tổng hợp</text>
+
+          <rect x="982" y="223" width="156" height="34" rx="9" fill="#fff1f2" stroke="#fda4af" />
+          <text x="1060" y="244" font-size="11" font-weight="700" fill="#9f1239" text-anchor="middle">Cả 3 lỗi → HTTP 503</text>
+
+          <!-- Dashed Enclosure around 3 Parallel Isolated Graders -->
+          <rect x="274" y="290" width="290" height="474" rx="20" fill="#8b5cf6" fill-opacity="0.04" stroke="#c4b5fd" stroke-dasharray="4 5" />
+          <text x="419" y="310" font-size="10.2" font-weight="700" fill="#7c3aed" letter-spacing="0.7" text-anchor="middle">3 GIÁM KHẢO SONG SONG · CÁCH LY</text>
+          <text x="419" y="326" font-size="9.8" fill="#78716c" text-anchor="middle">Gọi UC-05 riêng · Cách ly phiếu, CV &amp; Code</text>
+
+          <!-- CONNECTOR PATHS (ZERO CROSSINGS) -->
+          <!-- Stage 1 -> 2A / 2B / 2C -->
+          <g class="scen-el s1 s2 s3">
+            <path id="c-1to2a" d="M236 510 H256 V404 H284" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-ind)" />
+            <path id="c-1to2b" d="M236 542 H284" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" marker-end="url(#m-eme)" />
+            <path id="c-1to2c" d="M236 574 H256 V680 H284" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-rose)" />
+          </g>
+          <!-- 2A / 2B / 2C -> Stage 3 -->
+          <g class="scen-el s1 s2 s3">
+            <path id="c-2ato3" d="M550 404 H576 V416 H608" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-ind)" />
+            <path id="c-2bto3" d="M550 542 H584 V442 H608" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-eme)" />
+            <path id="c-2cto3" d="M550 680 H592 V468 H608" fill="none" stroke="#e11d48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-rose)" />
+          </g>
+          <!-- Stage 3 -> Stage 5 direct (Δ < 2 or 2-vote fast path) -->
+          <g class="scen-el s1 s3">
+            <path id="c-3to5" d="M852 442 H910" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" marker-end="url(#m-eme)" />
+            <text x="881" y="431" font-size="10.4" font-weight="700" fill="#065f46" text-anchor="middle">Δ &lt; 2</text>
+            <text x="881" y="458" font-size="9.5" font-weight="600" fill="#78716c" text-anchor="middle">bỏ qua</text>
+          </g>
+          <!-- Stage 3 -> Stage 4 (Δ ≥ 2) -->
+          <g class="scen-el s2">
+            <path id="c-3to4" d="M732 542 V598" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" class="flow" marker-end="url(#m-amb)" />
+            <rect x="742" y="558" width="96" height="22" rx="11" fill="#fffbeb" stroke="#fcd34d" />
+            <text x="790" y="573" font-size="10.2" font-weight="700" fill="#92400e" text-anchor="middle">Δ ≥ 2 · 1 vòng</text>
+          </g>
+          <!-- Stage 4 -> Stage 5 -->
+          <g class="scen-el s2">
+            <path id="c-4to5" d="M852 699 H882 V616 H910" fill="none" stroke="#d97706" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#m-amb)" />
+            <text x="882" y="717" font-size="9.8" font-weight="700" fill="#92400e" text-anchor="middle">Phiếu sửa</text>
+          </g>
+          <!-- Stage 5 -> SQLite Trace -->
+          <g class="scen-el s1 s2 s3">
+            <path id="c-5todb" d="M1035 726 V748" fill="none" stroke="#0d9488" stroke-width="2.1" stroke-linecap="round" marker-end="url(#m-teal)" />
+          </g>
+          <!-- 0-LLM Bypass Rail (Stage 1 -> SQLite bottom rail y=848) -->
+          <g class="scen-el s1 s2 s3">
+            <path id="c-bypass" d="M146 639 V848 H1035 V808" fill="none" stroke="#78716c" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" marker-end="url(#m-stone)" />
+            <rect x="316" y="836" width="460" height="24" rx="12" fill="#fafaf9" stroke="#d6d3d1" />
+            <text x="546" y="852" font-size="10.6" font-weight="600" fill="#57534e" text-anchor="middle">Năng lực chưa hỏi / 0 lượt hợp lệ → Bỏ qua LLM (0 call) → ghi insufficient_evidence</text>
+          </g>
+
+          <!-- STAGE 1: Chọn năng lực hợp lệ (sky) -->
+          <g id="node-select" class="interactive-node step-node s1 s2 s3" data-node="node-select" role="button" tabindex="0" aria-label="Chặng 1: Chọn năng lực hợp lệ">
+            <rect x="56" y="445" width="180" height="194" rx="18" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.7" filter="url(#shadow)" />
+            <circle cx="80" cy="469" r="11" fill="#0284c7" />
+            <text x="80" y="473" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">1</text>
+            <text x="98" y="472.5" font-size="10.2" font-weight="700" fill="#0284c7" letter-spacing="0.6">ĐẦU VÀO</text>
+            <text x="70" y="501" font-size="15" font-weight="800" fill="#075985">Chọn năng lực</text>
+            <text x="70" y="525" font-size="11.2" fill="#44403c">• Phiên đã kết thúc</text>
+            <text x="70" y="545" font-size="11.2" fill="#44403c">• Lọc phần có trả lời</text>
+            <text x="70" y="565" font-size="11.2" fill="#44403c">• Tách bản sao hội thoại</text>
+            <text x="70" y="585" font-size="11.2" font-weight="600" fill="#075985">• Bỏ trống → 0 LLM ↓</text>
+            <rect x="68" y="600" width="156" height="26" rx="8" fill="#e0f2fe" stroke="#7dd3fc" />
+            <text x="146" y="617" font-size="10.2" font-weight="700" fill="#075985" text-anchor="middle">3 worker song song</text>
+          </g>
+
+          <!-- STAGE 2A: Góc nhìn Kỹ thuật (indigo) -->
+          <g id="node-2a" class="interactive-node step-node s1 s2 s3" data-node="node-2a" data-xref="rule-b" role="button" tabindex="0" aria-label="Giám khảo 2A: Góc nhìn Kỹ thuật">
+            <rect x="288" y="342" width="262" height="124" rx="16" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.6" filter="url(#shadow)" />
+            <rect x="302" y="355" width="38" height="20" rx="10" fill="#4f46e5" />
+            <text x="321" y="369" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">2A</text>
+            <text x="348" y="369" font-size="14" font-weight="800" fill="#3730a3">Góc nhìn Kỹ thuật</text>
+            <text x="302" y="395" font-size="11.2" fill="#44403c">• Độ chuẩn xác kỹ thuật &amp; cơ chế</text>
+            <text x="302" y="414" font-size="11.2" fill="#44403c">• Tín hiệu cốt lõi &amp; lập luận sâu</text>
+            <text x="302" y="433" font-size="11" font-weight="600" fill="#3730a3">• Trích nguyên văn (UC-05 riêng)</text>
+            <!-- Animated vote pill -->
+            <g class="anim" opacity="0">
+              <rect x="492" y="353" width="46" height="22" rx="11" fill="#ecfdf5" stroke="#6ee7b7" />
+              <text x="515" y="368" font-size="10.8" font-weight="800" fill="#065f46" text-anchor="middle">4 đ</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.10;0.106;0.335;0.341;0.80;0.806;0.985;0.991;1" values="0;0;1;1;0;0;1;1;0;0" />
+            </g>
+            <g class="anim" opacity="0">
+              <rect x="492" y="353" width="46" height="22" rx="11" fill="#fffbeb" stroke="#fcd34d" />
+              <text x="515" y="368" font-size="10.8" font-weight="800" fill="#92400e" text-anchor="middle">5 đ</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.43;0.436;0.715;0.721;1" values="0;0;1;1;0;0" />
+            </g>
+          </g>
+
+          <!-- STAGE 2B: Góc nhìn Hành vi (emerald) -->
+          <g id="node-2b" class="interactive-node step-node s1 s2 s3" data-node="node-2b" data-xref="rule-b" role="button" tabindex="0" aria-label="Giám khảo 2B: Góc nhìn Hành vi">
+            <rect x="288" y="480" width="262" height="124" rx="16" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.6" filter="url(#shadow)" />
+            <rect x="302" y="493" width="38" height="20" rx="10" fill="#059669" />
+            <text x="321" y="507" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">2B</text>
+            <text x="348" y="507" font-size="14" font-weight="800" fill="#065f46">Góc nhìn Hành vi</text>
+            <text x="302" y="533" font-size="11.2" fill="#44403c">• Cách tư duy, giao tiếp &amp; bối cảnh</text>
+            <text x="302" y="552" font-size="11.2" fill="#44403c">• Quy trình xử lý tình huống thực tế</text>
+            <text x="302" y="571" font-size="11" font-weight="600" fill="#065f46">• Không thấy phiếu giám khảo khác</text>
+            <!-- Animated vote pill -->
+            <g class="anim" opacity="0">
+              <rect x="492" y="491" width="46" height="22" rx="11" fill="#ecfdf5" stroke="#6ee7b7" />
+              <text x="515" y="506" font-size="10.8" font-weight="800" fill="#065f46" text-anchor="middle">4 đ</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.10;0.106;0.335;0.341;0.43;0.436;0.715;0.721;1" values="0;0;1;1;0;0;1;1;0;0" />
+            </g>
+            <g class="anim" opacity="0">
+              <rect x="492" y="491" width="46" height="22" rx="11" fill="#fffbeb" stroke="#fcd34d" />
+              <text x="515" y="506" font-size="10.8" font-weight="800" fill="#92400e" text-anchor="middle">3 đ</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.80;0.806;0.985;0.991;1" values="0;0;1;1;0;0" />
+            </g>
+          </g>
+
+          <!-- STAGE 2C: Góc nhìn Phản biện (rose) -->
+          <g id="node-2c" class="interactive-node step-node s1 s2 s3" data-node="node-2c" data-xref="rule-b" role="button" tabindex="0" aria-label="Giám khảo 2C: Góc nhìn Phản biện">
+            <rect x="288" y="618" width="262" height="124" rx="16" fill="#fff1f2" stroke="#fda4af" stroke-width="1.6" filter="url(#shadow)" />
+            <rect x="302" y="631" width="38" height="20" rx="10" fill="#e11d48" />
+            <text x="321" y="645" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">2C</text>
+            <text x="348" y="645" font-size="14" font-weight="800" fill="#881337">Góc nhìn Phản biện</text>
+            <text x="302" y="671" font-size="11.2" fill="#44403c">• Soi lỗ hổng, giả định yếu &amp; thiếu sót</text>
+            <text x="302" y="690" font-size="11.2" fill="#44403c">• Phát hiện lỗi thường gặp áp trần điểm</text>
+            <text x="302" y="709" font-size="11" font-weight="600" fill="#9f1239">• Lỗi riêng: invalid_output / unavailable</text>
+            <!-- Animated vote pill -->
+            <g class="anim" opacity="0">
+              <rect x="492" y="629" width="46" height="22" rx="11" fill="#fffbeb" stroke="#fcd34d" />
+              <text x="515" y="644" font-size="10.8" font-weight="800" fill="#92400e" text-anchor="middle">3 đ</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.10;0.106;0.335;0.341;0.43;0.436;0.715;0.721;1" values="0;0;1;1;0;0;1;1;0;0" />
+            </g>
+            <g class="anim" opacity="0">
+              <rect x="466" y="629" width="74" height="22" rx="11" fill="#ffe4e6" stroke="#e11d48" />
+              <text x="503" y="644" font-size="10.2" font-weight="800" fill="#9f1239" text-anchor="middle">✕ Lỗi phiếu</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.80;0.806;0.985;0.991;1" values="0;0;1;1;0;0" />
+            </g>
+          </g>
+
+          <!-- STAGE 3: Hội tụ Vòng 1 & Tính độ chênh Δ (Hero violet with halo) -->
+          <g id="node-converge" class="interactive-node step-node s1 s2 s3" data-node="node-converge" data-xref="rule-c" role="button" tabindex="0" aria-label="Chặng 3: Hội tụ Vòng 1 và Tính độ chênh Delta">
+            <rect class="halo" x="612" y="342" width="240" height="200" rx="18" fill="none" stroke="#7c3aed" stroke-width="2" />
+            <rect x="612" y="342" width="240" height="200" rx="18" fill="url(#g-hero)" stroke="#4c1d95" stroke-width="1.2" filter="url(#shadow)" />
+            <circle cx="636" cy="366" r="11" fill="#ffffff" />
+            <text x="636" y="370" font-size="11.5" font-weight="800" fill="#5b21b6" text-anchor="middle">3</text>
+            <text x="655" y="369.5" font-size="10.2" font-weight="700" fill="#ede9fe" letter-spacing="0.6">HỘI TỤ VÒNG 1</text>
+            <circle cx="834" cy="360" r="9.5" fill="#ffffff" />
+            <text x="834" y="364" font-size="11" font-weight="800" fill="#5b21b6" text-anchor="middle">C</text>
+            <text x="626" y="398" font-size="15.5" font-weight="800" fill="#ffffff">Tập hợp &amp; Tính Δ</text>
+            <text x="626" y="422" font-size="11.2" fill="#f5f3ff">• Đợi đủ cả 3 worker vòng 1</text>
+            <text x="626" y="442" font-size="11.2" fill="#ede9fe">• Lỗi từng phiếu ghi tách biệt</text>
+            <text x="626" y="462" font-size="11.2" fill="#ede9fe">• Cả 3 đều lỗi → HTTP 503</text>
+            <text x="626" y="482" font-size="11.2" font-weight="600" fill="#ffffff">• Δ = max − min (≥ 2 phiếu số)</text>
+
+            <rect x="624" y="498" width="216" height="28" rx="8" fill="#ffffff" fill-opacity="0.16" stroke="#c4b5fd" />
+            <g class="anim" opacity="0.85">
+              <text x="732" y="516" font-size="10.6" font-weight="700" fill="#ede9fe" text-anchor="middle">So chênh lệch cao nhất − thấp nhất</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.175;0.18;0.34;0.345;0.50;0.505;0.72;0.725;0.87;0.875;0.992;0.997;1" values="0.85;0.85;0;0;0.85;0.85;0;0;0.85;0.85;0;0;0.85;0.85" />
+            </g>
+            <g class="anim" opacity="0">
+              <text x="732" y="516" font-size="10.8" font-weight="800" fill="#6ee7b7" text-anchor="middle">4, 4, 3 → Δ = 1 &lt; 2 (Đồng thuận ✓)</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.18;0.186;0.335;0.341;1" values="0;0;1;1;0;0" />
+            </g>
+            <g class="anim" opacity="0">
+              <text x="732" y="516" font-size="10.8" font-weight="800" fill="#fde68a" text-anchor="middle">5, 4, 3 → Δ = 2 (Mở giải trình ↓)</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.505;0.511;0.715;0.721;1" values="0;0;1;1;0;0" />
+            </g>
+            <g class="anim" opacity="0">
+              <text x="732" y="516" font-size="10.8" font-weight="800" fill="#fecdd3" text-anchor="middle">Còn 2 phiếu (4, 3) · 1 lỗi → Δ = 1</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.875;0.881;0.986;0.992;1" values="0;0;1;1;0;0" />
+            </g>
+            <g class="static-note">
+              <text x="732" y="516" font-size="10.6" font-weight="700" fill="#ede9fe" text-anchor="middle">So chênh lệch cao nhất − thấp nhất</text>
+            </g>
+          </g>
+
+          <!-- STAGE 4: Vòng Giải trình Có giới hạn (amber) -->
+          <g id="node-justify" class="interactive-node step-node s2" data-node="node-justify" role="button" tabindex="0" aria-label="Chặng 4: Vòng Giải trình Có giới hạn khi Delta từ 2">
+            <rect x="612" y="602" width="240" height="194" rx="18" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.7" filter="url(#shadow)" />
+            <circle cx="636" cy="626" r="11" fill="#d97706" />
+            <text x="636" y="630" font-size="11.5" font-weight="800" fill="#ffffff" text-anchor="middle">4</text>
+            <text x="655" y="629.5" font-size="10.2" font-weight="700" fill="#d97706" letter-spacing="0.6">GIẢI TRÌNH ≤ 1 VÒNG</text>
+            <text x="626" y="658" font-size="15.5" font-weight="800" fill="#92400e">Giải trình (Δ ≥ 2)</text>
+            <text x="626" y="682" font-size="11.2" fill="#44403c">• Chỉ gọi các giám khảo có điểm số</text>
+            <text x="626" y="702" font-size="11.2" fill="#44403c">• Chỉ thấy phiếu mình + dẫn chứng</text>
+            <text x="626" y="722" font-size="11.2" fill="#44403c">• Giữ nguyên, sửa điểm hoặc rút phiếu</text>
+            <text x="626" y="742" font-size="11.2" font-weight="600" fill="#92400e">• Lỗi → giữ phiếu cũ + cờ rà soát</text>
+            <rect x="624" y="756" width="216" height="26" rx="8" fill="#fef3c7" stroke="#fcd34d" />
+            <text x="732" y="773" font-size="10.4" font-weight="700" fill="#92400e" text-anchor="middle">Không tranh luận chéo tránh bầy đàn</text>
+          </g>
+
+          <!-- STAGE 5: Điều phối Cục bộ & Lưu Dấu vết (Dark Ink #1c1917 + Gold #fbbf24) -->
+          <g id="node-mod" class="interactive-node step-node s1 s2 s3" data-node="node-mod" data-xref="rule-a" role="button" tabindex="0" aria-label="Chặng 5: Điều phối Cục bộ và Lưu Dấu vết">
+            <rect x="914" y="386" width="242" height="340" rx="18" fill="#1c1917" stroke="#1c1917" stroke-width="1.2" filter="url(#shadow)" />
+            <circle cx="938" cy="410" r="11" fill="#fbbf24" />
+            <text x="938" y="414" font-size="11.5" font-weight="800" fill="#1c1917" text-anchor="middle">5</text>
+            <text x="957" y="413.5" font-size="10.2" font-weight="700" fill="#fbbf24" letter-spacing="0.6">ĐIỀU PHỐI · 0 AI</text>
+            <circle cx="1138" cy="404" r="9.5" fill="#059669" />
+            <text x="1138" y="408" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">A</text>
+            <text x="928" y="444" font-size="16" font-weight="800" fill="#ffffff">Điều phối Cục bộ</text>
+            <text x="928" y="468" font-size="11.2" fill="#d6d3d1">• Hoàn toàn tất định (không AI)</text>
+            <text x="928" y="489" font-size="11.2" fill="#d6d3d1">• Áp luật 3 / 2 / &lt;2 phiếu số</text>
+            <text x="928" y="510" font-size="11.2" font-weight="600" fill="#fbbf24">• Tự động xét cờ human_review</text>
+            <text x="928" y="531" font-size="11.2" fill="#d6d3d1">• Tính agreement_rate (bộ 3)</text>
+            <text x="928" y="552" font-size="11.2" fill="#d6d3d1">• Nối trace[].previous_run_id</text>
+            <text x="928" y="573" font-size="11.2" fill="#d6d3d1">• Không thấy khóa bí mật/prompt</text>
+
+            <!-- Live Moderation Outcome Box -->
+            <rect x="928" y="596" width="214" height="112" rx="12" fill="#ffffff" fill-opacity="0.08" stroke="#57534e" />
+            <text x="1035" y="616" font-size="9.5" font-weight="700" fill="#a8a29e" letter-spacing="0.8" text-anchor="middle">KẾT QUẢ ĐIỀU PHỐI</text>
+
+            <g class="anim" opacity="0.8">
+              <text x="1035" y="646" font-size="12" font-weight="700" fill="#e7e5e4" text-anchor="middle">Áp luật 3 / 2 / &lt;2 phiếu</text>
+              <text x="1035" y="668" font-size="10.6" fill="#a8a29e" text-anchor="middle">Lưu scores, votes &amp; trace</text>
+              <text x="1035" y="690" font-size="10.4" fill="#fbbf24" text-anchor="middle">Xem chi tiết ở Quy tắc A →</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.265;0.27;0.34;0.345;0.66;0.665;0.72;0.725;0.94;0.945;0.992;0.997;1" values="0.8;0.8;0;0;0.8;0.8;0;0;0.8;0.8;0;0;0.8;0.8" />
+            </g>
+            <g class="anim" opacity="0">
+              <text x="1035" y="644" font-size="14" font-weight="800" fill="#6ee7b7" text-anchor="middle">Trung vị: 4,0 / 5</text>
+              <text x="1035" y="666" font-size="10.8" font-weight="600" fill="#d6d3d1" text-anchor="middle">3 phiếu (4, 4, 3) · Δ = 1</text>
+              <rect x="954" y="676" width="162" height="22" rx="11" fill="#065f46" />
+              <text x="1035" y="691" font-size="10.4" font-weight="700" fill="#ecfdf5" text-anchor="middle">✓ Không cần người rà soát</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.268;0.274;0.336;0.342;1" values="0;0;1;1;0;0" />
+            </g>
+            <g class="anim" opacity="0">
+              <text x="1035" y="644" font-size="14" font-weight="800" fill="#fcd34d" text-anchor="middle">Trung vị: 4,0 / 5</text>
+              <text x="1035" y="666" font-size="10.8" font-weight="600" fill="#d6d3d1" text-anchor="middle">Sau giải trình · previous_run_id</text>
+              <rect x="948" y="676" width="174" height="22" rx="11" fill="#92400e" />
+              <text x="1035" y="691" font-size="10.2" font-weight="700" fill="#fffbeb" text-anchor="middle">⚑ Xét cờ nếu Δ cuối ≥ 2 / lỗi</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.663;0.669;0.716;0.722;1" values="0;0;1;1;0;0" />
+            </g>
+            <g class="anim" opacity="0">
+              <text x="1035" y="644" font-size="14" font-weight="800" fill="#fda4af" text-anchor="middle">Trung bình: 3,5 / 5</text>
+              <text x="1035" y="666" font-size="10.8" font-weight="600" fill="#d6d3d1" text-anchor="middle">2 phiếu (4, 3) · 1 invalid_output</text>
+              <rect x="944" y="676" width="182" height="22" rx="11" fill="#9f1239" />
+              <text x="1035" y="691" font-size="10.2" font-weight="700" fill="#fff1f2" text-anchor="middle">⚑ BẮT BUỘC gắn cờ rà soát</text>
+              <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.943;0.949;0.988;0.994;1" values="0;0;1;1;0;0" />
+            </g>
+            <g class="static-note">
+              <text x="1035" y="646" font-size="12" font-weight="700" fill="#e7e5e4" text-anchor="middle">Áp luật 3 / 2 / &lt;2 phiếu</text>
+              <text x="1035" y="668" font-size="10.6" fill="#a8a29e" text-anchor="middle">Lưu scores, votes &amp; trace</text>
+              <text x="1035" y="690" font-size="10.4" fill="#fbbf24" text-anchor="middle">Xem chi tiết ở Quy tắc A →</text>
+            </g>
+          </g>
+
+          <!-- Output SQLite Trace Node -->
+          <g id="node-db" class="interactive-node step-node s1 s2 s3" data-node="node-db" role="button" tabindex="0" aria-label="Lưu báo cáo Hội đồng và Trace vào SQLite">
+            <rect x="914" y="752" width="242" height="52" rx="13" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5" />
+            <text x="1035" y="774" font-size="11.6" font-weight="800" fill="#115e59" text-anchor="middle">SQLite · Lưu Báo cáo &amp; Trace</text>
+            <text x="1035" y="792" font-size="10.2" font-weight="600" fill="#0d9488" text-anchor="middle">Tách biệt UC-05 · chia sẻ retention phiên</text>
+          </g>
+
+          <!-- ANIMATED PULSE RINGS -->
+          <!-- Stage 1 -->
+          <g class="anim" opacity="0" pointer-events="none">
+            <rect x="51" y="440" width="190" height="204" rx="22" fill="none" stroke="#059669" stroke-width="10" stroke-opacity="0.15" />
+            <rect x="51" y="440" width="190" height="204" rx="22" fill="none" stroke="#059669" stroke-width="2.4" />
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.01;0.016;0.048;0.054;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0" pointer-events="none">
+            <rect x="51" y="440" width="190" height="204" rx="22" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.15" />
+            <rect x="51" y="440" width="190" height="204" rx="22" fill="none" stroke="#d97706" stroke-width="2.4" />
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.355;0.361;0.388;0.394;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0" pointer-events="none">
+            <rect x="51" y="440" width="190" height="204" rx="22" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.15" />
+            <rect x="51" y="440" width="190" height="204" rx="22" fill="none" stroke="#e11d48" stroke-width="2.4" />
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.735;0.741;0.764;0.77;1" values="0;0;1;1;0;0" />
+          </g>
+          <!-- 3 Workers Pulse (2A, 2B, 2C) -->
+          <g class="anim" opacity="0" pointer-events="none">
+            <rect x="283" y="337" width="272" height="134" rx="20" fill="none" stroke="#4f46e5" stroke-width="2.4" />
+            <rect x="283" y="475" width="272" height="134" rx="20" fill="none" stroke="#059669" stroke-width="2.4" />
+            <rect x="283" y="613" width="272" height="134" rx="20" fill="none" stroke="#e11d48" stroke-width="2.4" />
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.092;0.098;0.138;0.144;0.426;0.432;0.468;0.474;0.796;0.802;0.838;0.844;1" values="0;0;1;1;0;0;1;1;0;0;1;1;0;0" />
+          </g>
+          <!-- Stage 3 Pulse -->
+          <g class="anim" opacity="0" pointer-events="none">
+            <rect x="607" y="337" width="250" height="210" rx="22" fill="none" stroke="#059669" stroke-width="10" stroke-opacity="0.16" />
+            <rect x="607" y="337" width="250" height="210" rx="22" fill="none" stroke="#059669" stroke-width="2.5" />
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.182;0.188;0.228;0.234;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0" pointer-events="none">
+            <rect x="607" y="337" width="250" height="210" rx="22" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.16" />
+            <rect x="607" y="337" width="250" height="210" rx="22" fill="none" stroke="#d97706" stroke-width="2.5" />
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.506;0.512;0.548;0.554;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0" pointer-events="none">
+            <rect x="607" y="337" width="250" height="210" rx="22" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.16" />
+            <rect x="607" y="337" width="250" height="210" rx="22" fill="none" stroke="#e11d48" stroke-width="2.5" />
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.876;0.882;0.912;0.918;1" values="0;0;1;1;0;0" />
+          </g>
+          <!-- Stage 4 Pulse (S2) -->
+          <g class="anim" opacity="0" pointer-events="none">
+            <rect x="607" y="597" width="250" height="204" rx="22" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.16" />
+            <rect x="607" y="597" width="250" height="204" rx="22" fill="none" stroke="#d97706" stroke-width="2.5" />
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.586;0.592;0.632;0.638;1" values="0;0;1;1;0;0" />
+          </g>
+          <!-- Stage 5 Pulse -->
+          <g class="anim" opacity="0" pointer-events="none">
+            <rect x="909" y="381" width="252" height="350" rx="22" fill="none" stroke="#059669" stroke-width="10" stroke-opacity="0.16" />
+            <rect x="909" y="381" width="252" height="350" rx="22" fill="none" stroke="#059669" stroke-width="2.5" />
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.27;0.276;0.318;0.324;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0" pointer-events="none">
+            <rect x="909" y="381" width="252" height="350" rx="22" fill="none" stroke="#d97706" stroke-width="10" stroke-opacity="0.16" />
+            <rect x="909" y="381" width="252" height="350" rx="22" fill="none" stroke="#d97706" stroke-width="2.5" />
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.665;0.671;0.702;0.708;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0" pointer-events="none">
+            <rect x="909" y="381" width="252" height="350" rx="22" fill="none" stroke="#e11d48" stroke-width="10" stroke-opacity="0.16" />
+            <rect x="909" y="381" width="252" height="350" rx="22" fill="none" stroke="#e11d48" stroke-width="2.5" />
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.945;0.951;0.978;0.984;1" values="0;0;1;1;0;0" />
+          </g>
+          <!-- SQLite Output Pulse -->
+          <g class="anim" opacity="0" pointer-events="none">
+            <rect x="910" y="748" width="250" height="60" rx="16" fill="none" stroke="#0d9488" stroke-width="8" stroke-opacity="0.16" />
+            <rect x="910" y="748" width="250" height="60" rx="16" fill="none" stroke="#0d9488" stroke-width="2.2" />
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.326;0.33;0.34;0.344;0.71;0.714;0.722;0.726;0.984;0.987;0.994;0.997;1" values="0;0;1;1;0;0;1;1;0;0;1;1;0;0" />
+          </g>
+
+          <!-- ANIMATED MOTION TOKENS (SMIL mpath with BOTH href & xlink:href) -->
+          <!-- S1: Consensus Δ < 2 (emerald) -->
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#059669" opacity="0.22" /><circle r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.052;0.092;1"><mpath href="#c-1to2a" xlink:href="#c-1to2a" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.052;0.058;0.086;0.092;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#059669" opacity="0.22" /><circle r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.052;0.092;1"><mpath href="#c-1to2b" xlink:href="#c-1to2b" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.052;0.058;0.086;0.092;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#059669" opacity="0.22" /><circle r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.052;0.092;1"><mpath href="#c-1to2c" xlink:href="#c-1to2c" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.052;0.058;0.086;0.092;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#059669" opacity="0.22" /><circle r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.142;0.182;1"><mpath href="#c-2ato3" xlink:href="#c-2ato3" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.142;0.148;0.176;0.182;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#059669" opacity="0.22" /><circle r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.142;0.182;1"><mpath href="#c-2bto3" xlink:href="#c-2bto3" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.142;0.148;0.176;0.182;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#059669" opacity="0.22" /><circle r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.142;0.182;1"><mpath href="#c-2cto3" xlink:href="#c-2cto3" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.142;0.148;0.176;0.182;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="10" fill="#059669" opacity="0.24" /><circle r="5.5" fill="#059669" stroke="#ffffff" stroke-width="2" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.232;0.27;1"><mpath href="#c-3to5" xlink:href="#c-3to5" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.232;0.238;0.264;0.27;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#0d9488" opacity="0.24" /><circle r="5" fill="#0d9488" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.318;0.332;1"><mpath href="#c-5todb" xlink:href="#c-5todb" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.318;0.322;0.328;0.332;1" values="0;0;1;1;0;0" />
+          </g>
+
+          <!-- S2: Disagreement Δ ≥ 2 -> Justification (amber) -->
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#d97706" opacity="0.22" /><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.392;0.426;1"><mpath href="#c-1to2a" xlink:href="#c-1to2a" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.392;0.398;0.42;0.426;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#d97706" opacity="0.22" /><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.392;0.426;1"><mpath href="#c-1to2b" xlink:href="#c-1to2b" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.392;0.398;0.42;0.426;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#d97706" opacity="0.22" /><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.392;0.426;1"><mpath href="#c-1to2c" xlink:href="#c-1to2c" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.392;0.398;0.42;0.426;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#d97706" opacity="0.22" /><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.472;0.506;1"><mpath href="#c-2ato3" xlink:href="#c-2ato3" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.472;0.478;0.5;0.506;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#d97706" opacity="0.22" /><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.472;0.506;1"><mpath href="#c-2bto3" xlink:href="#c-2bto3" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.472;0.478;0.5;0.506;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#d97706" opacity="0.22" /><circle r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.472;0.506;1"><mpath href="#c-2cto3" xlink:href="#c-2cto3" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.472;0.478;0.5;0.506;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="10" fill="#d97706" opacity="0.24" /><circle r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.552;0.586;1"><mpath href="#c-3to4" xlink:href="#c-3to4" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.552;0.558;0.58;0.586;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="10" fill="#d97706" opacity="0.24" /><circle r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="2" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.635;0.665;1"><mpath href="#c-4to5" xlink:href="#c-4to5" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.635;0.641;0.659;0.665;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#0d9488" opacity="0.24" /><circle r="5" fill="#0d9488" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.702;0.716;1"><mpath href="#c-5todb" xlink:href="#c-5todb" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.702;0.706;0.712;0.716;1" values="0;0;1;1;0;0" />
+          </g>
+
+          <!-- S3: 1 vote error -> 2 numeric votes (rose) -->
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#059669" opacity="0.22" /><circle r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.768;0.796;1"><mpath href="#c-1to2a" xlink:href="#c-1to2a" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.768;0.774;0.79;0.796;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#059669" opacity="0.22" /><circle r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.768;0.796;1"><mpath href="#c-1to2b" xlink:href="#c-1to2b" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.768;0.774;0.79;0.796;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#e11d48" opacity="0.22" /><circle r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.768;0.796;1"><mpath href="#c-1to2c" xlink:href="#c-1to2c" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.768;0.774;0.79;0.796;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#059669" opacity="0.22" /><circle r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.842;0.876;1"><mpath href="#c-2ato3" xlink:href="#c-2ato3" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.842;0.848;0.87;0.876;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#059669" opacity="0.22" /><circle r="5" fill="#059669" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.842;0.876;1"><mpath href="#c-2bto3" xlink:href="#c-2bto3" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.842;0.848;0.87;0.876;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#e11d48" opacity="0.22" /><circle r="5" fill="#e11d48" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.842;0.876;1"><mpath href="#c-2cto3" xlink:href="#c-2cto3" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.842;0.848;0.87;0.876;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="10" fill="#e11d48" opacity="0.24" /><circle r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.914;0.945;1"><mpath href="#c-3to5" xlink:href="#c-3to5" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.914;0.92;0.939;0.945;1" values="0;0;1;1;0;0" />
+          </g>
+          <g class="anim" opacity="0">
+            <circle r="9" fill="#0d9488" opacity="0.24" /><circle r="5" fill="#0d9488" stroke="#ffffff" stroke-width="1.8" />
+            <animateMotion dur="18s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.978;0.99;1"><mpath href="#c-5todb" xlink:href="#c-5todb" /></animateMotion>
+            <animate attributeName="opacity" dur="18s" repeatCount="indefinite" keyTimes="0;0.978;0.981;0.987;0.99;1" values="0;0;1;1;0;0" />
+          </g>
+        </g>
+
+        <!-- RIGHT MODERATION RULES SIDEBAR (x=1200..1564, y=148..892) -->
+        <g id="rules" class="zone-group" data-zone="rules">
+          <!-- Rule A: Quy tắc Tổng hợp Phiếu Cục bộ (emerald, 3-row visual table) -->
+          <g id="rule-a" class="interactive-node step-node s1 s2 s3" data-node="rule-a" data-xref="node-mod" role="button" tabindex="0" aria-label="Quy tắc A: Quy tắc Tổng hợp Phiếu Cục bộ">
+            <rect x="1200" y="148" width="364" height="302" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)" />
+            <circle cx="1224" cy="174" r="12" fill="#059669" />
+            <text x="1224" y="178" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">A</text>
+            <text x="1245" y="170" font-size="14.5" font-weight="800" fill="#1c1917">Quy tắc Tổng hợp Phiếu (Cục bộ)</text>
+            <text x="1245" y="187" font-size="11.2" fill="#78716c">Áp dụng sau giải trình · Hoàn toàn 0 AI</text>
+
+            <!-- Row 1: 3 numeric votes -->
+            <rect x="1216" y="204" width="332" height="72" rx="12" fill="#ecfdf5" stroke="#6ee7b7" />
+            <rect x="1226" y="213" width="76" height="22" rx="11" fill="#059669" />
+            <text x="1264" y="228" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">3 phiếu số</text>
+            <text x="1312" y="228" font-size="12" font-weight="800" fill="#065f46">→ Trung vị (Median)</text>
+            <text x="1228" y="250" font-size="10.8" fill="#44403c">Xếp 3 điểm lấy giá trị ở giữa.</text>
+            <text x="1228" y="266" font-size="10.6" font-weight="600" fill="#065f46">Cờ rà soát nếu Δ cuối ≥ 2 hoặc giải trình lỗi.</text>
+
+            <!-- Row 2: 2 numeric votes -->
+            <rect x="1216" y="286" width="332" height="72" rx="12" fill="#fffbeb" stroke="#fcd34d" />
+            <rect x="1226" y="295" width="76" height="22" rx="11" fill="#d97706" />
+            <text x="1264" y="310" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">2 phiếu số</text>
+            <text x="1312" y="310" font-size="12" font-weight="800" fill="#92400e">→ Trung bình cộng</text>
+            <text x="1228" y="332" font-size="10.8" fill="#44403c">Giữ cả điểm lẻ 0,5 (vd: (4 + 3) / 2 = 3,5).</text>
+            <text x="1228" y="348" font-size="10.6" font-weight="700" fill="#92400e">Luôn gắn cờ rà soát kể cả khi 2 điểm giống nhau.</text>
+
+            <!-- Row 3: 0-1 numeric votes -->
+            <rect x="1216" y="368" width="332" height="70" rx="12" fill="#fff1f2" stroke="#fda4af" />
+            <rect x="1226" y="377" width="84" height="22" rx="11" fill="#e11d48" />
+            <text x="1268" y="392" font-size="10.5" font-weight="800" fill="#ffffff" text-anchor="middle">0–1 phiếu số</text>
+            <text x="1320" y="392" font-size="12" font-weight="800" fill="#9f1239">→ Không chấm điểm số</text>
+            <text x="1228" y="413" font-size="10.8" fill="#44403c">Phân biệt thiếu dẫn chứng vs lỗi giám khảo.</text>
+            <text x="1228" y="429" font-size="10.6" font-weight="600" fill="#9f1239">1 phiếu lẻ hoặc có lỗi → gắn cờ; 3 thiếu → không cờ.</text>
+          </g>
+
+          <!-- Rule B: Giới hạn Độc lập & Rủi ro (amber) -->
+          <g id="rule-b" class="interactive-node step-node s1 s2 s3" data-node="rule-b" data-xref="node-2b" role="button" tabindex="0" aria-label="Quy tắc B: Giới hạn Độc lập và Rủi ro">
+            <rect x="1200" y="464" width="364" height="206" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)" />
+            <circle cx="1224" cy="490" r="12" fill="#d97706" />
+            <text x="1224" y="494" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">B</text>
+            <text x="1245" y="486" font-size="14.5" font-weight="800" fill="#1c1917">Giới hạn Độc lập &amp; Rủi ro</text>
+            <text x="1245" y="503" font-size="11.2" fill="#78716c">Minh bạch ranh giới kỹ thuật của Hội đồng</text>
+
+            <circle cx="1224" cy="532" r="2.6" fill="#d97706" />
+            <text x="1235" y="536" font-size="11.6" font-weight="500" fill="#44403c">Cách ly ngữ cảnh &amp; HTTP client từng worker</text>
+            <circle cx="1224" cy="555" r="2.6" fill="#d97706" />
+            <text x="1235" y="559" font-size="11.6" font-weight="500" fill="#44403c">Không chia sẻ CV, code hay báo cáo UC-05 cũ</text>
+            <circle cx="1224" cy="578" r="2.6" fill="#d97706" />
+            <text x="1235" y="582" font-size="11.6" font-weight="500" fill="#44403c">Không có công cụ ra quyết định tuyển dụng</text>
+
+            <rect x="1216" y="600" width="332" height="56" rx="10" fill="#fffbeb" stroke="#fcd34d" />
+            <text x="1382" y="622" font-size="10.8" font-weight="700" fill="#92400e" text-anchor="middle">Lưu ý thiên lệch đồng hướng (Correlated Bias)</text>
+            <text x="1382" y="641" font-size="10.4" fill="#92400e" text-anchor="middle">3 worker dùng chung 1 model nền vẫn có thể cùng thiên lệch</text>
+          </g>
+
+          <!-- Rule C: Truy vết & Chỉ số Đồng thuận (indigo) -->
+          <g id="rule-c" class="interactive-node step-node s1 s2 s3" data-node="rule-c" data-xref="node-converge" role="button" tabindex="0" aria-label="Quy tắc C: Truy vết và Chỉ số Đồng thuận">
+            <rect x="1200" y="684" width="364" height="208" rx="20" fill="#ffffff" stroke="#e7e5e4" stroke-width="1.4" filter="url(#shadow)" />
+            <circle cx="1224" cy="710" r="12" fill="#4f46e5" />
+            <text x="1224" y="714" font-size="11" font-weight="800" fill="#ffffff" text-anchor="middle">C</text>
+            <text x="1245" y="706" font-size="14.5" font-weight="800" fill="#1c1917">Truy vết &amp; Chỉ số Đồng thuận</text>
+            <text x="1245" y="723" font-size="11.2" fill="#78716c">Kiểm toán đầy đủ từ phiếu gốc tới phiếu sửa</text>
+
+            <circle cx="1224" cy="752" r="2.6" fill="#4f46e5" />
+            <text x="1235" y="756" font-size="11.5" font-weight="500" fill="#44403c"><tspan class="mono" font-size="10.4" fill="#3730a3">agreement_rate</tspan>: bộ 3 phiếu đủ có Δ &lt; 2</text>
+            <circle cx="1224" cy="775" r="2.6" fill="#4f46e5" />
+            <text x="1235" y="779" font-size="11.5" font-weight="500" fill="#44403c">Mẫu số rỗng (0 bộ 3 đủ) → trả về <tspan class="mono" font-size="10.4" fill="#3730a3">null</tspan></text>
+            <circle cx="1224" cy="798" r="2.6" fill="#4f46e5" />
+            <text x="1235" y="802" font-size="11.5" font-weight="500" fill="#44403c">Phiếu sửa nối <tspan class="mono" font-size="10.4" fill="#3730a3">previous_run_id</tspan> về phiếu gốc</text>
+
+            <rect x="1216" y="822" width="332" height="56" rx="10" fill="#eef2ff" stroke="#c7d2fe" />
+            <text x="1382" y="844" font-size="10.8" font-weight="700" fill="#3730a3" text-anchor="middle">Trace lưu: grader, phase, calls, latency &amp; cost</text>
+            <text x="1382" y="863" font-size="10.4" fill="#3730a3" text-anchor="middle">Hủy bản nháp lỗi thô · Mọi điểm gắn trích dẫn nguyên văn</text>
+          </g>
+        </g>
+
+        <!-- FOOTER (y=908..982) -->
+        <g id="footer">
+          <line x1="48" y1="908" x2="1564" y2="908" stroke="#e7e5e4" stroke-width="1.2" />
+
+          <circle cx="57" cy="929" r="8" fill="none" stroke="#1c1917" stroke-width="1.6" />
+          <circle cx="57" cy="929" r="3" fill="#1c1917" />
+          <text x="74" y="933.5" font-size="13" font-weight="800" fill="#1c1917">Đánh giá Độc lập &amp; Ngoại tuyến</text>
+          <text x="48" y="955" font-size="11.5" fill="#78716c">evals.council tính ICC(2,1) tuyệt đối trên các bộ 3 phiếu đầy đủ &amp; so khớp MAE.</text>
+          <text x="48" y="974" font-size="11.5" fill="#78716c">Trường hợp toàn bộ thiếu dẫn chứng không tạo tỷ lệ đồng thuận số giả tạo.</text>
+
+          <path d="M563 924 L571 920 L579 924 V930 C579 935 571 938 571 938 C571 938 563 935 563 930 Z" fill="none" stroke="#1c1917" stroke-width="1.6" stroke-linejoin="round" />
+          <text x="588" y="933.5" font-size="13" font-weight="800" fill="#1c1917">Cách ly Dữ liệu &amp; Không tự tuyển</text>
+          <text x="562" y="955" font-size="11.5" fill="#78716c">Bộ điều phối chỉ nhận kết quả đã xác minh — không bao giờ thấy khóa bí mật hay prompt.</text>
+          <text x="562" y="974" font-size="11.5" fill="#78716c">Cờ human_review chuyển quyền rà soát lại cho con người khi bất đồng hoặc thiếu phiếu.</text>
+
+          <text x="1064" y="933.5" font-size="13" font-weight="800" fill="#1c1917">Chú giải</text>
+          <rect x="1064" y="944" width="14" height="14" rx="4" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.4" />
+          <text x="1084" y="955" font-size="11" font-weight="600" fill="#44403c">Kỹ thuật</text>
+          <rect x="1148" y="944" width="14" height="14" rx="4" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.4" />
+          <text x="1168" y="955" font-size="11" font-weight="600" fill="#44403c">Hành vi</text>
+          <rect x="1228" y="944" width="14" height="14" rx="4" fill="#fff1f2" stroke="#fda4af" stroke-width="1.4" />
+          <text x="1248" y="955" font-size="11" font-weight="600" fill="#44403c">Phản biện</text>
+          <rect x="1318" y="944" width="14" height="14" rx="4" fill="#7c3aed" stroke="#7c3aed" stroke-width="1.4" />
+          <text x="1338" y="955" font-size="11" font-weight="600" fill="#44403c">Hội tụ Δ</text>
+          <rect x="1406" y="944" width="14" height="14" rx="4" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4" />
+          <text x="1426" y="955" font-size="11" font-weight="600" fill="#44403c">Giải trình</text>
+          <rect x="1494" y="944" width="14" height="14" rx="4" fill="#1c1917" stroke="#1c1917" stroke-width="1.4" />
+          <text x="1514" y="955" font-size="11" font-weight="600" fill="#44403c">Cục bộ</text>
+
+          <text x="1064" y="980" font-size="11" font-weight="600" fill="#78716c">Kịch bản:</text>
+          <circle cx="1132" cy="976" r="5.5" fill="#059669" stroke="#ffffff" stroke-width="1.6" />
+          <text x="1142" y="980" font-size="11" font-weight="600" fill="#44403c">Đồng thuận Δ &lt; 2</text>
+          <circle cx="1264" cy="976" r="5.5" fill="#d97706" stroke="#ffffff" stroke-width="1.6" />
+          <text x="1274" y="980" font-size="11" font-weight="600" fill="#44403c">Bất đồng Δ ≥ 2</text>
+          <circle cx="1384" cy="976" r="5.5" fill="#e11d48" stroke="#ffffff" stroke-width="1.6" />
+          <text x="1394" y="980" font-size="11" font-weight="600" fill="#44403c">Lỗi 1 phiếu → 2 phiếu</text>
+        </g>
+      </svg>
+    </div>
+
+    <section class="inspector" id="inspector" aria-live="polite">
+      <div class="inspector-empty">
+        <span>Nhấn vào bất kỳ <strong>chặng 1–5</strong>, <strong>giám khảo 2A–2C</strong> hoặc <strong>quy tắc A / B / C</strong> để xem chi tiết kiến trúc UC-06.</span>
+        <span>
+          <span class="kbd">Space</span> chạy/dừng ·
+          <span class="kbd">0</span>–<span class="kbd">3</span> chọn kịch bản ·
+          <span class="kbd">C</span> trình chiếu
+        </span>
+      </div>
+      <div class="inspector-body">
+        <div>
+          <span class="ins-badge" id="ins-badge"></span>
+          <div class="ins-title" id="ins-title"></div>
+        </div>
+        <div>
+          <p class="ins-desc" id="ins-desc"></p>
+          <div class="ins-tags" id="ins-tags"></div>
+        </div>
+        <button class="ins-close" id="ins-close" type="button" aria-label="Đóng chi tiết">×</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const DETAILS = {
+        "node-select": {
+          badge: "CHẶNG 1 · CHỌN NĂNG LỰC HỢP LỆ",
+          tone: "sky",
+          title: "Xác thực phiên kết thúc & lọc năng lực có bằng chứng",
+          desc: "POST /api/interviews/{session_id}/council chỉ chạy trên phiên đã kết thúc của đúng chủ phiên (trả 409 nếu phiên còn mở hoặc đang có tiến trình chấm khác; trả ngay báo cáo đã lưu nếu gọi lặp lại). Hệ thống chỉ phân phối tới 3 worker các năng lực có câu trả lời hợp lệ; phần chưa hỏi hoặc bỏ trống được ghi thẳng insufficient_evidence mà không tốn lệnh gọi LLM nào.",
+          tags: ["Phiên ended", "Bỏ trống → 0 LLM", "Idempotent POST", "Tách bản sao hội thoại"]
+        },
+        "node-2a": {
+          badge: "GIÁM KHẢO 2A · KỸ THUẬT",
+          tone: "ind",
+          title: "Góc nhìn Kỹ thuật (Technical Grader)",
+          desc: "Tập trung đánh giá độ chính xác kỹ thuật, cơ chế hoạt động, chiều sâu lập luận và mức độ phủ tín hiệu cốt lõi. Chạy trên đường gọi UC-05 độc lập với HTTP client và bản ghi audit riêng; không nhìn thấy CV, bài lập trình hay phiếu của hai giám khảo còn lại.",
+          tags: ["Đường gọi UC-05 riêng", "Độ chuẩn xác kỹ thuật", "Cách ly ngữ cảnh", "Liên kết Quy tắc B"]
+        },
+        "node-2b": {
+          badge: "GIÁM KHẢO 2B · HÀNH VI",
+          tone: "eme",
+          title: "Góc nhìn Hành vi (Behavioral Grader)",
+          desc: "Tập trung vào cách tư duy, mạch giao tiếp, khả năng nêu bối cảnh thực tế và cách xử lý tình huống của ứng viên. Hoạt động song song trong nhóm 3 worker tách biệt, không chia sẻ lịch sử trò chuyện hay báo cáo chấm đơn UC-05 trước đó.",
+          tags: ["Đường gọi UC-05 riêng", "Tư duy & bối cảnh", "Không thấy phiếu nhau", "Liên kết Quy tắc B"]
+        },
+        "node-2c": {
+          badge: "GIÁM KHẢO 2C · PHẢN BIỆN",
+          tone: "rose",
+          title: "Góc nhìn Phản biện (Critical Grader)",
+          desc: "Chủ động rà soát lỗ hổng lập luận, giả định yếu và các lỗi thường gặp có thể áp trần điểm rubric. Mỗi giám khảo vẫn được hưởng tối đa 1 lần tự sửa trích dẫn theo UC-05; nếu tiếp tục sai sẽ ghi nhận riêng invalid_output (hoặc unavailable khi lỗi hạ tầng) mà không làm đổ các phiếu khác.",
+          tags: ["Soi lỗ hổng & lỗi thường gặp", "Ghi lỗi riêng từng phiếu", "invalid_output / unavailable", "Liên kết Quy tắc B"]
+        },
+        "node-converge": {
+          badge: "CHẶNG 3 · HỘI TỤ VÒNG 1 & TÍNH Δ",
+          tone: "vio",
+          title: "Chờ đủ 3 phiếu vòng đầu & đo độ chênh lệch (Δ)",
+          desc: "Bộ điều phối đợi toàn bộ 3 worker hoàn thành vòng 1 cho từng năng lực. Nếu toàn bộ lượt chấm ban đầu đều thất bại trên các năng lực chấm được, máy chủ trả HTTP 503 và không lưu báo cáo để chủ phiên thử lại. Khi có ít nhất 2 phiếu điểm số, hệ thống tính Δ = max − min để quyết định có mở vòng giải trình hay không.",
+          tags: ["Đợi đủ 3 worker", "Cả 3 lỗi → HTTP 503", "Δ = max − min", "Liên kết Quy tắc C"]
+        },
+        "node-justify": {
+          badge: "CHẶNG 4 · GIẢI TRÌNH CÓ GIỚI HẠN",
+          tone: "amb",
+          title: "Vòng giải trình tối đa 1 lượt khi Δ ≥ 2",
+          desc: "Chỉ mở cho các giám khảo đã cho điểm số ở năng lực có độ chênh Δ ≥ 2. Mỗi giám khảo chỉ xem lại phiếu trước đó của chính mình cùng ngữ cảnh dẫn chứng gốc (không tranh luận chéo để tránh hiệu ứng bầy đàn). Họ có thể giữ nguyên, sửa điểm hoặc rút phiếu thành thiếu dẫn chứng. Nếu lượt giải trình lỗi, hệ thống giữ phiếu cũ và gắn cờ người rà soát.",
+          tags: ["Tối đa 1 vòng", "Chỉ thấy phiếu của mình", "Giữ / Sửa / Rút phiếu", "Lỗi → giữ phiếu cũ + cờ"]
+        },
+        "node-mod": {
+          badge: "CHẶNG 5 · ĐIỀU PHỐI CỤC BỘ (0 AI)",
+          tone: "ink",
+          title: "Tổng hợp phiếu tất định & tự động gắn cờ rà soát",
+          desc: "Chạy hoàn toàn cục bộ trên máy chủ mà không gọi LLM và không tiếp xúc với khóa bí mật hay prompt. Áp dụng chính xác luật 3 phiếu (trung vị), 2 phiếu (trung bình cộng giữ 0,5 + luôn gắn cờ) và 0–1 phiếu (không chấm điểm số). Đồng thời tính initial_agreement_rate, agreement_rate và gắn cờ human_review khi còn bất đồng hoặc thiếu phiếu.",
+          tags: ["0 LLM tất định", "Luật 3 / 2 / <2 phiếu", "human_review tự động", "Liên kết Quy tắc A"]
+        },
+        "node-db": {
+          badge: "LƯU TRỮ & TRUY VẾT",
+          tone: "teal",
+          title: "Lưu báo cáo Hội đồng & chuỗi trace vào SQLite",
+          desc: "Lưu bền vững mảng scores, danh sách votes tham chiếu tới trace[].run_id và liên kết previous_run_id cho mọi phiếu sửa. Báo cáo hội đồng lưu tách biệt với báo cáo chấm đơn UC-05, được bảo vệ bằng kiểm soát phiên bản SQLite và chia sẻ chính sách lưu trữ/xóa của phiên phỏng vấn.",
+          tags: ["Tách biệt UC-05", "trace[].previous_run_id", "Kiểm soát phiên bản SQLite", "Chia sẻ retention phiên"]
+        },
+        "rule-a": {
+          badge: "QUY TẮC A · LUẬT TỔNG HỢP PHIẾU",
+          tone: "eme",
+          title: "Quy tắc 3 / 2 / 0–1 phiếu sau điều phối",
+          desc: "3 phiếu số → lấy trung vị (median), gắn cờ rà soát nếu Δ cuối ≥ 2 hoặc có lỗi ở vòng giải trình. 2 phiếu số → lấy trung bình cộng (giữ điểm lẻ 0,5) và LUÔN gắn cờ rà soát kể cả khi hai điểm trùng nhau. 0–1 phiếu số → không chấm điểm số, phân biệt rõ thiếu dẫn chứng với lỗi giám khảo (1 phiếu lẻ hoặc có lỗi đều gắn cờ; cả 3 thiếu dẫn chứng thì không gắn cờ).",
+          tags: ["3 phiếu → Trung vị", "2 phiếu → Trung bình + Cờ", "0–1 phiếu → Không điểm số"]
+        },
+        "rule-b": {
+          badge: "QUY TẮC B · ĐỘC LẬP & GIỚI HẠN",
+          tone: "amb",
+          title: "Cách ly ngữ cảnh & nhận diện thiên lệch đồng hướng",
+          desc: "Độc lập trong kiến trúc UC-06 nghĩa là mỗi worker có ngữ cảnh, HTTP client và phiên truy xuất audit riêng biệt; không thấy phiếu của nhau, CV, bài code hay kết quả UC-05. Tuy nhiên, nếu cả 3 giám khảo gọi cùng một mô hình nền, họ vẫn có thể chia sẻ thiên lệch cùng chiều — do đó hệ thống vẫn giữ cờ rà soát và không tự ra quyết định tuyển dụng.",
+          tags: ["Cách ly ngữ cảnh & HTTP", "Không thấy CV / Code", "Cảnh báo Correlated Bias"]
+        },
+        "rule-c": {
+          badge: "QUY TẮC C · TRUY VẾT & ĐỒNG THUẬN",
+          tone: "ind",
+          title: "Chuỗi previous_run_id & công thức agreement_rate",
+          desc: "initial_agreement_rate và agreement_rate chỉ đo tỷ lệ năng lực có đủ bộ 3 phiếu số với độ chênh Δ < 2 ở vòng tương ứng (mẫu số rỗng trả null để tránh đồng thuận giả tạo). Mỗi mục trong trace ghi rõ vai trò giám khảo, giai đoạn, số lần gọi model, thời gian, chi phí ước tính và nối previous_run_id về phiếu gốc; các bản nháp lỗi thô bị hủy bỏ.",
+          tags: ["Chỉ tính trên bộ 3 đủ", "Mẫu số rỗng → null", "previous_run_id", "ICC(2,1) ngoại tuyến"]
+        }
+      };
+
+      const SCEN_WINDOWS = {
+        1: [0.05, 6.12],
+        2: [6.34, 12.96],
+        3: [13.18, 17.88]
+      };
+      const CYCLE = 18;
+
+      const svg = document.getElementById('diagram');
+      const btnPlay = document.getElementById('btn-play');
+      const playIcon = document.getElementById('play-icon');
+      const playLabel = document.getElementById('play-label');
+      const scenBtns = Array.from(document.querySelectorAll('.scen-btn'));
+      const spotBtns = Array.from(document.querySelectorAll('.spot-btn'));
+      const btnClean = document.getElementById('btn-clean');
+      const btnExitClean = document.getElementById('btn-exit-clean');
+      const btnExport = document.getElementById('btn-export');
+      const inspector = document.getElementById('inspector');
+      const insBadge = document.getElementById('ins-badge');
+      const insTitle = document.getElementById('ins-title');
+      const insDesc = document.getElementById('ins-desc');
+      const insTags = document.getElementById('ins-tags');
+      const insClose = document.getElementById('ins-close');
+      const nodes = Array.from(svg.querySelectorAll('.interactive-node'));
+
+      let paused = false;
+      let activeScen = 'all';
+      let selectedId = null;
+      let rafId = null;
+
+      function setPaused(next) {
+        paused = next;
+        if (paused) {
+          if (svg.pauseAnimations) svg.pauseAnimations();
+          svg.classList.add('paused');
+          playIcon.textContent = '▶';
+          playLabel.textContent = 'Chạy';
+        } else {
+          if (svg.unpauseAnimations) svg.unpauseAnimations();
+          svg.classList.remove('paused');
+          playIcon.textContent = '⏸';
+          playLabel.textContent = 'Tạm dừng';
+        }
+      }
+
+      btnPlay.addEventListener('click', () => setPaused(!paused));
+
+      function tickScenarioLoop() {
+        if (activeScen !== 'all' && !paused && svg.getCurrentTime && svg.setCurrentTime) {
+          const [start, end] = SCEN_WINDOWS[activeScen];
+          const t = svg.getCurrentTime() % CYCLE;
+          if (t < start - 0.05 || t >= end) {
+            svg.setCurrentTime(start);
+          }
+        }
+        rafId = requestAnimationFrame(tickScenarioLoop);
+      }
+
+      function selectScenario(scen) {
+        activeScen = scen;
+        scenBtns.forEach((b) => b.classList.toggle('active', b.dataset.scen === scen));
+        svg.classList.remove('scen-1', 'scen-2', 'scen-3');
+        if (scen !== 'all') {
+          svg.classList.add('scen-' + scen);
+          if (svg.setCurrentTime) {
+            svg.setCurrentTime(SCEN_WINDOWS[scen][0]);
+          }
+          if (!rafId) rafId = requestAnimationFrame(tickScenarioLoop);
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      scenBtns.forEach((btn) => {
+        btn.addEventListener('click', () => selectScenario(btn.dataset.scen));
+      });
+
+      spotBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const spot = btn.dataset.spot;
+          spotBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          svg.classList.remove('spot-flow', 'spot-rules');
+          if (spot !== 'all') svg.classList.add('spot-' + spot);
+        });
+      });
+
+      function selectNode(id) {
+        selectedId = id;
+        nodes.forEach((n) => {
+          n.classList.remove('is-selected', 'is-xref');
+          n.setAttribute('aria-pressed', 'false');
+        });
+        if (!id || !DETAILS[id]) {
+          inspector.classList.remove('has-selection');
+          return;
+        }
+        const target = svg.querySelector('[data-node="' + id + '"]');
+        if (target) {
+          target.classList.add('is-selected');
+          target.setAttribute('aria-pressed', 'true');
+          const xref = target.dataset.xref;
+          if (xref) {
+            const peer = svg.querySelector('[data-node="' + xref + '"]');
+            if (peer) peer.classList.add('is-xref');
+          }
+        }
+        const info = DETAILS[id];
+        insBadge.textContent = info.badge;
+        insBadge.className = 'ins-badge tone-' + info.tone;
+        insTitle.textContent = info.title;
+        insDesc.textContent = info.desc;
+        insTags.replaceChildren(
+          ...info.tags.map((tag) => {
+            const span = document.createElement('span');
+            span.className = 'ins-tag';
+            span.textContent = tag;
+            return span;
+          })
+        );
+        inspector.classList.add('has-selection');
+      }
+
+      nodes.forEach((node) => {
+        node.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = node.dataset.node;
+          selectNode(selectedId === id ? null : id);
+        });
+        node.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const id = node.dataset.node;
+            selectNode(selectedId === id ? null : id);
+          }
+        });
+      });
+
+      svg.addEventListener('click', () => selectNode(null));
+      insClose.addEventListener('click', () => selectNode(null));
+
+      function setCleanMode(enable) {
+        document.body.classList.toggle('clean-mode', enable);
+      }
+
+      if (new URLSearchParams(window.location.search).get('embed') === '1') {
+        document.body.classList.add('clean-mode', 'embed-mode');
+      }
+
+      btnClean.addEventListener('click', () => setCleanMode(true));
+      btnExitClean.addEventListener('click', () => setCleanMode(false));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.code === 'Space' && (!document.activeElement || !document.activeElement.classList.contains('interactive-node'))) {
+          e.preventDefault();
+          setPaused(!paused);
+        } else if (e.key === 'c' || e.key === 'C') {
+          setCleanMode(!document.body.classList.contains('clean-mode'));
+        } else if (e.key === 'Escape') {
+          if (document.body.classList.contains('clean-mode')) setCleanMode(false);
+          else if (selectedId) selectNode(null);
+        } else if (e.key === '0') {
+          selectScenario('all');
+        } else if (['1', '2', '3'].includes(e.key)) {
+          selectScenario(e.key);
+        }
+      });
+
+      btnExport.addEventListener('click', () => {
+        const clone = svg.cloneNode(true);
+        clone.classList.remove('paused', 'spot-flow', 'spot-rules', 'scen-1', 'scen-2', 'scen-3');
+        clone.setAttribute('width', '1600');
+        clone.setAttribute('height', '1000');
+        clone.querySelectorAll('.is-selected, .is-xref').forEach((el) => {
+          el.classList.remove('is-selected', 'is-xref');
+        });
+        const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+        const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'grading_council_diagram.svg';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+{
+  "generated_at": "2026-12-28T14:11:41.506841+00:00",
+  "flight_model": "cx/gpt-6-luna",
+  "mode": "live_force_rewrite_all_15",
+  "batch_size_default": 4,
+  "requests_used": 4,
+  "duration_s": 22.08,
+  "total_cases": 15,
+  "results": [
+    {
+      "case_id": "CTX-02",
+      "role": "backend",
+      "competency_id": "backend.programming_fundamentals",
+      "question_id": "BE-PF-INTERN-B01-03-VI",
+      "jd_quote": "Phát triển dịch vụ backend bằng Python và FastAPI cho hệ thống đặt vé sự kiện, đảm bảo ép kiểu và xác thực chặt chẽ số lượng ghế từ payload request.",
+      "expected_jd_terms": [
+        "python",
+        "fastapi",
+        "đặt vé"
+      ],
+      "original_text": "Request gửi quantity là chuỗi \"12\", nhưng chức năng tính tiền cần số nguyên. Trong Node.js, bạn chuyển đổi và kiểm tra giá trị này thế nào để từ chối chuỗi \"abc\"?",
+      "raw_action": "rewrite",
+      "raw_text": "Trong dịch vụ đặt vé viết bằng Python và FastAPI, request gửi số lượng ghế là chuỗi \"12\", nhưng chức năng tính tiền cần số nguyên. Bạn chuyển đổi và xác thực giá trị này thế nào để từ chối chuỗi \"abc\"?",
+      "final_action": "rewrite",
+      "rewritten_text": "Trong dịch vụ đặt vé viết bằng Python và FastAPI, request gửi số lượng ghế là chuỗi \"12\", nhưng chức năng tính tiền cần số nguyên. Bạn chuyển đổi và xác thực giá trị này thế nào để từ chối chuỗi \"abc\"?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-04",
+      "role": "backend",
+      "competency_id": "backend.api_design",
+      "question_id": "BE-API-JUNIOR-B02-04-VI",
+      "jd_quote": "Thiết kế và chuẩn hóa hợp đồng REST API trên Spring Boot cho cổng thanh toán ví điện tử, giúp ứng dụng di động và đối tác xử lý các trường hợp lỗi giao dịch nhất quán.",
+      "expected_jd_terms": [
+        "spring boot",
+        "cổng thanh toán",
+        "ví điện tử"
+      ],
+      "original_text": "Trong cấu trúc JSON phản hồi lỗi chuẩn của backend, vì sao cần tách riêng mã lỗi ổn định (error_code) với thông điệp mô tả (message) thay vì chỉ trả về một chuỗi thông báo?",
+      "raw_action": "rewrite",
+      "raw_text": "Trong hợp đồng REST API của cổng thanh toán ví điện tử xây dựng bằng Spring Boot, vì sao phản hồi lỗi giao dịch nên tách mã lỗi ổn định (error_code) khỏi thông điệp mô tả (message), thay vì chỉ trả về một chuỗi thông báo?",
+      "final_action": "rewrite",
+      "rewritten_text": "Trong hợp đồng REST API của cổng thanh toán ví điện tử xây dựng bằng Spring Boot, vì sao phản hồi lỗi giao dịch nên tách mã lỗi ổn định (error_code) khỏi thông điệp mô tả (message), thay vì chỉ trả về một chuỗi thông báo?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-06",
+      "role": "backend",
+      "competency_id": "backend.database",
+      "question_id": "BE-DB-INTERN-B03-02-VI",
+      "jd_quote": "Thiết kế mô hình lưu trữ kết hợp MongoDB cho cấu hình tiện ích phòng đa dạng và PostgreSQL cho nghiệp vụ đối soát đặt phòng trên nền tảng du lịch trực tuyến.",
+      "expected_jd_terms": [
+        "mongodb",
+        "postgresql",
+        "đặt phòng"
+      ],
+      "original_text": "Danh mục sản phẩm có các thuộc tính khác nhau theo loại, còn giao dịch thanh toán có quan hệ và ràng buộc rõ. Bạn giải thích khi nào dùng document database và khi nào dùng SQL cho hai phần này?",
+      "raw_action": "rewrite",
+      "raw_text": "Trên nền tảng du lịch trực tuyến, cấu hình tiện ích phòng có thể khác nhau theo loại, còn dữ liệu đối soát đặt phòng có quan hệ và ràng buộc rõ. Bạn giải thích khi nào dùng MongoDB dạng document và khi nào dùng PostgreSQL cho hai phần này?",
+      "final_action": "rewrite",
+      "rewritten_text": "Trên nền tảng du lịch trực tuyến, cấu hình tiện ích phòng có thể khác nhau theo loại, còn dữ liệu đối soát đặt phòng có quan hệ và ràng buộc rõ. Bạn giải thích khi nào dùng MongoDB dạng document và khi nào dùng PostgreSQL cho hai phần này?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-08",
+      "role": "backend",
+      "competency_id": "backend.automated_testing",
+      "question_id": "BE-AT-INTERN-B02-02-VI",
+      "jd_quote": "Vận hành kiểm thử tự động bằng Pytest tích hợp GitHub Actions cho dịch vụ quản lý kho vận, chủ động điều tra nguyên nhân test lỗi và tổng hợp báo cáo rõ ràng trên pull request.",
+      "expected_jd_terms": [
+        "pytest",
+        "github actions",
+        "kho vận"
+      ],
+      "original_text": "Kể một lần bạn chạy test trước khi gửi thay đổi và gặp test thất bại, có thể trong đồ án. Bạn kiểm tra gì và báo kết quả cho người review thế nào?",
+      "raw_action": "rewrite",
+      "raw_text": "Kể một lần bạn chạy Pytest cho dịch vụ quản lý kho vận trước khi gửi thay đổi và gặp test thất bại, có thể trong đồ án. Bạn kiểm tra gì và báo kết quả cho người review trên pull request thế nào?",
+      "final_action": "rewrite",
+      "rewritten_text": "Kể một lần bạn chạy Pytest cho dịch vụ quản lý kho vận trước khi gửi thay đổi và gặp test thất bại, có thể trong đồ án. Bạn kiểm tra gì và báo kết quả cho người review trên pull request thế nào?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-10",
+      "role": "backend",
+      "competency_id": "backend.system_design",
+      "question_id": "BE-SD-JUNIOR-B02-02-VI",
+      "jd_quote": "Ứng dụng RabbitMQ để tách tác vụ gửi thông báo xác nhận và kích hoạt tài khoản học viên chạy nền trên nền tảng học trực tuyến, giảm độ trễ phản hồi API đăng ký.",
+      "expected_jd_terms": [
+        "rabbitmq",
+        "học trực tuyến",
+        "học viên"
+      ],
+      "original_text": "Tạo tài khoản không cần chờ gửi email chào mừng. Bạn dùng message queue để xử lý email nền thế nào và cho người dùng biết kết quả tạo tài khoản ra sao?",
+      "raw_action": "rewrite",
+      "raw_text": "Khi học viên đăng ký tài khoản trên nền tảng học trực tuyến, bạn sẽ dùng RabbitMQ để xử lý nền việc gửi thông báo xác nhận và kích hoạt tài khoản như thế nào, đồng thời cho học viên biết kết quả đăng ký ra sao?",
+      "final_action": "rewrite",
+      "rewritten_text": "Khi học viên đăng ký tài khoản trên nền tảng học trực tuyến, bạn sẽ dùng RabbitMQ để xử lý nền việc gửi thông báo xác nhận và kích hoạt tài khoản như thế nào, đồng thời cho học viên biết kết quả đăng ký ra sao?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-12",
+      "role": "backend",
+      "competency_id": "backend.security_basics",
+      "question_id": "BE-SEC-INTERN-B02-02-VI",
+      "jd_quote": "Phát triển dịch vụ xác thực khách hàng cho ứng dụng ngân hàng số bằng Golang và Argon2, đảm bảo lưu trữ và kiểm tra thông tin đăng nhập đạt chuẩn an toàn bảo mật.",
+      "expected_jd_terms": [
+        "golang",
+        "argon2",
+        "ngân hàng số"
+      ],
+      "original_text": "Hai tài khoản thử nghiệm dùng cùng mật khẩu nhưng dữ liệu lưu có hash khác nhau. Đồng nghiệp nói hệ thống chắc bị lỗi. Bạn giải thích và kiểm tra điều này thế nào?",
+      "raw_action": "rewrite",
+      "raw_text": "Hai tài khoản thử nghiệm trong dịch vụ xác thực ngân hàng số dùng chung mật khẩu nhưng dữ liệu mật khẩu lưu bằng Argon2 lại có hash khác nhau. Đồng nghiệp cho rằng hệ thống bị lỗi. Bạn giải thích và kiểm tra hiện tượng này thế nào?",
+      "final_action": "rewrite",
+      "rewritten_text": "Hai tài khoản thử nghiệm trong dịch vụ xác thực ngân hàng số dùng chung mật khẩu nhưng dữ liệu mật khẩu lưu bằng Argon2 lại có hash khác nhau. Đồng nghiệp cho rằng hệ thống bị lỗi. Bạn giải thích và kiểm tra hiện tượng này thế nào?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-15",
+      "role": "backend",
+      "competency_id": "backend.devops_delivery",
+      "question_id": "BE-OPS-JUNIOR-B03-04-VI",
+      "jd_quote": "Vận hành hệ thống đặt lịch khám bệnh viết bằng NestJS, chuẩn hóa log có cấu trúc đẩy về Grafana Loki để truy vết xuyên suốt từng yêu cầu giữa các tầng xử lý.",
+      "expected_jd_terms": [
+        "nestjs",
+        "grafana loki",
+        "đặt lịch khám bệnh"
+      ],
+      "original_text": "Để mọi dòng log JSON phát sinh ở controller, service và repository trong cùng một request đều tự động chứa `request_id` mà không cần truyền thêm tham số vào từng hàm, bạn áp dụng cơ chế gắn ngữ cảnh log nào?",
+      "raw_action": "rewrite",
+      "raw_text": "Trong hệ thống đặt lịch khám viết bằng NestJS, để mọi dòng log JSON từ controller, service và repository của cùng một request tự động có `request_id` và được đẩy về Grafana Loki mà không cần truyền thêm tham số vào từng hàm, bạn áp dụng cơ chế gắn ngữ cảnh log nào?",
+      "final_action": "rewrite",
+      "rewritten_text": "Trong hệ thống đặt lịch khám viết bằng NestJS, để mọi dòng log JSON từ controller, service và repository của cùng một request tự động có `request_id` và được đẩy về Grafana Loki mà không cần truyền thêm tham số vào từng hàm, bạn áp dụng cơ chế gắn ngữ cảnh log nào?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-17",
+      "role": "frontend",
+      "competency_id": "frontend.programming_fundamentals",
+      "question_id": "FE-PF-JUNIOR-B01-03-VI",
+      "jd_quote": "Phát triển frontend bằng TypeScript và TanStack Query cho nền tảng quản lý logistics, chuẩn hóa dữ liệu từ nhiều endpoint như vận đơn, kho hàng và tài xế thành bộ đệm tra cứu an toàn kiểu.",
+      "expected_jd_terms": [
+        "tanstack query",
+        "logistics",
+        "vận đơn"
+      ],
+      "original_text": "Bạn cần viết một hàm dùng chung để chuyển danh sách dữ liệu từ nhiều API khác nhau thành bảng tra cứu theo trường `id`. Bạn thiết kế generic constraint trong TypeScript như thế nào để giữ nguyên đầy đủ kiểu dữ liệu của từng entity khi trả về?",
+      "raw_action": "rewrite",
+      "raw_text": "Bạn cần viết một hàm TypeScript dùng chung để chuyển dữ liệu vận đơn, kho hàng và tài xế từ nhiều endpoint thành các bảng tra cứu theo trường `id`. Bạn thiết kế generic constraint như thế nào để khi trả về, kiểu dữ liệu đầy đủ của từng entity vẫn được giữ nguyên?",
+      "final_action": "rewrite",
+      "rewritten_text": "Bạn cần viết một hàm TypeScript dùng chung để chuyển dữ liệu vận đơn, kho hàng và tài xế từ nhiều endpoint thành các bảng tra cứu theo trường `id`. Bạn thiết kế generic constraint như thế nào để khi trả về, kiểu dữ liệu đầy đủ của từng entity vẫn được giữ nguyên?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-19",
+      "role": "frontend",
+      "competency_id": "frontend.ui_fundamentals",
+      "question_id": "FE-UI-JUNIOR-B02-01-VI",
+      "jd_quote": "Xây dựng giao diện cổng đặt lịch khám bệnh trực tuyến bằng Tailwind CSS, đảm bảo biểu mẫu đăng ký hồ sơ bệnh nhân tuân thủ chuẩn WCAG 2.1 AA cho người dùng bàn phím và trình đọc màn hình.",
+      "expected_jd_terms": [
+        "tailwind css",
+        "khám bệnh",
+        "wcag 2.1 aa"
+      ],
+      "original_text": "Form đăng ký chỉ dùng placeholder làm nhãn, báo lỗi bằng màu đỏ và không thấy vị trí focus. Bạn sẽ sửa và kiểm chứng khả năng tiếp cận thế nào?",
+      "raw_action": "rewrite",
+      "raw_text": "Trong biểu mẫu đăng ký hồ sơ bệnh nhân của cổng đặt lịch khám, các trường chỉ dùng placeholder làm nhãn, lỗi chỉ được báo bằng màu đỏ và không thấy vị trí focus. Bạn sẽ sửa và kiểm chứng khả năng tiếp cận theo WCAG 2.1 AA như thế nào?",
+      "final_action": "rewrite",
+      "rewritten_text": "Trong biểu mẫu đăng ký hồ sơ bệnh nhân của cổng đặt lịch khám, các trường chỉ dùng placeholder làm nhãn, lỗi chỉ được báo bằng màu đỏ và không thấy vị trí focus. Bạn sẽ sửa và kiểm chứng khả năng tiếp cận theo WCAG 2.1 AA như thế nào?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-21",
+      "role": "frontend",
+      "competency_id": "frontend.component_design",
+      "question_id": "FE-CD-JUNIOR-B03-03-VI",
+      "jd_quote": "Tái cấu trúc các màn hình nghiệp vụ phức tạp như trang quản lý hợp đồng bảo hiểm bằng React và Radix UI, giữ ranh giới component rõ ràng và tránh prop drilling khi mở rộng tính năng.",
+      "expected_jd_terms": [
+        "react",
+        "radix ui",
+        "hợp đồng bảo hiểm"
+      ],
+      "original_text": "Sau khi tách một trang lớn thành 6 component con, mỗi component con vẫn phải nhận hơn 10 props và mỗi lần sửa tính năng lại phải mở cả 6 file. Bạn đánh giá ranh giới tách component hiện tại và tái tổ chức lại như thế nào?",
+      "raw_action": "rewrite",
+      "raw_text": "Sau khi tách trang quản lý hợp đồng bảo hiểm bằng React và Radix UI thành 6 component con, mỗi component vẫn phải nhận hơn 10 props và mỗi lần sửa tính năng lại phải mở cả 6 file. Bạn đánh giá ranh giới component hiện tại và tái tổ chức như thế nào để tránh truyền props xuyên tầng?",
+      "final_action": "rewrite",
+      "rewritten_text": "Sau khi tách trang quản lý hợp đồng bảo hiểm bằng React và Radix UI thành 6 component con, mỗi component vẫn phải nhận hơn 10 props và mỗi lần sửa tính năng lại phải mở cả 6 file. Bạn đánh giá ranh giới component hiện tại và tái tổ chức như thế nào để tránh truyền props xuyên tầng?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-23",
+      "role": "frontend",
+      "competency_id": "frontend.state_management",
+      "question_id": "FE-SM-JUNIOR-B02-04-VI",
+      "jd_quote": "Phát triển trang tìm kiếm khách sạn trên Next.js App Router, đồng bộ bộ lọc giá phòng, ngày nhận phòng và tiện ích qua URL để người dùng chia sẻ liên kết mà không lỗi điều hướng.",
+      "expected_jd_terms": [
+        "next.js app router",
+        "khách sạn",
+        "ngày nhận phòng"
+      ],
+      "original_text": "Khi đồng bộ ô tìm kiếm hoặc thanh trượt lọc giá lên URL query params, trong trường hợp nào bạn nên dùng `replace` thay vì `push` để không làm hỏng trải nghiệm nút Back của trình duyệt?",
+      "raw_action": "rewrite",
+      "raw_text": "Trên trang tìm kiếm khách sạn dùng Next.js App Router, khi đồng bộ bộ lọc giá phòng, ngày nhận phòng hoặc tiện ích lên URL query params, trong trường hợp nào bạn nên dùng `replace` thay vì `push` để không làm hỏng trải nghiệm nút Back của trình duyệt?",
+      "final_action": "rewrite",
+      "rewritten_text": "Trên trang tìm kiếm khách sạn dùng Next.js App Router, khi đồng bộ bộ lọc giá phòng, ngày nhận phòng hoặc tiện ích lên URL query params, trong trường hợp nào bạn nên dùng `replace` thay vì `push` để không làm hỏng trải nghiệm nút Back của trình duyệt?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-25",
+      "role": "frontend",
+      "competency_id": "frontend.performance_optimization",
+      "question_id": "FE-PO-JUNIOR-B03-03-VI",
+      "jd_quote": "Tối ưu tốc độ hiển thị thư viện ảnh tin đăng trên sàn bất động sản qua Cloudflare Images, đảm bảo chỉ số CLS và LCP đạt chuẩn Core Web Vitals trên thiết bị di động.",
+      "expected_jd_terms": [
+        "bất động sản",
+        "cloudflare images",
+        "core web vitals"
+      ],
+      "original_text": "Để phục vụ ảnh định dạng hiện đại như AVIF/WebP nhưng vẫn tương thích trình duyệt cũ và tránh nhảy bố cục, bạn kết hợp thẻ `<picture>` và thẻ `<img>` như thế nào?",
+      "raw_action": "rewrite",
+      "raw_text": "Để hiển thị ảnh tin đăng bất động sản qua Cloudflare Images bằng AVIF/WebP mà vẫn hỗ trợ trình duyệt cũ và hạn chế nhảy bố cục, bạn sẽ kết hợp thẻ `<picture>` và `<img>` ra sao, đồng thời lưu ý điều gì để cải thiện CLS và LCP trên thiết bị di động?",
+      "final_action": "rewrite",
+      "rewritten_text": "Để hiển thị ảnh tin đăng bất động sản qua Cloudflare Images bằng AVIF/WebP mà vẫn hỗ trợ trình duyệt cũ và hạn chế nhảy bố cục, bạn sẽ kết hợp thẻ `<picture>` và `<img>` ra sao, đồng thời lưu ý điều gì để cải thiện CLS và LCP trên thiết bị di động?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-27",
+      "role": "frontend",
+      "competency_id": "frontend.automated_testing",
+      "question_id": "FE-AT-JUNIOR-B02-04-VI",
+      "jd_quote": "Viết kiểm thử tích hợp bằng Vitest, React Testing Library và MSW trên GitHub Actions cho màn hình sao kê giao dịch ví điện tử, bao phủ đầy đủ các ca dữ liệu biên độ.",
+      "expected_jd_terms": [
+        "vitest",
+        "github actions",
+        "ví điện tử"
+      ],
+      "original_text": "Khi giả lập API bằng MSW cho màn hình danh sách đơn hàng chạy trên CI, bạn thiết kế bộ dữ liệu biên độ (boundary data) như thế nào để tránh tình trạng test luôn xanh với dữ liệu đẹp nhưng lại lỗi trên môi trường thật?",
+      "raw_action": "rewrite",
+      "raw_text": "Khi dùng MSW giả lập API cho màn hình sao kê giao dịch ví điện tử trong bộ kiểm thử tích hợp với Vitest và React Testing Library chạy trên GitHub Actions, bạn sẽ thiết kế dữ liệu biên như thế nào để tránh việc kiểm thử luôn thành công với dữ liệu thuận lợi nhưng lại lỗi khi gặp dữ liệu thực tế?",
+      "final_action": "rewrite",
+      "rewritten_text": "Khi dùng MSW giả lập API cho màn hình sao kê giao dịch ví điện tử trong bộ kiểm thử tích hợp với Vitest và React Testing Library chạy trên GitHub Actions, bạn sẽ thiết kế dữ liệu biên như thế nào để tránh việc kiểm thử luôn thành công với dữ liệu thuận lợi nhưng lại lỗi khi gặp dữ liệu thực tế?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-29",
+      "role": "frontend",
+      "competency_id": "frontend.tooling_delivery",
+      "question_id": "FE-TD-JUNIOR-B02-01-VI",
+      "jd_quote": "Xây dựng ứng dụng học trực tuyến bằng React và Vite, thiết kế cơ chế khoanh vùng lỗi giao diện và tích hợp Sentry để ghi nhận sự cố runtime trong quá trình học viên làm bài thi.",
+      "expected_jd_terms": [
+        "vite",
+        "sentry",
+        "học trực tuyến"
+      ],
+      "original_text": "Trong React, một lỗi render làm trắng trang. Bạn đặt Error Boundary và thiết kế màn hình dự phòng thế nào? Những lỗi nào cần cơ chế khác?",
+      "raw_action": "rewrite",
+      "raw_text": "Trong ứng dụng học trực tuyến dùng React và Vite, nếu lỗi render làm trắng màn hình khi học viên đang làm bài thi, bạn sẽ đặt Error Boundary và thiết kế màn hình dự phòng ra sao? Những lỗi nào cần được xử lý bằng cơ chế khác, chẳng hạn ghi nhận runtime qua Sentry?",
+      "final_action": "rewrite",
+      "rewritten_text": "Trong ứng dụng học trực tuyến dùng React và Vite, nếu lỗi render làm trắng màn hình khi học viên đang làm bài thi, bạn sẽ đặt Error Boundary và thiết kế màn hình dự phòng ra sao? Những lỗi nào cần được xử lý bằng cơ chế khác, chẳng hạn ghi nhận runtime qua Sentry?",
+      "guardrail_rejected": false
+    },
+    {
+      "case_id": "CTX-30",
+      "role": "frontend",
+      "competency_id": "frontend.communication_collaboration",
+      "question_id": "FE-CC-JUNIOR-B01-03-VI",
+      "jd_quote": "Phối hợp chặt chẽ cùng Product Owner và UI/UX Designer trong quy trình Scrum trên Jira, rà soát kỹ bản thiết kế Figma màn hình lọc hồ sơ ứng viên của hệ thống ATS trước khi triển khai.",
+      "expected_jd_terms": [
+        "product owner",
+        "jira",
+        "hồ sơ ứng viên",
+        "ats"
+      ],
+      "original_text": "Trước khi bắt tay vào lập trình một màn hình tìm kiếm và lọc sản phẩm chỉ có bản Figma trạng thái mặc định, bạn chủ động kiểm tra và chốt những chi tiết trạng thái giao diện nào với Designer để tránh phải sửa đi sửa lại lúc nghiệm thu?",
+      "raw_action": "rewrite",
+      "raw_text": "Trước khi lập trình màn hình lọc hồ sơ ứng viên trong hệ thống ATS từ bản Figma chỉ có trạng thái mặc định, bạn sẽ chủ động kiểm tra và thống nhất với Product Owner và UI/UX Designer những trạng thái giao diện nào để hạn chế phải sửa lại khi nghiệm thu?",
+      "final_action": "rewrite",
+      "rewritten_text": "Trước khi lập trình màn hình lọc hồ sơ ứng viên trong hệ thống ATS từ bản Figma chỉ có trạng thái mặc định, bạn sẽ chủ động kiểm tra và thống nhất với Product Owner và UI/UX Designer những trạng thái giao diện nào để hạn chế phải sửa lại khi nghiệm thu?",
+      "guardrail_rejected": false
+    }
+  ]
+}

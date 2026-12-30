@@ -1,0 +1,127 @@
+rubric_id: RB-frontend.testing_quality
+rubric_version: v1.0
+competency_id: frontend.automated_testing
+role: frontend
+access_scope: rubric:read
+grading_policy:
+  missing_evidence_status: insufficient_evidence
+  common_mistake_cap: 2
+  rules:
+  - Chỉ ghi nhận signal (S1, S2, ...) khi có trích dẫn nguyên văn từ phần trả lời của ứng viên trong transcript
+    đã che PII. Chấp nhận diễn đạt tương đương đúng nghĩa bằng tiếng Việt hoặc tiếng Anh; không chấm theo độ dài
+    hay việc lặp từ khóa.
+  - 'Thiếu câu trả lời hoặc không có bằng chứng liên quan: trả insufficient_evidence, không gán điểm 1. Câu trả
+    lời có nội dung sai liên quan là bằng chứng để chấm thấp; không được coi im lặng là sai kiến thức.'
+  - Dùng expected_signals và common_mistakes của đúng question_id, rubric_id và rubric_version. Signal ID chỉ có
+    phạm vi trong từng câu hỏi; không dùng các signal trong calibration_examples để chấm mọi câu của năng lực.
+  - Đánh giá theo level của câu hỏi và các hành vi tương ứng trong khung năng lực 1.3. Điểm 1–5 là chất lượng câu
+    trả lời ở level đó, không phải phép ánh xạ intern=1 hay senior=5; không đòi kiến thức senior cho câu intern.
+  - Tỷ lệ core là số core được chứng minh đầy đủ chia tổng core của câu hỏi. Không tính bonus vào mẫu số, không
+    làm tròn tỷ lệ trước khi chọn mức; không ghi nhận signal có phần cốt lõi bị ứng viên phủ định mà chưa đính chính.
+  - 'Chọn mức cao nhất thỏa toàn bộ tiêu chí. Không có core đúng khi ứng viên đã thử trả lời: mức 1; có core nhưng
+    tỷ lệ dưới 2/3: mức 2; tỷ lệ từ 2/3 trở lên: ít nhất mức 3 nếu không có lỗi bị chặn trần. Mức 4–5 yêu cầu đủ
+    toàn bộ core và các điều kiện bổ sung bên dưới.'
+  - Common_mistakes chưa được tự đính chính giới hạn điểm tối đa ở 2, không tự nâng câu sai hoàn toàn lên 2. Chỉ
+    kích hoạt khi ứng viên thực sự khẳng định hoặc đề xuất cách sai; việc không nhắc tới một nội dung chỉ là thiếu
+    signal.
+  - 'Nếu key có bonus: mức 4 cần ít nhất một bonus đúng kèm áp dụng/giải thích rõ; mức 5 cần toàn bộ bonus, đồng
+    thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm chứng trong phạm vi câu hỏi. Chỉ đủ core
+    thì mức 3; đủ core và bonus không tự động đạt 5.'
+  - 'Nếu key không có bonus: không thêm signal và không chặn điểm ở 3. Đủ core là mức 3; mức 4 cần ví dụ áp dụng
+    cụ thể kèm lý do; mức 5 cần thêm so sánh phương án, trường hợp biên và cách kiểm chứng trong phạm vi câu hỏi.
+    Không suy ra signals_found mới từ các nhận xét về độ sâu.'
+  - Không coi thiếu một hành vi chưa được hỏi là lỗi. Calibration chỉ minh họa một câu; không dùng một câu intern
+    để kết luận đã chứng minh mọi hành vi của cả năng lực. Khi chấm nhiều câu, đối chiếu từng câu trước; không ghép
+    S1 của các câu khác nhau hoặc tự tạo công thức tổng hợp ngoài hợp đồng của grader.
+  - 'Khung năng lực 1.3, level intern: Viết được unit test đơn giản cho các hàm tiện ích thuần túy có đầu vào và
+    đầu ra xác định. | Chạy được bộ kiểm thử tự động có sẵn của dự án trước khi tạo pull request. | Kiểm tra thủ
+    công các luồng người dùng chính và trường hợp dữ liệu rỗng/lỗi mạng trước khi bàn giao.'
+  - 'Khung năng lực 1.3, level junior: Viết unit test và component integration test (Vitest/Jest, Testing Library)
+    tập trung vào hành vi người dùng thay vì chi tiết cài đặt. | Giả lập phản hồi API (API mocking với MSW) để kiểm
+    thử đầy đủ các kịch bản thành công, thất bại và biên độ dữ liệu trong CI. | Thiết kế các ca kiểm thử bao phủ
+    tốt điều kiện rẽ nhánh của giao diện và luồng tương tác biểu mẫu.'
+scale:
+- score: 1
+  label: Không đạt (Unsatisfactory)
+  competency_descriptor: Không xác định được hành vi hoặc kết quả mong đợi, coi thao tác chạy/in log là đủ kiểm
+    thử.
+  signal_criteria:
+    core_coverage: 0% core được chứng minh dù ứng viên đã thử trả lời câu hỏi liên quan.
+    bonus_coverage: Không bù được việc thiếu core.
+    mistakes_impact: Có giải thích sai hoặc đề xuất sai; không áp dụng cho trường hợp không có bằng chứng.
+- score: 2
+  label: Dưới chuẩn (Developing)
+  competency_descriptor: Mô tả được một phần ca test nhưng thiếu assertion, tính độc lập hoặc kiểm soát trạng thái
+    bất đồng bộ cần thiết.
+  signal_criteria:
+    core_coverage: Lớn hơn 0% nhưng dưới 2/3 core; hoặc bị giới hạn bởi common_mistakes dù có tỷ lệ core cao hơn.
+    bonus_coverage: Không bù được core thiếu hoặc mâu thuẫn chưa đính chính.
+    mistakes_impact: Lỗi common_mistakes chưa đính chính chặn điểm tối đa ở 2; nếu không có core đúng thì vẫn có
+      thể là 1.
+- score: 3
+  label: Đạt chuẩn (Competent)
+  competency_descriptor: Đề xuất đúng ca kiểm thử theo hành vi người dùng hoặc logic được hỏi, với kết quả có thể
+    xác nhận.
+  signal_criteria:
+    core_coverage: Ít nhất 2/3 core nhưng chưa đủ điều kiện mức 4; gồm trường hợp đủ 100% core mà chưa có giải thích
+      mở rộng theo quy tắc.
+    bonus_coverage: Không bắt buộc.
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 4
+  label: Tốt (Proficient)
+  competency_descriptor: Giải thích rõ lựa chọn dữ liệu, tầng test và phụ thuộc bằng ví dụ phù hợp rủi ro của giao
+    diện.
+  signal_criteria:
+    core_coverage: 100% core được chứng minh rõ ràng, chính xác, kèm ví dụ áp dụng và lý do phù hợp câu hỏi.
+    bonus_coverage: 'Có bonus trong key: đạt ít nhất một. Không có bonus trong key: không áp dụng, dùng ví dụ và
+      lập luận theo grading_policy.'
+    mistakes_impact: Không có common_mistakes chưa đính chính.
+- score: 5
+  label: Xuất sắc (Expert)
+  competency_descriptor: So sánh chiến lược kiểm thử theo độ tin cậy và chi phí; phân tích trường hợp biên và cách
+    kiểm chứng tính ổn định, bao phủ rủi ro hoặc tránh hồi quy.
+  signal_criteria:
+    core_coverage: 100% core chính xác; đồng thời so sánh phương án, phân tích trường hợp biên và nêu cách kiểm
+      chứng phù hợp phạm vi câu hỏi và level.
+    bonus_coverage: Đạt toàn bộ bonus nếu key có bonus. Nếu key không có bonus, dùng tiêu chí độ sâu nêu trong core_coverage,
+      không tự tạo signal.
+    mistakes_impact: Không có common_mistakes chưa đính chính; lập luận nhất quán khi phân tích các giới hạn.
+calibration_examples:
+  reference_question: Hàm tổng giá nhận mảng số không âm và trả 0 khi mảng rỗng. Bạn mô tả các unit test gồm đầu
+    vào và kết quả mong đợi để kiểm tra hàm này.
+  expected_signals:
+  - id: S1
+    weight: core
+    text: Có ví dụ thường như [2,3] thành 5 và mảng rỗng thành 0, dùng assertion kết quả xác định.
+  - id: S2
+    weight: core
+    text: Có biên như [0] hoặc một phần tử, test độc lập không phụ thuộc mạng hay thứ tự chạy.
+  common_mistakes:
+  - Chỉ gọi hàm và in log mà không kiểm tra kết quả.
+  level_2_example:
+    candidate_answer: Em có ca biên [0] mong đợi 0 và [7] mong đợi 7; mỗi test độc lập không gọi mạng và không phụ
+      thuộc thứ tự chạy. Em chỉ gọi hàm rồi in log chứ không so kết quả mong đợi.
+    grading_breakdown:
+      matched_score: 2
+      signals_found:
+      - S2
+      signals_missing:
+      - S1
+      common_mistakes_triggered:
+      - Chỉ gọi hàm và in log mà không kiểm tra kết quả.
+      rationale: Chứng minh S2; chưa chứng minh S1. Mắc lỗi đã liệt kê và chưa đính chính nên điểm tối đa là 2.
+  level_4_example:
+    candidate_answer: Em tạo test cho [2,3] và assert kết quả bằng 5; test mảng rỗng phải assert bằng 0. Thêm ca
+      [0] bằng 0 và [7] bằng 7 để kiểm tra giá trị 0 và một phần tử. Mỗi test dùng dữ liệu riêng, không gọi mạng
+      hay phụ thuộc thứ tự chạy. Assertion mới làm test thất bại khi sai kết quả; chỉ in log thì pipeline không
+      tự phát hiện sai.
+    grading_breakdown:
+      matched_score: 4
+      signals_found:
+      - S1
+      - S2
+      signals_missing: []
+      common_mistakes_triggered: []
+      rationale: Chứng minh đầy đủ S1, S2. Key không có bonus; ví dụ áp dụng và lý do trong câu trả lời đáp ứng
+        quy tắc mức 4. Chưa đồng thời phân tích đủ phương án thay thế, trường hợp biên và cách kiểm chứng để đạt
+        mức 5.

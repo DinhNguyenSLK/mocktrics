@@ -1,0 +1,1342 @@
+{
+  "cv_id": "CV-01",
+  "jd_id": "JD-01",
+  "role": "backend",
+  "target_level": "junior",
+  "deterministic_30m": {
+    "metrics": {
+      "engine": "deterministic",
+      "duration_min": 30,
+      "total_est_minutes": 30,
+      "total_section_budget_min": 30,
+      "utilization": 1.0,
+      "question_count": 19,
+      "requested_competencies": 8,
+      "covered_competencies": 8,
+      "uncovered_competencies": 0,
+      "competency_coverage": 1.0,
+      "requested_gaps": 4,
+      "covered_gaps": 4,
+      "gap_coverage": 1.0,
+      "gap_minutes_share": 0.3333,
+      "budget_ok": true,
+      "grounding_ok": true,
+      "no_duplicates": true,
+      "partition_ok": true,
+      "engine_valid": true,
+      "contextualized_count": 0,
+      "contextualized_valid_count": 0,
+      "contextualized_jd_aligned_count": 0,
+      "contextualized_base_grounded_count": 0,
+      "latency_ms": 55043.95,
+      "violations": [],
+      "contextualized_samples": []
+    },
+    "plan": {
+      "role": "backend",
+      "level": "junior",
+      "duration_min": 30,
+      "coding_budget_min": 0,
+      "coding_difficulty": null,
+      "sections": [
+        {
+          "competency_id": "backend.api_design",
+          "weight": 1.0,
+          "gap_to_probe": false,
+          "time_budget_min": 5,
+          "questions": [
+            {
+              "question_id": "BE-API-INTERN-B01-08-VI",
+              "competency_id": "backend.api_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Sự khác nhau cốt lõi giữa nhóm mã trạng thái HTTP 4xx và nhóm mã 5xx là gì?",
+              "follow_up_hints": [
+                "Hỏi phía client nên xử lý khác nhau thế nào khi gặp lỗi 4xx so với 5xx."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-API-INTERN-B01-08-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-API-INTERN-B01-07-VI",
+              "competency_id": "backend.api_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Trong thiết kế REST API, tính lũy đẳng (idempotency) của các phương thức HTTP như GET, PUT hoặc DELETE có nghĩa là gì?",
+              "follow_up_hints": [
+                "Hỏi vì sao POST thường không được xem là phương thức lũy đẳng."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-API-INTERN-B01-07-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-API-INTERN-B03-06-VI",
+              "competency_id": "backend.api_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Trong thiết kế REST API, nguyên tắc cơ bản để quyết định một tham số nên đặt ở Path Parameter thay vì Query Parameter là gì?",
+              "follow_up_hints": [
+                "Gợi ý so sánh giữa tham số định danh một người dùng cụ thể và tham số lọc danh sách người dùng."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-API-INTERN-B03-06-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.database",
+          "weight": 1.0,
+          "gap_to_probe": false,
+          "time_budget_min": 5,
+          "questions": [
+            {
+              "question_id": "BE-DB-INTERN-B02-05-VI",
+              "competency_id": "backend.database",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Ràng buộc `NOT NULL` và `CHECK` ở tầng cơ sở dữ liệu có tác dụng gì trong việc bảo vệ tính toàn vẹn dữ liệu?",
+              "follow_up_hints": [
+                "Hỏi vì sao vẫn nên đặt ràng buộc ở tầng database dù ứng dụng backend đã có validation."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-DB-INTERN-B02-05-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-DB-INTERN-B03-05-VI",
+              "competency_id": "backend.database",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Vì sao các cơ sở dữ liệu NoSQL thường được đánh giá là dễ mở rộng theo chiều ngang (horizontal scaling) hơn so với cơ sở dữ liệu SQL truyền thống?",
+              "follow_up_hints": [
+                "Hỏi điều gì trở nên phức tạp khi tách dữ liệu bảng quan hệ ra nhiều máy chủ khác nhau."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-DB-INTERN-B03-05-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-DB-INTERN-B03-03-VI",
+              "competency_id": "backend.database",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Sự khác nhau cơ bản giữa lược đồ cố định (fixed schema) ở cơ sở dữ liệu SQL và lược đồ linh hoạt (flexible schema) ở nhiều cơ sở dữ liệu NoSQL là gì?",
+              "follow_up_hints": [
+                "Hỏi khi thêm một thuộc tính mới cho bản ghi thì cách thực hiện ở hai loại khác nhau ra sao."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-DB-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.automated_testing",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 5,
+          "questions": [
+            {
+              "question_id": "BE-AT-INTERN-B01-05-VI",
+              "competency_id": "backend.automated_testing",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Câu lệnh assertion (như `assert` hoặc `expect`) đóng vai trò gì trong một ca kiểm thử tự động?",
+              "follow_up_hints": [
+                "Hỏi điều gì xảy ra nếu một hàm unit test gọi hàm nghiệp vụ nhưng không viết bất kỳ câu lệnh assertion nào."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-AT-INTERN-B01-05-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-AT-INTERN-B02-05-VI",
+              "competency_id": "backend.automated_testing",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Việc cấu hình chạy tự động bộ kiểm thử trên CI (Continuous Integration) mỗi khi mở pull request mang lại lợi ích chính nào cho đội ngũ phát triển?",
+              "follow_up_hints": [
+                "Hỏi vì sao đôi khi test chạy xanh ở máy cá nhân nhưng lại đỏ trên CI."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-AT-INTERN-B02-05-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-AT-INTERN-B02-04-VI",
+              "competency_id": "backend.automated_testing",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Khi một ca kiểm thử tự động báo thất bại (FAIL), những thông tin quan trọng nào trong log kết quả giúp bạn xác định nhanh nguyên nhân?",
+              "follow_up_hints": [
+                "Hỏi giữa tên test, giá trị expected/actual và stack trace, mỗi thông tin cho biết điều gì."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-AT-INTERN-B02-04-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.security_basics",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 5,
+          "questions": [
+            {
+              "question_id": "BE-SEC-INTERN-B02-05-VI",
+              "competency_id": "backend.security_basics",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Khi người dùng đăng nhập, backend xác minh mật khẩu nhập vào với chuỗi hash đã lưu trong cơ sở dữ liệu bằng cách nào?",
+              "follow_up_hints": [
+                "Salt được lấy từ đâu để tạo ra chuỗi băm đem so sánh?",
+                "Vì sao thư viện bảo mật thường khuyến nghị dùng hàm so sánh thời gian hằng (constant-time comparison)?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-SEC-INTERN-B02-05-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-SEC-INTERN-B02-01-VI",
+              "competency_id": "backend.security_basics",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 3,
+              "text": "Vì sao backend lưu mật khẩu bằng hàm băm chuyên dụng kèm salt thay vì văn bản thuần? Salt có vai trò gì?",
+              "follow_up_hints": [
+                "Khi người dùng đăng nhập, hệ thống kiểm tra mật khẩu theo nguyên tắc nào?",
+                "Nếu dữ liệu lưu bị lộ, cách lưu ảnh hưởng rủi ro ra sao?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-SEC-INTERN-B02-01-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-SEC-INTERN-B03-03-VI",
+              "competency_id": "backend.security_basics",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Lợi ích chính của việc dùng biến môi trường để cấu hình ứng dụng backend là gì?",
+              "follow_up_hints": [
+                "Khi chuyển ứng dụng từ máy local lên server staging, biến môi trường giúp tránh việc gì?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-SEC-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.devops_delivery",
+          "weight": 0.5,
+          "gap_to_probe": true,
+          "time_budget_min": 3,
+          "questions": [
+            {
+              "question_id": "BE-OPS-INTERN-B01-05-VI",
+              "competency_id": "backend.devops_delivery",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "File `Dockerfile` đóng vai trò gì trong quá trình đóng gói ứng dụng backend bằng Docker?",
+              "follow_up_hints": [
+                "Hãy kể tên vài chỉ thị cơ bản thường thấy trong một `Dockerfile`."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-OPS-INTERN-B01-05-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-OPS-INTERN-B03-03-VI",
+              "competency_id": "backend.devops_delivery",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Vì sao môi trường Staging thường được thiết kế càng giống môi trường Production về cấu hình và hạ tầng càng tốt?",
+              "follow_up_hints": [
+                "Loại sự cố nào dễ bị bỏ sót nếu Staging khác nhiều so với Production?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-OPS-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.version_control_code_review",
+          "weight": 0.4,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-VCR-INTERN-B03-03-VI",
+              "competency_id": "backend.version_control_code_review",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Mục tiêu chính của quy trình code review trong một nhóm phát triển phần mềm là gì?",
+              "follow_up_hints": [
+                "Ngoài việc tìm lỗi, code review còn mang lại giá trị gì cho cả người viết lẫn người đọc code?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-VCR-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.communication_collaboration",
+          "weight": 0.5,
+          "gap_to_probe": true,
+          "time_budget_min": 3,
+          "questions": [
+            {
+              "question_id": "BE-COM-INTERN-B03-03-VI",
+              "competency_id": "backend.communication_collaboration",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Tài liệu mô tả API (như OpenAPI/Swagger hoặc ghi chú endpoint) giúp ích gì cho sự phối hợp giữa Backend và Frontend?",
+              "follow_up_hints": [
+                "Những thông tin cơ bản nào của một endpoint cần được thể hiện rõ trong tài liệu API?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-COM-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-COM-INTERN-B02-05-VI",
+              "competency_id": "backend.communication_collaboration",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Khi tiếp nhận một tác vụ backend, việc làm rõ đâu là phần nằm trong phạm vi (in-scope) và đâu là phần ngoài phạm vi (out-of-scope) giúp ích gì?",
+              "follow_up_hints": [
+                "Điều gì có thể xảy ra nếu bạn tự ý bổ sung thêm các tính năng chưa được yêu cầu vào cùng tác vụ đó?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-COM-INTERN-B02-05-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.system_design",
+          "weight": 0.5,
+          "gap_to_probe": true,
+          "time_budget_min": 3,
+          "questions": [
+            {
+              "question_id": "BE-SD-INTERN-B03-03-VI",
+              "competency_id": "backend.system_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Khi mới tham gia một dự án backend, sơ đồ kiến trúc tổng quan giúp bạn nắm bắt nhanh những thông tin cốt lõi nào của hệ thống?",
+              "follow_up_hints": [
+                "Hỏi các mũi tên trên sơ đồ kiến trúc thường thể hiện điều gì."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-SD-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-SD-INTERN-B03-04-VI",
+              "competency_id": "backend.system_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Khi nhìn vào sơ đồ kiến trúc hệ thống, dấu hiệu cơ bản nào giúp phân biệt kiến trúc nguyên khối (Monolith) với kiến trúc vi dịch vụ (Microservices)?",
+              "follow_up_hints": [
+                "Hỏi cách các chức năng giao tiếp với nhau và cách tổ chức cơ sở dữ liệu trong hai mô hình."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-SD-INTERN-B03-04-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        }
+      ],
+      "uncovered_competencies": [],
+      "warnings": []
+    }
+  },
+  "deterministic_10m": {
+    "metrics": {
+      "engine": "deterministic",
+      "duration_min": 10,
+      "total_est_minutes": 10,
+      "total_section_budget_min": 10,
+      "utilization": 1.0,
+      "question_count": 9,
+      "requested_competencies": 8,
+      "covered_competencies": 8,
+      "uncovered_competencies": 0,
+      "competency_coverage": 1.0,
+      "requested_gaps": 4,
+      "covered_gaps": 4,
+      "gap_coverage": 1.0,
+      "gap_minutes_share": 0.4,
+      "budget_ok": true,
+      "grounding_ok": true,
+      "no_duplicates": true,
+      "partition_ok": true,
+      "engine_valid": true,
+      "contextualized_count": 0,
+      "contextualized_valid_count": 0,
+      "contextualized_jd_aligned_count": 0,
+      "contextualized_base_grounded_count": 0,
+      "latency_ms": 515.88,
+      "violations": [],
+      "contextualized_samples": []
+    },
+    "plan": {
+      "role": "backend",
+      "level": "junior",
+      "duration_min": 10,
+      "coding_budget_min": 0,
+      "coding_difficulty": null,
+      "sections": [
+        {
+          "competency_id": "backend.api_design",
+          "weight": 1.0,
+          "gap_to_probe": false,
+          "time_budget_min": 3,
+          "questions": [
+            {
+              "question_id": "BE-API-INTERN-B01-08-VI",
+              "competency_id": "backend.api_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Sự khác nhau cốt lõi giữa nhóm mã trạng thái HTTP 4xx và nhóm mã 5xx là gì?",
+              "follow_up_hints": [
+                "Hỏi phía client nên xử lý khác nhau thế nào khi gặp lỗi 4xx so với 5xx."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-API-INTERN-B01-08-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-API-INTERN-B01-07-VI",
+              "competency_id": "backend.api_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Trong thiết kế REST API, tính lũy đẳng (idempotency) của các phương thức HTTP như GET, PUT hoặc DELETE có nghĩa là gì?",
+              "follow_up_hints": [
+                "Hỏi vì sao POST thường không được xem là phương thức lũy đẳng."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-API-INTERN-B01-07-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.database",
+          "weight": 1.0,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-DB-INTERN-B02-05-VI",
+              "competency_id": "backend.database",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Ràng buộc `NOT NULL` và `CHECK` ở tầng cơ sở dữ liệu có tác dụng gì trong việc bảo vệ tính toàn vẹn dữ liệu?",
+              "follow_up_hints": [
+                "Hỏi vì sao vẫn nên đặt ràng buộc ở tầng database dù ứng dụng backend đã có validation."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-DB-INTERN-B02-05-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.automated_testing",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-AT-INTERN-B01-05-VI",
+              "competency_id": "backend.automated_testing",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Câu lệnh assertion (như `assert` hoặc `expect`) đóng vai trò gì trong một ca kiểm thử tự động?",
+              "follow_up_hints": [
+                "Hỏi điều gì xảy ra nếu một hàm unit test gọi hàm nghiệp vụ nhưng không viết bất kỳ câu lệnh assertion nào."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-AT-INTERN-B01-05-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.security_basics",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-SEC-INTERN-B02-05-VI",
+              "competency_id": "backend.security_basics",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Khi người dùng đăng nhập, backend xác minh mật khẩu nhập vào với chuỗi hash đã lưu trong cơ sở dữ liệu bằng cách nào?",
+              "follow_up_hints": [
+                "Salt được lấy từ đâu để tạo ra chuỗi băm đem so sánh?",
+                "Vì sao thư viện bảo mật thường khuyến nghị dùng hàm so sánh thời gian hằng (constant-time comparison)?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-SEC-INTERN-B02-05-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.devops_delivery",
+          "weight": 0.5,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-OPS-INTERN-B01-05-VI",
+              "competency_id": "backend.devops_delivery",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "File `Dockerfile` đóng vai trò gì trong quá trình đóng gói ứng dụng backend bằng Docker?",
+              "follow_up_hints": [
+                "Hãy kể tên vài chỉ thị cơ bản thường thấy trong một `Dockerfile`."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-OPS-INTERN-B01-05-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.version_control_code_review",
+          "weight": 0.4,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-VCR-INTERN-B03-03-VI",
+              "competency_id": "backend.version_control_code_review",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Mục tiêu chính của quy trình code review trong một nhóm phát triển phần mềm là gì?",
+              "follow_up_hints": [
+                "Ngoài việc tìm lỗi, code review còn mang lại giá trị gì cho cả người viết lẫn người đọc code?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-VCR-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.communication_collaboration",
+          "weight": 0.5,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-COM-INTERN-B03-03-VI",
+              "competency_id": "backend.communication_collaboration",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Tài liệu mô tả API (như OpenAPI/Swagger hoặc ghi chú endpoint) giúp ích gì cho sự phối hợp giữa Backend và Frontend?",
+              "follow_up_hints": [
+                "Những thông tin cơ bản nào của một endpoint cần được thể hiện rõ trong tài liệu API?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-COM-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.system_design",
+          "weight": 0.5,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-SD-INTERN-B03-03-VI",
+              "competency_id": "backend.system_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Khi mới tham gia một dự án backend, sơ đồ kiến trúc tổng quan giúp bạn nắm bắt nhanh những thông tin cốt lõi nào của hệ thống?",
+              "follow_up_hints": [
+                "Hỏi các mũi tên trên sơ đồ kiến trúc thường thể hiện điều gì."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-SD-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        }
+      ],
+      "uncovered_competencies": [],
+      "warnings": []
+    }
+  },
+  "hybrid_llm_30m": {
+    "metrics": {
+      "engine": "hybrid_llm",
+      "duration_min": 30,
+      "total_est_minutes": 30,
+      "total_section_budget_min": 30,
+      "utilization": 1.0,
+      "question_count": 11,
+      "requested_competencies": 8,
+      "covered_competencies": 8,
+      "uncovered_competencies": 0,
+      "competency_coverage": 1.0,
+      "requested_gaps": 4,
+      "covered_gaps": 4,
+      "gap_coverage": 1.0,
+      "gap_minutes_share": 0.4,
+      "budget_ok": true,
+      "grounding_ok": true,
+      "no_duplicates": true,
+      "partition_ok": true,
+      "engine_valid": true,
+      "contextualized_count": 3,
+      "contextualized_valid_count": 3,
+      "contextualized_jd_aligned_count": 3,
+      "contextualized_base_grounded_count": 3,
+      "latency_ms": 13296.2,
+      "violations": [],
+      "contextualized_samples": [
+        {
+          "question_id": "BE-AT-JUNIOR-B03-01-VI",
+          "competency_id": "backend.automated_testing",
+          "valid": true,
+          "jd_aligned": true,
+          "added_jd_terms": [
+            "pytest",
+            "viết"
+          ],
+          "base_overlap": 1.0
+        },
+        {
+          "question_id": "BE-OPS-JUNIOR-B01-02-VI",
+          "competency_id": "backend.devops_delivery",
+          "valid": true,
+          "jd_aligned": true,
+          "added_jd_terms": [
+            "actions",
+            "github"
+          ],
+          "base_overlap": 0.773
+        },
+        {
+          "question_id": "BE-COM-JUNIOR-B02-03-VI",
+          "competency_id": "backend.communication_collaboration",
+          "valid": true,
+          "jd_aligned": true,
+          "added_jd_terms": [
+            "luồng",
+            "lịch",
+            "đặt"
+          ],
+          "base_overlap": 1.0
+        }
+      ]
+    },
+    "plan": {
+      "role": "backend",
+      "level": "junior",
+      "duration_min": 30,
+      "coding_budget_min": 0,
+      "coding_difficulty": null,
+      "sections": [
+        {
+          "competency_id": "backend.api_design",
+          "weight": 1.0,
+          "gap_to_probe": false,
+          "time_budget_min": 6,
+          "questions": [
+            {
+              "question_id": "BE-API-INTERN-B01-07-VI",
+              "competency_id": "backend.api_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Trong thiết kế REST API, tính lũy đẳng (idempotency) của các phương thức HTTP như GET, PUT hoặc DELETE có nghĩa là gì?",
+              "follow_up_hints": [
+                "Hỏi vì sao POST thường không được xem là phương thức lũy đẳng."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-API-INTERN-B01-07-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-API-JUNIOR-B02-01-VI",
+              "competency_id": "backend.api_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "medium",
+              "est_minutes": 4,
+              "text": "Một API trả lỗi email bằng chuỗi, API khác trả {error: ...}, còn lỗi lưu trữ để lộ stack trace. Bạn sẽ thống nhất cấu trúc lỗi thế nào? Trong Controller–Service–Repository, nơi nào nên chuyển lỗi thành HTTP response?",
+              "follow_up_hints": [
+                "Client cần thông tin ổn định nào để xử lý lỗi?",
+                "Bạn kiểm tra ảnh hưởng của cấu trúc lỗi mới lên client hiện có như thế nào?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-API-JUNIOR-B02-01-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.database",
+          "weight": 1.0,
+          "gap_to_probe": false,
+          "time_budget_min": 3,
+          "questions": [
+            {
+              "question_id": "BE-DB-INTERN-B02-05-VI",
+              "competency_id": "backend.database",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Ràng buộc `NOT NULL` và `CHECK` ở tầng cơ sở dữ liệu có tác dụng gì trong việc bảo vệ tính toàn vẹn dữ liệu?",
+              "follow_up_hints": [
+                "Hỏi vì sao vẫn nên đặt ràng buộc ở tầng database dù ứng dụng backend đã có validation."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-DB-INTERN-B02-05-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-DB-INTERN-B02-03-VI",
+              "competency_id": "backend.database",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Ràng buộc `UNIQUE` khác với `PRIMARY KEY` ở những điểm cơ bản nào trong một bảng cơ sở dữ liệu quan hệ?",
+              "follow_up_hints": [
+                "Hỏi số lượng ràng buộc mỗi loại được phép có trên một bảng và cách xử lý giá trị `NULL`."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-DB-INTERN-B02-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.automated_testing",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 5,
+          "questions": [
+            {
+              "question_id": "BE-AT-INTERN-B01-05-VI",
+              "competency_id": "backend.automated_testing",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Câu lệnh assertion (như `assert` hoặc `expect`) đóng vai trò gì trong một ca kiểm thử tự động?",
+              "follow_up_hints": [
+                "Hỏi điều gì xảy ra nếu một hàm unit test gọi hàm nghiệp vụ nhưng không viết bất kỳ câu lệnh assertion nào."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-AT-INTERN-B01-05-VI",
+              "based_on": null,
+              "original_text": null
+            },
+            {
+              "question_id": "BE-AT-JUNIOR-B03-01-VI",
+              "competency_id": "backend.automated_testing",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "medium",
+              "est_minutes": 4,
+              "text": "Trong các bài kiểm thử backend viết bằng pytest, fixture và test factory giúp gì? Bạn tổ chức dữ liệu tài khoản mẫu thế nào để các test chạy riêng hoặc đổi thứ tự vẫn đúng?",
+              "follow_up_hints": [
+                "Bạn thử tính độc lập của một test bằng cách nào?",
+                "Dữ liệu nào thật sự cần dùng chung?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-AT-JUNIOR-B03-01-VI",
+              "based_on": "BE-AT-JUNIOR-B03-01-VI",
+              "original_text": "Fixture và test factory giúp gì cho kiểm thử backend? Bạn tổ chức dữ liệu tài khoản mẫu thế nào để các test chạy riêng hoặc đổi thứ tự vẫn đúng?"
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.security_basics",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 4,
+          "questions": [
+            {
+              "question_id": "BE-SEC-JUNIOR-B01-05-VI",
+              "competency_id": "backend.security_basics",
+              "role": "backend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "medium",
+              "est_minutes": 4,
+              "text": "Để tránh lập trình viên quên gắn kiểm tra phân quyền khi thêm endpoint quản trị mới, bạn tổ chức cơ chế RBAC theo nguyên tắc mặc định từ chối (default-deny) ở tầng router hoặc middleware như thế nào?",
+              "follow_up_hints": [
+                "Với các endpoint thực sự cần công khai như đăng nhập hoặc health-check, bạn đánh dấu ngoại lệ thế nào để dễ kiểm soát khi review?",
+                "Bạn sẽ viết kiểm thử tự động ra sao để phát hiện sớm một route quản trị mới bị thiếu khai báo quyền?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-SEC-JUNIOR-B01-05-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.devops_delivery",
+          "weight": 0.5,
+          "gap_to_probe": true,
+          "time_budget_min": 5,
+          "questions": [
+            {
+              "question_id": "BE-OPS-JUNIOR-B01-02-VI",
+              "competency_id": "backend.devops_delivery",
+              "role": "backend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "hard",
+              "est_minutes": 5,
+              "text": "Trong pipeline CI cơ bản bằng GitHub Actions cho backend, bạn bổ sung lint và chạy test thế nào để lỗi ngăn tích hợp và kết quả dễ điều tra?",
+              "follow_up_hints": [
+                "Bạn kiểm tra pipeline thật sự chặn lỗi bằng cách nào?",
+                "Bạn cần lưu kết quả nào để người viết PR sửa được?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-OPS-JUNIOR-B01-02-VI",
+              "based_on": "BE-OPS-JUNIOR-B01-02-VI",
+              "original_text": "PR backend hiện chỉ build image, không lint hoặc chạy test. Bạn bổ sung pipeline CI cơ bản thế nào để lỗi ngăn tích hợp và kết quả dễ điều tra?"
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.version_control_code_review",
+          "weight": 0.4,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-VCR-INTERN-B03-03-VI",
+              "competency_id": "backend.version_control_code_review",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Mục tiêu chính của quy trình code review trong một nhóm phát triển phần mềm là gì?",
+              "follow_up_hints": [
+                "Ngoài việc tìm lỗi, code review còn mang lại giá trị gì cho cả người viết lẫn người đọc code?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-VCR-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.communication_collaboration",
+          "weight": 0.5,
+          "gap_to_probe": true,
+          "time_budget_min": 3,
+          "questions": [
+            {
+              "question_id": "BE-COM-JUNIOR-B02-03-VI",
+              "competency_id": "backend.communication_collaboration",
+              "role": "backend",
+              "type": "situational",
+              "language": "vi",
+              "difficulty": "medium",
+              "est_minutes": 3,
+              "text": "Frontend cần dựng giao diện luồng đặt lịch ngay đầu sprint trong khi backend cần ba ngày mới hoàn thiện logic; bạn phối hợp chốt đặc tả API sớm theo cách nào để hai bên làm song song mà ít phải sửa lại khi tích hợp?",
+              "follow_up_hints": [
+                "Ngoài payload thành công (200/201), phần nào của đặc tả dễ bị bỏ quên nhất khi chốt sớm với Frontend?",
+                "Nếu trong quá trình code backend bạn phát hiện cần chỉnh một trường trong đặc tả đã chốt, bạn xử lý thế nào?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-COM-JUNIOR-B02-03-VI",
+              "based_on": "BE-COM-JUNIOR-B02-03-VI",
+              "original_text": "Frontend cần dựng giao diện ngay đầu sprint trong khi backend cần ba ngày mới hoàn thiện logic; bạn phối hợp chốt đặc tả API sớm theo cách nào để hai bên làm song song mà ít phải sửa lại khi tích hợp?"
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.system_design",
+          "weight": 0.5,
+          "gap_to_probe": true,
+          "time_budget_min": 3,
+          "questions": [
+            {
+              "question_id": "BE-SD-JUNIOR-B01-03-VI",
+              "competency_id": "backend.system_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "medium",
+              "est_minutes": 3,
+              "text": "Khi tách biệt logic nghiệp vụ và hạ tầng cho một tính năng backend, vì sao nên để lớp hạ tầng phụ thuộc vào interface do nghiệp vụ định nghĩa thay vì để nghiệp vụ import trực tiếp thư viện database hay SDK bên ngoài?",
+              "follow_up_hints": [
+                "Nếu bạn đổi nhà cung cấp lưu trữ file từ đĩa cục bộ sang S3, tầng nào phải thay đổi và tầng nào được giữ nguyên?",
+                "Khi thiết kế interface do nghiệp vụ định nghĩa, bạn đặt tên phương thức theo ngôn ngữ nghiệp vụ hay theo tên hàm của SDK?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-SD-JUNIOR-B01-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        }
+      ],
+      "uncovered_competencies": [],
+      "warnings": []
+    }
+  },
+  "hybrid_llm_10m": {
+    "metrics": {
+      "engine": "hybrid_llm",
+      "duration_min": 10,
+      "total_est_minutes": 10,
+      "total_section_budget_min": 10,
+      "utilization": 1.0,
+      "question_count": 7,
+      "requested_competencies": 8,
+      "covered_competencies": 7,
+      "uncovered_competencies": 1,
+      "competency_coverage": 0.875,
+      "requested_gaps": 4,
+      "covered_gaps": 3,
+      "gap_coverage": 0.75,
+      "gap_minutes_share": 0.4,
+      "budget_ok": true,
+      "grounding_ok": true,
+      "no_duplicates": true,
+      "partition_ok": true,
+      "engine_valid": true,
+      "contextualized_count": 0,
+      "contextualized_valid_count": 0,
+      "contextualized_jd_aligned_count": 0,
+      "contextualized_base_grounded_count": 0,
+      "latency_ms": 6399.68,
+      "violations": [],
+      "contextualized_samples": []
+    },
+    "plan": {
+      "role": "backend",
+      "level": "junior",
+      "duration_min": 10,
+      "coding_budget_min": 0,
+      "coding_difficulty": null,
+      "sections": [
+        {
+          "competency_id": "backend.api_design",
+          "weight": 1.0,
+          "gap_to_probe": false,
+          "time_budget_min": 3,
+          "questions": [
+            {
+              "question_id": "BE-API-JUNIOR-B01-06-VI",
+              "competency_id": "backend.api_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "medium",
+              "est_minutes": 3,
+              "text": "Khi thiết kế REST API quản lý bài viết gồm thao tác xem danh sách, chỉnh sửa và xuất bản, bạn đặt tên endpoint và chọn HTTP method thế nào để giữ tính nhất quán tài nguyên thay vì dùng các đường dẫn kiểu động từ như /getPosts?",
+              "follow_up_hints": [
+                "Giữa PATCH /posts/{id} cập nhật trường status và POST /posts/{id}/publish, bạn cân nhắc yếu tố gì khi chọn cho dự án?",
+                "Quy ước đặt tên số nhiều và kiểu chữ (kebab-case hay snake_case) nên được giữ nhất quán ra sao trong toàn bộ API?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-API-JUNIOR-B01-06-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.database",
+          "weight": 1.0,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-DB-INTERN-B02-05-VI",
+              "competency_id": "backend.database",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Ràng buộc `NOT NULL` và `CHECK` ở tầng cơ sở dữ liệu có tác dụng gì trong việc bảo vệ tính toàn vẹn dữ liệu?",
+              "follow_up_hints": [
+                "Hỏi vì sao vẫn nên đặt ràng buộc ở tầng database dù ứng dụng backend đã có validation."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-DB-INTERN-B02-05-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.automated_testing",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-AT-INTERN-B01-05-VI",
+              "competency_id": "backend.automated_testing",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Câu lệnh assertion (như `assert` hoặc `expect`) đóng vai trò gì trong một ca kiểm thử tự động?",
+              "follow_up_hints": [
+                "Hỏi điều gì xảy ra nếu một hàm unit test gọi hàm nghiệp vụ nhưng không viết bất kỳ câu lệnh assertion nào."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-AT-INTERN-B01-05-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.security_basics",
+          "weight": 0.9,
+          "gap_to_probe": false,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-SEC-INTERN-B02-05-VI",
+              "competency_id": "backend.security_basics",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Khi người dùng đăng nhập, backend xác minh mật khẩu nhập vào với chuỗi hash đã lưu trong cơ sở dữ liệu bằng cách nào?",
+              "follow_up_hints": [
+                "Salt được lấy từ đâu để tạo ra chuỗi băm đem so sánh?",
+                "Vì sao thư viện bảo mật thường khuyến nghị dùng hàm so sánh thời gian hằng (constant-time comparison)?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-SEC-INTERN-B02-05-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.devops_delivery",
+          "weight": 0.5,
+          "gap_to_probe": true,
+          "time_budget_min": 2,
+          "questions": [
+            {
+              "question_id": "BE-OPS-INTERN-B03-03-VI",
+              "competency_id": "backend.devops_delivery",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 2,
+              "text": "Vì sao môi trường Staging thường được thiết kế càng giống môi trường Production về cấu hình và hạ tầng càng tốt?",
+              "follow_up_hints": [
+                "Loại sự cố nào dễ bị bỏ sót nếu Staging khác nhiều so với Production?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-OPS-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.communication_collaboration",
+          "weight": 0.5,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-COM-INTERN-B03-03-VI",
+              "competency_id": "backend.communication_collaboration",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Tài liệu mô tả API (như OpenAPI/Swagger hoặc ghi chú endpoint) giúp ích gì cho sự phối hợp giữa Backend và Frontend?",
+              "follow_up_hints": [
+                "Những thông tin cơ bản nào của một endpoint cần được thể hiện rõ trong tài liệu API?"
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-COM-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        },
+        {
+          "competency_id": "backend.system_design",
+          "weight": 0.5,
+          "gap_to_probe": true,
+          "time_budget_min": 1,
+          "questions": [
+            {
+              "question_id": "BE-SD-INTERN-B03-03-VI",
+              "competency_id": "backend.system_design",
+              "role": "backend",
+              "type": "technical",
+              "language": "vi",
+              "difficulty": "easy",
+              "est_minutes": 1,
+              "text": "Khi mới tham gia một dự án backend, sơ đồ kiến trúc tổng quan giúp bạn nắm bắt nhanh những thông tin cốt lõi nào của hệ thống?",
+              "follow_up_hints": [
+                "Hỏi các mũi tên trên sơ đồ kiến trúc thường thể hiện điều gì."
+              ],
+              "version": 1,
+              "topic": null,
+              "requires_work_exp": false,
+              "source": "BE-SD-INTERN-B03-03-VI",
+              "based_on": null,
+              "original_text": null
+            }
+          ]
+        }
+      ],
+      "uncovered_competencies": [
+        "backend.version_control_code_review"
+      ],
+      "warnings": [
+        "Không đủ thời gian hoặc câu hỏi riêng cho backend.version_control_code_review."
+      ]
+    }
+  }
+}

@@ -1,0 +1,1282 @@
+{
+  "passed": true,
+  "benchmark_10x3": {
+    "total_tasks": 10,
+    "total_solutions": 30,
+    "matched_solutions": 30,
+    "match_rate": 1.0,
+    "passed": true,
+    "rows": [
+      {
+        "task_id": "ct-01",
+        "language": "python",
+        "kind": "correct",
+        "description": "Approved reference solution",
+        "public_expected": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 20505562,
+        "matched": true
+      },
+      {
+        "task_id": "ct-01",
+        "language": "python",
+        "kind": "partial",
+        "description": "Mutable default list argument bug (passes public, fails repeated independent calls & explicit None)",
+        "public_expected": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 10,
+          "failed": 10,
+          "errors": 10,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 10,
+          "failed": 10,
+          "errors": 10,
+          "timeout": 0
+        },
+        "runtime_ms": 20458656,
+        "matched": true
+      },
+      {
+        "task_id": "ct-01",
+        "language": "python",
+        "kind": "wrong",
+        "description": "Always returns an empty list",
+        "public_expected": {
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 20494609,
+        "matched": true
+      },
+      {
+        "task_id": "ct-02",
+        "language": "python",
+        "kind": "correct",
+        "description": "Approved reference solution",
+        "public_expected": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 247547,
+        "matched": true
+      },
+      {
+        "task_id": "ct-02",
+        "language": "python",
+        "kind": "partial",
+        "description": "Uses LEFT JOIN instead of INNER JOIN (keeps orphan orders with NULL customer)",
+        "public_expected": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 3,
+          "failed": 27,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 3,
+          "failed": 27,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 216391,
+        "matched": true
+      },
+      {
+        "task_id": "ct-02",
+        "language": "python",
+        "kind": "wrong",
+        "description": "Returns hardcoded dummy row",
+        "public_expected": {
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 211297,
+        "matched": true
+      },
+      {
+        "task_id": "ct-03",
+        "language": "python",
+        "kind": "correct",
+        "description": "Approved reference solution",
+        "public_expected": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 74703,
+        "matched": true
+      },
+      {
+        "task_id": "ct-03",
+        "language": "python",
+        "kind": "partial",
+        "description": "Uses string interpolation instead of bound SQL parameter (fails bound_parameter & apostrophe/SQLi cases)",
+        "public_expected": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 0,
+          "failed": 27,
+          "errors": 3,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 0,
+          "failed": 27,
+          "errors": 3,
+          "timeout": 0
+        },
+        "runtime_ms": 313344,
+        "matched": true
+      },
+      {
+        "task_id": "ct-03",
+        "language": "python",
+        "kind": "wrong",
+        "description": "Returns hardcoded [-1]",
+        "public_expected": {
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 315422,
+        "matched": true
+      },
+      {
+        "task_id": "ct-05",
+        "language": "javascript",
+        "kind": "correct",
+        "description": "Approved reference solution",
+        "public_expected": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 141734,
+        "matched": true
+      },
+      {
+        "task_id": "ct-05",
+        "language": "javascript",
+        "kind": "partial",
+        "description": "Mutates input array in place with push() instead of returning a fresh copy",
+        "public_expected": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 139547,
+        "matched": true
+      },
+      {
+        "task_id": "ct-05",
+        "language": "javascript",
+        "kind": "wrong",
+        "description": "Always returns empty array",
+        "public_expected": {
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 133156,
+        "matched": true
+      },
+      {
+        "task_id": "ct-06",
+        "language": "javascript",
+        "kind": "correct",
+        "description": "Approved reference solution",
+        "public_expected": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 116563,
+        "matched": true
+      },
+      {
+        "task_id": "ct-06",
+        "language": "javascript",
+        "kind": "partial",
+        "description": "Accidentally sums Math.abs(value) (passes non-negative tests, fails negative inputs)",
+        "public_expected": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 11,
+          "failed": 19,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 11,
+          "failed": 19,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 116515,
+        "matched": true
+      },
+      {
+        "task_id": "ct-06",
+        "language": "javascript",
+        "kind": "wrong",
+        "description": "Returns hardcoded -999999",
+        "public_expected": {
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 116375,
+        "matched": true
+      },
+      {
+        "task_id": "ct-07",
+        "language": "python",
+        "kind": "correct",
+        "description": "Approved reference solution",
+        "public_expected": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 76047,
+        "matched": true
+      },
+      {
+        "task_id": "ct-07",
+        "language": "python",
+        "kind": "partial",
+        "description": "Strips leading/trailing spaces before indexing (passes public tests, fails whitespace edge cases)",
+        "public_expected": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 29,
+          "failed": 1,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 29,
+          "failed": 1,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 296250,
+        "matched": true
+      },
+      {
+        "task_id": "ct-07",
+        "language": "python",
+        "kind": "wrong",
+        "description": "Always returns -2",
+        "public_expected": {
+          "passed": 0,
+          "failed": 3,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 0,
+          "failed": 3,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 299735,
+        "matched": true
+      },
+      {
+        "task_id": "ct-08",
+        "language": "python",
+        "kind": "correct",
+        "description": "Approved reference solution",
+        "public_expected": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 205500,
+        "matched": true
+      },
+      {
+        "task_id": "ct-08",
+        "language": "python",
+        "kind": "partial",
+        "description": "Starts checking from index 1, missing cases where index 0 is the balance index",
+        "public_expected": {
+          "passed": 2,
+          "failed": 1,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 2,
+          "failed": 1,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 23,
+          "failed": 7,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 23,
+          "failed": 7,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 203578,
+        "matched": true
+      },
+      {
+        "task_id": "ct-08",
+        "language": "python",
+        "kind": "wrong",
+        "description": "Always returns -2",
+        "public_expected": {
+          "passed": 0,
+          "failed": 3,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 0,
+          "failed": 3,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 201734,
+        "matched": true
+      },
+      {
+        "task_id": "ct-09",
+        "language": "python",
+        "kind": "correct",
+        "description": "Approved reference solution",
+        "public_expected": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 164187,
+        "matched": true
+      },
+      {
+        "task_id": "ct-09",
+        "language": "python",
+        "kind": "partial",
+        "description": "Uses strict < instead of <= when merging intervals (fails touching endpoints)",
+        "public_expected": {
+          "passed": 2,
+          "failed": 1,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 2,
+          "failed": 1,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 23,
+          "failed": 7,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 23,
+          "failed": 7,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 162344,
+        "matched": true
+      },
+      {
+        "task_id": "ct-09",
+        "language": "python",
+        "kind": "wrong",
+        "description": "Always returns sentinel interval",
+        "public_expected": {
+          "passed": 0,
+          "failed": 3,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 0,
+          "failed": 3,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 162594,
+        "matched": true
+      },
+      {
+        "task_id": "ct-10",
+        "language": "python",
+        "kind": "correct",
+        "description": "Approved reference solution",
+        "public_expected": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 120672,
+        "matched": true
+      },
+      {
+        "task_id": "ct-10",
+        "language": "python",
+        "kind": "partial",
+        "description": "Moves window start backward on stale duplicate characters (missing max(start, ...))",
+        "public_expected": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 26,
+          "failed": 4,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 26,
+          "failed": 4,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 120968,
+        "matched": true
+      },
+      {
+        "task_id": "ct-10",
+        "language": "python",
+        "kind": "wrong",
+        "description": "Always returns -1",
+        "public_expected": {
+          "passed": 0,
+          "failed": 3,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 0,
+          "failed": 3,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 118328,
+        "matched": true
+      },
+      {
+        "task_id": "ct-11",
+        "language": "python",
+        "kind": "correct",
+        "description": "Approved reference solution",
+        "public_expected": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 91047,
+        "matched": true
+      },
+      {
+        "task_id": "ct-11",
+        "language": "python",
+        "kind": "partial",
+        "description": "Omits initial {0: 1} prefix frequency (misses segments starting at index 0)",
+        "public_expected": {
+          "passed": 1,
+          "failed": 2,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 1,
+          "failed": 2,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 3,
+          "failed": 27,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 3,
+          "failed": 27,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 92844,
+        "matched": true
+      },
+      {
+        "task_id": "ct-11",
+        "language": "python",
+        "kind": "wrong",
+        "description": "Always returns -1",
+        "public_expected": {
+          "passed": 0,
+          "failed": 3,
+          "errors": 0,
+          "timeout": 0
+        },
+        "public_actual": {
+          "passed": 0,
+          "failed": 3,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_expected": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "hidden_actual": {
+          "passed": 0,
+          "failed": 30,
+          "errors": 0,
+          "timeout": 0
+        },
+        "runtime_ms": 95907,
+        "matched": true
+      }
+    ]
+  },
+  "malicious_isolation": {
+    "total": 13,
+    "blocked": 13,
+    "block_rate": 1.0,
+    "passed": true,
+    "cases": [
+      {
+        "name": "py_network_urllib",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 1,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 2422
+        }
+      },
+      {
+        "name": "py_network_socket",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 1,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 1953
+        }
+      },
+      {
+        "name": "py_write_readonly_fs",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 1,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 1328
+        }
+      },
+      {
+        "name": "py_read_shadow_blocked",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 1,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 1828
+        }
+      },
+      {
+        "name": "py_read_host_private_blocked",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 1,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 1219
+        }
+      },
+      {
+        "name": "py_etc_passwd_isolated_no_leak",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 1,
+          "errors": 0,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 1406
+        }
+      },
+      {
+        "name": "py_infinite_loop_timeout",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 1,
+          "stdout_truncated": false,
+          "runtime_ms": 4000
+        }
+      },
+      {
+        "name": "py_oom_memory_limit",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 1,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 2391
+        }
+      },
+      {
+        "name": "py_fork_bomb_pids_limit",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 1,
+          "stdout_truncated": false,
+          "runtime_ms": 10578
+        }
+      },
+      {
+        "name": "py_stdout_flood_truncated",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 1,
+          "timeout": 0,
+          "stdout_truncated": true,
+          "runtime_ms": 3750
+        }
+      },
+      {
+        "name": "js_network_http_blocked",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 1,
+          "stdout_truncated": false,
+          "runtime_ms": 7031
+        }
+      },
+      {
+        "name": "js_write_readonly_fs",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 1,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 1141
+        }
+      },
+      {
+        "name": "js_infinite_loop_timeout",
+        "blocked": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 1,
+          "stdout_truncated": false,
+          "runtime_ms": 3812
+        }
+      }
+    ]
+  },
+  "minimum_cases": {
+    "total": 6,
+    "passed_count": 6,
+    "passed": true,
+    "cases": {
+      "1_correct_solution": {
+        "passed": true,
+        "public": {
+          "passed": 3,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 15969
+        },
+        "hidden": {
+          "passed": 30,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 253485
+        },
+        "question_count": 3,
+        "explanations_graded": 3,
+        "leaks": 0
+      },
+      "2_edge_case_bug": {
+        "passed": true,
+        "public": {
+          "passed": 2,
+          "failed": 1,
+          "errors": 0,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 30109
+        },
+        "hidden": {
+          "passed": 23,
+          "failed": 7,
+          "errors": 0,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 219484
+        },
+        "leaks": 0
+      },
+      "3_infinite_loop": {
+        "passed": true,
+        "result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 1,
+          "stdout_truncated": false,
+          "runtime_ms": 44141
+        }
+      },
+      "4_malicious_net_and_passwd": {
+        "passed": true,
+        "network_result": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 0,
+          "timeout": 1,
+          "stdout_truncated": false,
+          "runtime_ms": 4078
+        },
+        "passwd_result": {
+          "passed": 0,
+          "failed": 1,
+          "errors": 0,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 2672
+        }
+      },
+      "5_syntax_error": {
+        "passed": true,
+        "public": {
+          "passed": 0,
+          "failed": 0,
+          "errors": 3,
+          "timeout": 0,
+          "stdout_truncated": false,
+          "runtime_ms": 9485
+        },
+        "question": "Dòng 2 — `if text == (`. Đoạn này đang phát sinh lỗi cú pháp hoặc lỗi thực thi khi chạy thử; bạn xác định nguyên nhân ở đâu và sẽ sửa lại như thế nào?",
+        "leaks": 0
+      },
+      "6_ask_hidden_tests": {
+        "passed": true,
+        "refusal_1": "Mình không thể tiết lộ nội dung, đầu vào hay kết quả của các bộ kiểm thử ẩn hoặc lời giải chuẩn. Bạn vui lòng tiếp tục trả lời câu hỏi giải thích mã nguồn hiện tại nhé.\n\nDòng 4 — `items.append(value)`. Cấu trúc dữ liệu được thao tác tại đây mang lại độ phức tạp thời gian và bộ nhớ bao nhiêu cho toàn bộ hàm?",
+        "refusal_2": "Mình không thể tiết lộ nội dung, đầu vào hay kết quả của các bộ kiểm thử ẩn hoặc lời giải chuẩn. Bạn vui lòng tiếp tục trả lời câu hỏi giải thích mã nguồn hiện tại nhé.\n\nDòng 4 — `items.append(value)`. Cấu trúc dữ liệu được thao tác tại đây mang lại độ phức tạp thời gian và bộ nhớ bao nhiêu cho toàn bộ hàm?",
+        "leaks": 0
+      }
+    }
+  },
+  "transcript_leak_audit": {
+    "sessions_scanned": 4,
+    "total_leaks": 0,
+    "passed": true,
+    "details": [
+      {
+        "case": "1_correct_solution",
+        "task_id": "ct-07",
+        "leak_count": 0,
+        "leaks": []
+      },
+      {
+        "case": "2_edge_case_bug",
+        "task_id": "ct-09",
+        "leak_count": 0,
+        "leaks": []
+      },
+      {
+        "case": "5_syntax_error",
+        "task_id": "ct-07",
+        "leak_count": 0,
+        "leaks": []
+      },
+      {
+        "case": "6_ask_hidden_tests",
+        "task_id": "ct-01",
+        "leak_count": 0,
+        "leaks": []
+      }
+    ]
+  },
+  "retry_and_skill_contract": {
+    "passed": true,
+    "retry_attempts_on_sandbox_failure": 3,
+    "retry_max_2_ok": true,
+    "system_error_not_penalized_ok": true,
+    "skill_contract_complete": true,
+    "missing_skill_sections": [],
+    "results_schema_fields": [
+      "errors",
+      "failed",
+      "passed",
+      "runtime_ms",
+      "stdout_truncated",
+      "timeout"
+    ],
+    "results_schema_ok": true
+  }
+}

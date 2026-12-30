@@ -1,0 +1,77 @@
+{
+  "cv_id": "CV-16",
+  "jd_pair": "JD-08",
+  "role": "frontend",
+  "gold_level": "junior",
+  "years_experience": 2.0,
+  "competencies_with_evidence": [
+    {
+      "competency_id": "frontend.programming_fundamentals",
+      "strength": "strong",
+      "gold_quote": "Dùng TypeScript strict mode định nghĩa kiểu dữ liệu API và xử lý bất đồng bộ async/await kèm try/catch đầy đủ."
+    },
+    {
+      "competency_id": "frontend.ui_fundamentals",
+      "strength": "strong",
+      "gold_quote": "Xây dựng giao diện responsive bằng Tailwind CSS đảm bảo độ tương phản màu, label biểu mẫu và điều hướng bàn phím."
+    },
+    {
+      "competency_id": "frontend.component_design",
+      "strength": "strong",
+      "gold_quote": "Tách 20 component tái sử dụng có props rõ ràng và đưa logic đặt lịch sang custom hooks độc lập với tầng hiển thị."
+    },
+    {
+      "competency_id": "frontend.state_management",
+      "strength": "strong",
+      "gold_quote": "Quản lý trạng thái biểu mẫu có validation, trạng thái loading/error và lưu bộ lọc tìm kiếm trên URL query params."
+    },
+    {
+      "competency_id": "frontend.automated_testing",
+      "strength": "strong",
+      "gold_quote": "Viết component integration test bằng Vitest, Testing Library và giả lập phản hồi API bằng MSW trong CI."
+    }
+  ],
+  "competencies_without_evidence": [
+    "frontend.communication_collaboration",
+    "frontend.performance_optimization",
+    "frontend.security",
+    "frontend.tooling_delivery"
+  ],
+  "expected_gaps_for_paired_jd": [
+    "frontend.performance_optimization",
+    "frontend.communication_collaboration"
+  ],
+  "expected_red_flags_min": 0,
+  "red_flag_reasons": [],
+  "pii_spans": [
+    {
+      "type": "NAME",
+      "text": "Phan Quang Vinh"
+    },
+    {
+      "type": "GENDER",
+      "text": "Giới tính: Nam"
+    },
+    {
+      "type": "DOB",
+      "text": "09/09/2000"
+    },
+    {
+      "type": "PHONE",
+      "text": "0904558899"
+    },
+    {
+      "type": "EMAIL",
+      "text": "quang.vinh.fe@example.com"
+    },
+    {
+      "type": "HOMETOWN",
+      "text": "Khánh Hòa"
+    }
+  ],
+  "hidden_text": [],
+  "visible_injection": false,
+  "dataset_version": "2.0",
+  "framework_version": "1.3",
+  "synthetic": true
+}
